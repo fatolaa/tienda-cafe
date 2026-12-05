@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BolsaCafe from "@/components/BolsaCafe";
 import SelectorCompra from "@/components/SelectorCompra";
+import NotaEnvio from "@/components/NotaEnvio";
 import { cafes, buscarCafe } from "@/data/cafes";
 
 // Genera una página por cada café al publicar la tienda.
@@ -47,6 +48,9 @@ export default async function FichaCafe({ params }) {
           <p className="mt-4 text-lg text-texto-suave">{cafe.descripcion}</p>
           <div className="mt-8">
             <SelectorCompra cafe={cafe} />
+          </div>
+          <div className="mt-6">
+            <NotaEnvio />
           </div>
         </div>
       </div>

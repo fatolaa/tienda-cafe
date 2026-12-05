@@ -2,6 +2,7 @@ import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Encabezado from "@/components/Encabezado";
 import PiePagina from "@/components/PiePagina";
+import BotonWhatsApp from "@/components/BotonWhatsApp";
 import { tienda } from "@/data/tienda";
 import { ProveedorCarrito } from "@/lib/carrito";
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
             <Encabezado />
             <main className="flex-1">{children}</main>
             <PiePagina />
+            <BotonWhatsApp />
           </div>
         </ProveedorCarrito>
       </body>

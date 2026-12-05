@@ -34,3 +34,33 @@ export function IconoWhatsApp(props) {
     </svg>
   );
 }
+
+export function IconoCamion(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3 6h11v10H3z" />
+      <path d="M14 10h4l3 3v3h-7" />
+      <circle cx="7" cy="18" r="1.8" />
+      <circle cx="17" cy="18" r="1.8" />
+    </svg>
+  );
+}
+
+export function IconoPago(props) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3" y="6" width="18" height="12" rx="2" />
+      <path d="M3 10h18M7 15h3" />
+    </svg>
+  );
+}
+
+export function IconoMolino(props) {
+  // Grano de café.
+  return (
+    <svg {...base} {...props}>
+      <ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(30 12 12)" />
+      <path d="M9 18c2-3 1-6 3-9s3-3 3-3" />
+    </svg>
+  );
+}

@@ -95,7 +95,6 @@ export default function SelectorCompra({ cafe }) {
           </Link>
         </p>
       )}
-      <p className="text-sm text-texto-suave">Entregas en {tienda.ciudad}. Coordinamos pago y envío por WhatsApp.</p>
     </div>
   );
 }
