@@ -72,6 +72,7 @@ export default function Encabezado() {
             </ul>
           </div>
           <Link href="/#como-comprar" className="hover:text-acento-fuerte">Cómo comprar</Link>
+          <Link href="/preguntas-frecuentes" className="hover:text-acento-fuerte">Preguntas</Link>
         </nav>
 
         <Busqueda className="ml-auto hidden w-64 md:block" />
@@ -110,6 +111,7 @@ export default function Encabezado() {
               </Link>
             ))}
             <Link href="/#como-comprar" onClick={cerrar} className="pt-2">Cómo comprar</Link>
+            <Link href="/preguntas-frecuentes" onClick={cerrar} className="py-2">Preguntas frecuentes</Link>
           </nav>
         </div>
       )}

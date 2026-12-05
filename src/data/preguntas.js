@@ -1,0 +1,75 @@
+// Preguntas frecuentes de la página /preguntas-frecuentes.
+// PROVISIONAL: respuestas de ejemplo; ajustarlas cuando Fabian defina envíos, pagos y cambios.
+import { tienda } from "@/data/tienda";
+
+export const preguntas = [
+  {
+    tema: "Pedidos",
+    items: [
+      {
+        pregunta: "¿Cómo hago un pedido?",
+        respuesta: `Elige tu café, el tamaño y la molienda, y agrégalo al carrito. Desde el carrito envías el pedido completo por WhatsApp y te respondemos para confirmar. También puedes pedir un solo café con el botón "Pedir por WhatsApp" de cada ficha.`,
+      },
+      {
+        pregunta: "¿Necesito crear una cuenta?",
+        respuesta: "No. Solo necesitas WhatsApp para enviarnos el pedido.",
+      },
+      {
+        pregunta: "¿En qué horario atienden?",
+        respuesta: `${tienda.envio.horario}. Puedes escribirnos a cualquier hora y te respondemos en ese horario.`,
+      },
+    ],
+  },
+  {
+    tema: "Envíos",
+    items: [
+      {
+        pregunta: "¿A dónde hacen entregas?",
+        respuesta: `Por ahora entregamos en ${tienda.ciudad}. Pronto llegaremos a otras ciudades de Bolivia.`,
+      },
+      {
+        pregunta: "¿Cuánto tarda la entrega?",
+        respuesta: `Entre ${tienda.envio.plazo} desde que confirmamos el pedido.`,
+      },
+      {
+        pregunta: "¿Cuánto cuesta el envío?",
+        respuesta: `${tienda.envio.costo}.`,
+      },
+    ],
+  },
+  {
+    tema: "Pagos",
+    items: [
+      {
+        pregunta: "¿Cómo puedo pagar?",
+        respuesta: `${tienda.envio.pagos}. Te enviamos el QR por WhatsApp al confirmar el pedido.`,
+      },
+    ],
+  },
+  {
+    tema: "El café",
+    items: [
+      {
+        pregunta: "¿Qué molienda elijo?",
+        respuesta: "En grano si tienes molino en casa. Molido medio para cafetera de goteo, V60 o prensa francesa. Molido fino para máquina de espresso o cafetera italiana (moka). Si no sabes cuál elegir, escríbenos y te ayudamos.",
+      },
+      {
+        pregunta: "¿Cuándo muelen el café?",
+        respuesta: "Lo molemos al preparar tu pedido, para que llegue lo más fresco posible.",
+      },
+      {
+        pregunta: "¿Cómo lo guardo para que dure más?",
+        respuesta: "En su bolsa bien cerrada o en un frasco hermético, lejos del sol, el calor y la humedad. No hace falta guardarlo en el refrigerador.",
+      },
+    ],
+  },
+  {
+    tema: "Cambios",
+    items: [
+      {
+        pregunta: "¿Qué pasa si mi pedido llega mal?",
+        respuesta: "Escríbenos por WhatsApp el mismo día con una foto y lo solucionamos: te lo cambiamos o te devolvemos el dinero.",
+      },
+    ],
+  },
+];

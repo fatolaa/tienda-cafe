@@ -22,7 +22,8 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | Etiquetas "oferta" y "agotado", stock | Pendiente (etapa 3) |
 | Carrito | Hecho: guardado en el navegador (`src/lib/carrito.js`), página `/carrito`, pedido completo por WhatsApp. Pasará a Supabase en la etapa 3 |
 | Vista rápida | Pendiente |
-| Nota de envío y políticas (cambios, FAQ, términos) en la ficha | Pendiente (etapas 2 y 4) |
+| Botón flotante de WhatsApp | Hecho (`components/BotonWhatsApp.js`, en todas las páginas) |
+| Nota de envío en la ficha y preguntas frecuentes | Hecho: `components/NotaEnvio.js` y `/preguntas-frecuentes`. Textos provisionales en `tienda.envio` y `data/preguntas.js`. Términos y política de cambios completa: pendiente (etapa 4) |
 | Reseñas verificadas, cupones, puntos, suscripciones, blog, quiz, newsletter | Pendiente (etapa 5) |
 
 Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda es multimarca.
@@ -36,17 +37,19 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 ## Estructura
 | Ruta | Qué es |
 | --- | --- |
-| `src/data/tienda.js` | Nombre, lema, ciudad y WhatsApp de la tienda |
+| `src/data/tienda.js` | Nombre, lema, ciudad, WhatsApp y condiciones de envío (`envio`) |
+| `src/data/preguntas.js` | Preguntas frecuentes por tema |
 | `src/data/cafes.js` | Catálogo: cafés, tamaños con precio, moliendas |
 | `src/lib/formato.js` | `formatoBs` y `enlaceWhatsApp` |
 | `src/lib/texto.js` | `normalizar` (quita tildes para buscar) |
 | `src/lib/carrito.js` | `ProveedorCarrito` y `useCarrito` (carrito en localStorage) |
+| `src/app/preguntas-frecuentes/page.js` | Preguntas frecuentes (acordeón con `<details>`, sin JavaScript) |
 | `src/app/carrito/page.js` | Página del carrito (usa `components/VistaCarrito.js`) |
 | `src/app/globals.css` | Paleta blanco, verde bosque, amarillo lima y vino café (tokens `fondo`, `superficie`, `borde`, `texto`, `texto-suave`, `acento`, `acento-suave`, `acento-fuerte`, `vino`, `salvia`, `oliva`, `caramelo`) y fuentes |
 | `src/app/page.js` | Portada |
 | `src/app/cafes/page.js` | Catálogo (usa `components/Catalogo.js`, con filtros en cliente) |
 | `src/app/cafes/[slug]/page.js` | Ficha de producto (usa `components/SelectorCompra.js`) |
-| `src/components/` | Encabezado (menú, búsqueda y carrito), PiePagina, TarjetaCafe, BolsaCafe, Catalogo, SelectorCompra, VistaCarrito |
+| `src/components/` | Encabezado (menú, búsqueda y carrito), PiePagina, TarjetaCafe, BolsaCafe, Catalogo, SelectorCompra, VistaCarrito, NotaEnvio, BotonWhatsApp, Iconos |
 
 ## Convenciones
 - Nombres de archivos, componentes y variables en español (`TarjetaCafe`, `precioDesde`).
@@ -73,4 +76,5 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 - WhatsApp `59170000000`.
 - Los 8 cafés, sus marcas, precios y descripciones son ficticios.
 - Paleta y fuentes.
+- Plazo, horario, formas de pago y respuestas de preguntas frecuentes.
 - Pagos y envíos en Bolivia: suposiciones a confirmar con el banco (QR, NIT, facturación SIN).
