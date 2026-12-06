@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { tienda } from "@/data/tienda";
 
-export default function PiePagina() {
+export default function PiePagina({ tienda }) {
   return (
     <footer className="mt-16 bg-texto text-fondo">
       <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-24 pt-10 sm:grid-cols-2 sm:pb-10">

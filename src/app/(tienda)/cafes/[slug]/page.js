@@ -1,24 +1,25 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import BolsaCafe from "@/components/BolsaCafe";
+import FotoCafe from "@/components/FotoCafe";
+import { EtiquetasCafe } from "@/components/EtiquetasCafe";
 import SelectorCompra from "@/components/SelectorCompra";
 import NotaEnvio from "@/components/NotaEnvio";
-import { cafes, buscarCafe } from "@/data/cafes";
+import { obtenerAjustes, obtenerCafe, obtenerCafes } from "@/lib/datos";
 
 // Genera una página por cada café al publicar la tienda.
-export function generateStaticParams() {
-  return cafes.map((cafe) => ({ slug: cafe.slug }));
+export async function generateStaticParams() {
+  return (await obtenerCafes()).map((cafe) => ({ slug: cafe.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const cafe = buscarCafe(slug);
+  const cafe = await obtenerCafe(slug);
   return cafe ? { title: cafe.nombre, description: cafe.descripcion } : {};
 }
 
 export default async function FichaCafe({ params }) {
   const { slug } = await params;
-  const cafe = buscarCafe(slug);
+  const [cafe, tienda] = await Promise.all([obtenerCafe(slug), obtenerAjustes()]);
   if (!cafe) notFound();
 
   const caracteristicas = [
@@ -30,7 +31,7 @@ export default async function FichaCafe({ params }) {
     ["Proceso", cafe.proceso],
     ["Variedad", cafe.variedad],
     ["Puntaje de taza", cafe.puntaje],
-  ];
+  ].filter(([, valor]) => valor !== null && valor !== undefined && valor !== "");
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
@@ -40,17 +41,20 @@ export default async function FichaCafe({ params }) {
       </nav>
 
       <div className="mt-6 grid gap-10 md:grid-cols-2">
-        <BolsaCafe cafe={cafe} className="w-full rounded-2xl" />
+        <div className="relative">
+          <FotoCafe cafe={cafe} className="aspect-[5/6] w-full rounded-2xl" />
+          <EtiquetasCafe cafe={cafe} className="absolute left-4 top-4" />
+        </div>
 
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-texto-suave">{cafe.marca}</p>
           <h1 className="mt-1 font-titulo text-4xl">{cafe.nombre}</h1>
           <p className="mt-4 text-lg text-texto-suave">{cafe.descripcion}</p>
           <div className="mt-8">
-            <SelectorCompra cafe={cafe} />
+            <SelectorCompra cafe={cafe} tienda={tienda} />
           </div>
           <div className="mt-6">
-            <NotaEnvio />
+            <NotaEnvio tienda={tienda} />
           </div>
         </div>
       </div>

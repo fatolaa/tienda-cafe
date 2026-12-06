@@ -4,8 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCarrito } from "@/lib/carrito";
-import { moliendas } from "@/data/cafes";
-import { tienda } from "@/data/tienda";
+import { moliendas, precioFinal } from "@/lib/cafes";
 import { formatoBs, enlaceWhatsApp } from "@/lib/formato";
 import { IconoCarrito, IconoWhatsApp } from "@/components/Iconos";
 
@@ -34,14 +33,15 @@ function Opciones({ titulo, opciones, elegida, elegir }) {
   );
 }
 
-export default function SelectorCompra({ cafe }) {
+export default function SelectorCompra({ cafe, tienda }) {
   const [peso, setPeso] = useState(cafe.tamanos[0].peso);
   const [molienda, setMolienda] = useState(moliendas[0]);
   const [cantidad, setCantidad] = useState(1);
   const [agregado, setAgregado] = useState(false);
   const { agregar } = useCarrito();
 
-  const precio = cafe.tamanos.find((t) => t.peso === peso).precio;
+  const precioLista = cafe.tamanos.find((t) => t.peso === peso)?.precio ?? 0;
+  const precio = precioFinal(cafe, precioLista);
   const total = precio * cantidad;
   const mensaje = `Hola, quiero pedir ${cantidad} x ${cafe.nombre} (${cafe.marca}), ${peso}, ${molienda.toLowerCase()}. Total: ${formatoBs(total)}.`;
 
@@ -50,9 +50,35 @@ export default function SelectorCompra({ cafe }) {
     setAgregado(true);
   }
 
+  if (cafe.agotado) {
+    const consulta = `Hola, ¿cuándo vuelve a estar disponible ${cafe.nombre} (${cafe.marca})?`;
+    return (
+      <div className="space-y-4">
+        <p className="text-3xl font-semibold text-texto-suave">{formatoBs(precio)}</p>
+        <p className="rounded-xl bg-superficie px-4 py-3 ring-1 ring-borde">
+          <strong>Agotado por ahora.</strong> Escríbenos y te avisamos cuando vuelva.
+        </p>
+        <a
+          href={enlaceWhatsApp(tienda.whatsapp, consulta)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-2 rounded-full bg-texto px-5 py-4 font-semibold text-fondo transition hover:bg-salvia"
+        >
+          <IconoWhatsApp />
+          Avísenme cuando vuelva
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <p className="text-3xl font-semibold">{formatoBs(precio)}</p>
+      <p className="text-3xl font-semibold">
+        {formatoBs(precio)}
+        {cafe.descuento > 0 && (
+          <span className="ml-3 text-lg font-normal text-texto-suave line-through">{formatoBs(precioLista)}</span>
+        )}
+      </p>
       <Opciones titulo="Tamaño" opciones={cafe.tamanos.map((t) => t.peso)} elegida={peso} elegir={(v) => { setPeso(v); setAgregado(false); }} />
       <Opciones titulo="Molienda" opciones={moliendas} elegida={molienda} elegir={(v) => { setMolienda(v); setAgregado(false); }} />
       <div>

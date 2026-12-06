@@ -1,16 +1,15 @@
 import Link from "next/link";
 import TarjetaCafe from "@/components/TarjetaCafe";
-import { cafes } from "@/data/cafes";
-import { tienda } from "@/data/tienda";
+import { obtenerAjustes, obtenerCafes } from "@/lib/datos";
 
-const pasos = [
-  { titulo: "Elige tu café", texto: "Mira el catálogo y abre la ficha para ver sabor, origen y tamaños." },
-  { titulo: "Escoge tamaño y molienda", texto: "Cada tamaño tiene su precio. Te lo molemos según tu cafetera." },
-  { titulo: "Pide por WhatsApp", texto: `Te confirmamos el pedido, el pago y la entrega en ${tienda.ciudad}.` },
-];
-
-export default function Inicio() {
+export default async function Inicio() {
+  const [cafes, tienda] = await Promise.all([obtenerCafes(), obtenerAjustes()]);
   const destacados = cafes.filter((cafe) => cafe.destacado);
+  const pasos = [
+    { titulo: "Elige tu café", texto: "Mira el catálogo y abre la ficha para ver sabor, origen y tamaños." },
+    { titulo: "Escoge tamaño y molienda", texto: "Cada tamaño tiene su precio. Te lo molemos según tu cafetera." },
+    { titulo: "Pide por WhatsApp", texto: `Te confirmamos el pedido, el pago y la entrega en ${tienda.ciudad}.` },
+  ];
 
   return (
     <>

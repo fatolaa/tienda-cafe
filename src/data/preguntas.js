@@ -1,8 +1,7 @@
 // Preguntas frecuentes de la página /preguntas-frecuentes.
 // PROVISIONAL: respuestas de ejemplo; ajustarlas cuando Fabian defina envíos, pagos y cambios.
-import { tienda } from "@/data/tienda";
-
-export const preguntas = [
+// Recibe los ajustes de la tienda para usar el horario, plazo y pagos actuales.
+export const armarPreguntas = (tienda) => [
   {
     tema: "Pedidos",
     items: [

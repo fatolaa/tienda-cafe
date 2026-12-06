@@ -1,0 +1,29 @@
+// Marco del panel de administrador. Solo se ve con una sesión de administrador.
+import Link from "next/link";
+import { exigirAdmin } from "@/lib/admin";
+import { salir } from "@/app/admin/acciones";
+
+export const metadata = { title: "Panel", robots: { index: false } };
+
+export default async function LayoutPanel({ children }) {
+  const { usuario } = await exigirAdmin();
+  return (
+    <div className="min-h-screen bg-superficie">
+      <header className="sticky top-0 z-20 bg-texto text-fondo">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <Link href="/admin" className="font-titulo text-xl">Panel de la tienda</Link>
+          <nav className="flex gap-4 text-sm font-medium">
+            <Link href="/admin" className="hover:text-acento">Cafés</Link>
+            <Link href="/admin/ajustes" className="hover:text-acento">Ajustes</Link>
+            <a href="/" target="_blank" rel="noopener noreferrer" className="hover:text-acento">Ver tienda ↗</a>
+          </nav>
+          <form action={salir} className="ml-auto flex items-center gap-3 text-sm">
+            <span className="hidden text-fondo/70 sm:inline">{usuario.email}</span>
+            <button type="submit" className="rounded-full px-3 py-1 ring-1 ring-fondo/40 hover:bg-fondo/10">Salir</button>
+          </form>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+    </div>
+  );
+}

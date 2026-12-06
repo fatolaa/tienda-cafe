@@ -1,0 +1,33 @@
+# Conectar la tienda a la base de datos (una sola vez)
+
+La tienda funciona sin esto (con los cafés de ejemplo), pero el panel `/admin` necesita Supabase.
+
+## 1. Crear la base de datos
+1. En [supabase.com](https://supabase.com) abre tu proyecto y entra a **SQL Editor**.
+2. Copia todo el archivo `migrations/20261206180000_tienda.sql`, pégalo y toca **Run**.
+3. Haz lo mismo con `migrations/20261206180100_datos_iniciales.sql` (carga los 8 cafés y los ajustes).
+
+## 2. Crear tu usuario de administrador
+1. **Authentication → Users → Add user → Create new user**: tu correo y una contraseña. Marca *Auto Confirm User*.
+2. En **SQL Editor**, corre esta línea con tu correo:
+   ```sql
+   insert into public.administradores (email) values ('tu-correo@ejemplo.com');
+   ```
+3. Recomendado: **Authentication → Sign In / Providers** → apaga *Allow new users to sign up*.
+   (Aunque alguien cree una cuenta, sin estar en `administradores` no puede cambiar nada.)
+
+## 3. Conectar Vercel
+En Vercel: **Settings → Environment Variables**, agrega (para Production y Preview):
+- `NEXT_PUBLIC_SUPABASE_URL` = la Project URL
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = la clave pública (anon o publishable)
+
+Luego **Deployments → ⋯ → Redeploy** en el más reciente de `main`.
+
+## Probar en tu computadora (opcional, para programadores)
+Con Docker: `npx supabase start`, copia `.env.example` a `.env.local` con los datos que muestra, y `npm run dev`.
+
+## Agregar otro administrador
+```sql
+insert into public.administradores (email) values ('otra-persona@ejemplo.com');
+```
+y créale el usuario en Authentication → Users.

@@ -1,10 +1,9 @@
 // Botón redondo de WhatsApp que queda fijo abajo a la derecha en todas las páginas.
 // Solo muestra el logo; en computadora, al pasar el cursor, se despliega el mensaje.
-import { tienda } from "@/data/tienda";
 import { enlaceWhatsApp } from "@/lib/formato";
 import { IconoWhatsApp } from "@/components/Iconos";
 
-export default function BotonWhatsApp() {
+export default function BotonWhatsApp({ tienda }) {
   return (
     <a
       href={enlaceWhatsApp(tienda.whatsapp, tienda.mensajeWhatsApp)}

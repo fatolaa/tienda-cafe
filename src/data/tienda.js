@@ -1,5 +1,5 @@
-// Datos generales de la tienda. Cambia aquí el nombre, el WhatsApp, la ciudad y las condiciones de envío.
-// PROVISIONAL: el nombre, el número y las condiciones son de ejemplo hasta que Fabian los defina.
+// Datos generales de RESPALDO. Los datos reales se cambian desde /admin/ajustes (base de datos).
+// Esta copia solo se usa si la base de datos no está configurada o no responde.
 export const tienda = {
   nombre: "Grano Andino",
   lema: "Café boliviano de varias marcas, entregado en Cochabamba",

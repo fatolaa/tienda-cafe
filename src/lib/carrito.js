@@ -3,16 +3,17 @@
 // Carrito de compras. Se guarda en el navegador del cliente (localStorage),
 // así no se pierde al recargar la página. En la etapa 3 pasará a la base de datos.
 import { createContext, useContext, useEffect, useState } from "react";
-import { buscarCafe } from "@/data/cafes";
+import { precioFinal } from "@/lib/cafes";
 
 const CLAVE = "carrito-v1";
 const ContextoCarrito = createContext(null);
 
 // Cada línea del carrito: { slug, peso, molienda, cantidad }
-function leerGuardado() {
+// Solo se recuperan los cafés que siguen a la venta (publicados y no agotados).
+function leerGuardado(buscarCafe) {
   try {
     const datos = JSON.parse(localStorage.getItem(CLAVE) ?? "[]");
-    return Array.isArray(datos) ? datos.filter((l) => buscarCafe(l.slug)) : [];
+    return Array.isArray(datos) ? datos.filter((l) => buscarCafe(l.slug) && !buscarCafe(l.slug).agotado) : [];
   } catch {
     return [];
   }
@@ -20,14 +21,17 @@ function leerGuardado() {
 
 const mismaLinea = (a, b) => a.slug === b.slug && a.peso === b.peso && a.molienda === b.molienda;
 
-export function ProveedorCarrito({ children }) {
+// "cafes" llega desde el servidor (base de datos), con precios y ofertas al día.
+export function ProveedorCarrito({ cafes, children }) {
+  const buscarCafe = (slug) => cafes.find((c) => c.slug === slug);
   const [lineas, setLineas] = useState([]);
   const [listo, setListo] = useState(false);
 
   // Al abrir la página, recupera lo guardado.
   useEffect(() => {
-    setLineas(leerGuardado());
+    setLineas(leerGuardado(buscarCafe));
     setListo(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Cada cambio se guarda.
@@ -62,9 +66,9 @@ export function ProveedorCarrito({ children }) {
   const vaciar = () => setLineas([]);
 
   // Agrega a cada línea los datos del café y su precio.
-  const detalle = lineas.map((l) => {
+  const detalle = lineas.filter((l) => buscarCafe(l.slug)).map((l) => {
     const cafe = buscarCafe(l.slug);
-    const precio = cafe.tamanos.find((t) => t.peso === l.peso)?.precio ?? 0;
+    const precio = precioFinal(cafe, cafe.tamanos.find((t) => t.peso === l.peso)?.precio ?? 0);
     return { ...l, cafe, precio, subtotal: precio * l.cantidad };
   });
   const total = detalle.reduce((suma, l) => suma + l.subtotal, 0);

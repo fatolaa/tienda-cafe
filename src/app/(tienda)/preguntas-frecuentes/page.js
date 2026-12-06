@@ -1,14 +1,16 @@
-import { preguntas } from "@/data/preguntas";
-import { tienda } from "@/data/tienda";
+import { armarPreguntas } from "@/data/preguntas";
+import { obtenerAjustes } from "@/lib/datos";
 import { enlaceWhatsApp } from "@/lib/formato";
 import { IconoWhatsApp } from "@/components/Iconos";
 
-export const metadata = {
-  title: "Preguntas frecuentes",
-  description: `Pedidos, envíos en ${tienda.ciudad}, pagos y molienda.`,
-};
+export async function generateMetadata() {
+  const tienda = await obtenerAjustes();
+  return { title: "Preguntas frecuentes", description: `Pedidos, envíos en ${tienda.ciudad}, pagos y molienda.` };
+}
 
-export default function PreguntasFrecuentes() {
+export default async function PreguntasFrecuentes() {
+  const tienda = await obtenerAjustes();
+  const preguntas = armarPreguntas(tienda);
   return (
     <section className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="font-titulo text-4xl">Preguntas frecuentes</h1>
