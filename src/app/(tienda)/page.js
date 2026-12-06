@@ -1,7 +1,7 @@
 import Link from "next/link";
 import TarjetaCafe from "@/components/TarjetaCafe";
-import PerfilAltura from "@/components/PerfilAltura";
-import { marcasDe, metros } from "@/lib/cafes";
+import RecorridoCafe from "@/components/portada/RecorridoCafe";
+import { marcasDe } from "@/lib/cafes";
 import { obtenerAjustes, obtenerCafes } from "@/lib/datos";
 
 export default async function Inicio() {
@@ -9,7 +9,6 @@ export default async function Inicio() {
   // Cuatro cafés: primero los destacados en el panel y, si faltan, los siguientes del catálogo.
   const destacados = [...cafes.filter((c) => c.destacado), ...cafes.filter((c) => !c.destacado)].slice(0, 4);
   const marcas = marcasDe(cafes);
-  const alturas = cafes.map(metros).filter(Boolean);
   const pasos = [
     { titulo: "Elige tu café", texto: "Filtra por marca, origen o tueste y abre la ficha para ver su sabor." },
     { titulo: "Escoge tamaño y molienda", texto: "Cada tamaño tiene su precio. Lo molemos según tu cafetera." },
@@ -18,33 +17,9 @@ export default async function Inicio() {
 
   return (
     <>
-      <section className="mx-auto max-w-6xl px-5 pt-12 sm:pt-20">
-        <h1 className="max-w-4xl font-titulo text-[2.6rem] leading-[1.02] sm:text-7xl">
-          Las mejores marcas de café boliviano, en una sola tienda
-        </h1>
-        <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <p className="max-w-lg text-lg leading-relaxed text-texto-suave">
-            {alturas.length > 1
-              ? `Cafés de los Yungas y los valles de Bolivia, cultivados entre ${Math.min(...alturas).toLocaleString("es-BO")} y ${Math.max(...alturas).toLocaleString("es-BO")} metros. Toca uno en la montaña para conocerlo.`
-              : `${tienda.lema}.`}
-          </p>
-          <Link
-            href="/cafes"
-            className="self-start rounded-full bg-acento px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento-suave sm:self-auto"
-          >
-            Ver todos los cafés
-          </Link>
-        </div>
-        {/* En celular la montaña se desliza de lado para que los nombres se lean bien. */}
-        <div className="-mx-5 mt-10 overflow-x-auto px-5 pb-2 sm:mx-0 sm:mt-6 sm:overflow-visible sm:px-0">
-          <div className="min-w-[680px] sm:min-w-0">
-            <PerfilAltura cafes={cafes} />
-          </div>
-        </div>
-        <p className="mt-2 text-sm text-texto-suave sm:hidden">Desliza para ver todos los cafés.</p>
-      </section>
+      <RecorridoCafe ciudad={tienda.ciudad} />
 
-      <section className="mt-16 border-y border-borde">
+      <section className="border-y border-borde">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-6">
           <span className="text-texto-suave">Marcas</span>
           {marcas.map((marca) => (

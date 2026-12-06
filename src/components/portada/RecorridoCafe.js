@@ -1,0 +1,141 @@
+"use client";
+
+// Portada con recorrido al hacer scroll: "del cafetal a tu taza".
+// La sección es alta y su contenido queda fijo en pantalla; a medida que la persona baja,
+// la ilustración pasa de la rama a la cereza, al tueste y a la taza, y cambia el texto.
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { CerezaAbierta, Rama, Taza, Tostado } from "./Ilustraciones";
+
+const etapas = [
+  { nombre: "Cereza", Dibujo: Rama, fondo: "fill-oliva/25" },
+  { nombre: "Grano", Dibujo: CerezaAbierta, fondo: "fill-acento-suave/60" },
+  { nombre: "Tueste", Dibujo: Tostado, fondo: "fill-caramelo/25" },
+  { nombre: "Taza", Dibujo: Taza, fondo: "fill-superficie" },
+];
+
+export default function RecorridoCafe({ ciudad }) {
+  const seccion = useRef(null);
+  const [etapa, setEtapa] = useState(0);
+  const [avance, setAvance] = useState(0);
+
+  useEffect(() => {
+    let pendiente = false;
+    function medir() {
+      pendiente = false;
+      const el = seccion.current;
+      if (!el) return;
+      const recorrido = el.offsetHeight - window.innerHeight;
+      const p = recorrido > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / recorrido)) : 0;
+      setAvance(p);
+      setEtapa(Math.min(etapas.length - 1, Math.floor(p * etapas.length)));
+    }
+    function alMover() {
+      if (!pendiente) {
+        pendiente = true;
+        requestAnimationFrame(medir);
+      }
+    }
+    medir();
+    window.addEventListener("scroll", alMover, { passive: true });
+    window.addEventListener("resize", alMover);
+    return () => {
+      window.removeEventListener("scroll", alMover);
+      window.removeEventListener("resize", alMover);
+    };
+  }, []);
+
+  const textos = [
+    <>
+      <h1 className="font-titulo text-[2.4rem] leading-[1.03] sm:text-6xl lg:text-7xl">
+        Las mejores marcas de café boliviano, en una sola tienda
+      </h1>
+      <p className="mt-5 max-w-md text-lg leading-relaxed text-texto-suave">
+        Elige tu café, el tamaño y la molienda. Te lo llevamos a casa en {ciudad}.
+      </p>
+      <Link
+        href="/cafes"
+        className="mt-7 inline-block rounded-full bg-acento px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento-suave"
+      >
+        Ver todos los cafés
+      </Link>
+    </>,
+    <>
+      <h2 className="font-titulo text-4xl leading-tight sm:text-6xl">Nace en los cerros de Bolivia</h2>
+      <p className="mt-5 max-w-md text-lg leading-relaxed text-texto-suave">
+        Cada cereza guarda dos granos. En la altura maduran lento y ganan dulzor.
+      </p>
+    </>,
+    <>
+      <h2 className="font-titulo text-4xl leading-tight sm:text-6xl">Cada marca le da su tueste</h2>
+      <p className="mt-5 max-w-md text-lg leading-relaxed text-texto-suave">
+        Claro, medio u oscuro. En la ficha de cada café ves sus notas de sabor.
+      </p>
+    </>,
+    <>
+      <h2 className="font-titulo text-4xl leading-tight sm:text-6xl">Molido al preparar tu pedido</h2>
+      <p className="mt-5 max-w-md text-lg leading-relaxed text-texto-suave">
+        En grano, para prensa o para espresso. Llega fresco a tu taza.
+      </p>
+      <Link
+        href="/cafes"
+        className="mt-7 inline-block rounded-full bg-acento px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento-suave"
+      >
+        Elegir mi café
+      </Link>
+    </>,
+  ];
+
+  return (
+    <section ref={seccion} className="relative h-[360svh]" aria-label="Del cafetal a tu taza">
+      <div className="sticky top-20 mx-auto grid h-[calc(100svh-5rem)] max-w-6xl grid-rows-[auto_1fr] items-center gap-4 px-5 py-6 md:grid-cols-2 md:grid-rows-1 md:gap-12">
+        {/* Ilustración: en celular arriba, en computadora a la derecha */}
+        <div className="relative mx-auto aspect-square w-full max-w-[min(68vw,22rem)] md:order-2 md:max-w-[34rem]">
+          <svg viewBox="0 0 400 400" className="h-full w-full" role="img" aria-label={`Ilustración: ${etapas[etapa].nombre.toLowerCase()} de café`}>
+            <circle
+              cx="200"
+              cy="200"
+              r="190"
+              className={`${etapas[etapa].fondo} transition-colors duration-700`}
+              style={{ transform: `rotate(${avance * 90}deg)`, transformOrigin: "200px 200px" }}
+            />
+            {etapas.map(({ nombre, Dibujo }, i) => (
+              <g
+                key={nombre}
+                className={`origin-center transition-all duration-700 ease-out [transform-box:fill-box] motion-reduce:transition-none ${
+                  i === etapa ? "scale-100 rotate-0 opacity-100" : i < etapa ? "scale-110 rotate-6 opacity-0" : "scale-75 -rotate-12 opacity-0"
+                }`}
+              >
+                <Dibujo />
+              </g>
+            ))}
+          </svg>
+        </div>
+
+        {/* Textos: uno encima del otro; se ve solo el de la etapa actual */}
+        <div className="relative grid self-start md:self-center">
+          {textos.map((texto, i) => (
+            <div
+              key={i}
+              aria-hidden={i !== etapa}
+              className={`col-start-1 row-start-1 transition-all duration-500 motion-reduce:transition-none ${
+                i === etapa ? "visible translate-y-0 opacity-100" : `invisible opacity-0 ${i < etapa ? "-translate-y-6" : "translate-y-6"}`
+              }`}
+            >
+              {texto}
+            </div>
+          ))}
+          {/* Pasos del recorrido */}
+          <ol className="mt-8 flex gap-5 text-sm text-texto-suave">
+            {etapas.map(({ nombre }, i) => (
+              <li key={nombre} className={`flex items-center gap-2 transition-colors ${i === etapa ? "text-texto" : ""}`}>
+                <span className={`h-0.5 transition-all duration-500 ${i === etapa ? "w-8 bg-vino" : "w-4 bg-borde"}`} />
+                {nombre}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
