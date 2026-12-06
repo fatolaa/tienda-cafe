@@ -54,3 +54,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .vapor { animation: none; opacity: 0.6; }
 }
+
+/* Flecha de "Desliza hacia abajo" en la portada: baja y sube despacio. */
+@keyframes aviso-bajar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+.aviso-bajar {
+  animation: aviso-bajar 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-bajar { animation: none; }
+}
