@@ -11,7 +11,7 @@ import { IconoCarrito, IconoWhatsApp } from "@/components/Iconos";
 function Opciones({ titulo, opciones, elegida, elegir }) {
   return (
     <fieldset>
-      <legend className="text-sm font-semibold">{titulo}</legend>
+      <legend className="text-texto-suave">{titulo}</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {opciones.map((op) => (
           <button
@@ -19,10 +19,8 @@ function Opciones({ titulo, opciones, elegida, elegir }) {
             type="button"
             onClick={() => elegir(op)}
             aria-pressed={op === elegida}
-            className={`rounded-full border px-4 py-2 text-sm transition ${
-              op === elegida
-                ? "border-texto bg-texto text-fondo"
-                : "border-borde bg-superficie hover:border-texto-suave"
+            className={`rounded-full border px-4 py-2 text-[15px] transition-colors ${
+              op === elegida ? "border-texto bg-texto text-fondo" : "border-borde hover:border-texto"
             }`}
           >
             {op}
@@ -55,7 +53,7 @@ export default function SelectorCompra({ cafe, tienda }) {
     return (
       <div className="space-y-4">
         <p className="text-3xl font-semibold text-texto-suave">{formatoBs(precio)}</p>
-        <p className="rounded-xl bg-superficie px-4 py-3 ring-1 ring-borde">
+        <p className="bg-superficie px-4 py-3">
           <strong>Agotado por ahora.</strong> Escríbenos y te avisamos cuando vuelva.
         </p>
         <a
@@ -73,7 +71,7 @@ export default function SelectorCompra({ cafe, tienda }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-3xl font-semibold">
+      <p className="font-titulo text-4xl tabular-nums">
         {formatoBs(precio)}
         {cafe.descuento > 0 && (
           <span className="ml-3 text-lg font-normal text-texto-suave line-through">{formatoBs(precioLista)}</span>
@@ -82,16 +80,16 @@ export default function SelectorCompra({ cafe, tienda }) {
       <Opciones titulo="Tamaño" opciones={cafe.tamanos.map((t) => t.peso)} elegida={peso} elegir={(v) => { setPeso(v); setAgregado(false); }} />
       <Opciones titulo="Molienda" opciones={moliendas} elegida={molienda} elegir={(v) => { setMolienda(v); setAgregado(false); }} />
       <div>
-        <p className="text-sm font-semibold">Cantidad</p>
-        <div className="mt-2 inline-flex items-center rounded-full border border-borde bg-superficie">
+        <p className="text-texto-suave">Cantidad</p>
+        <div className="mt-2 inline-flex items-center rounded-full border border-borde">
           <button type="button" className="px-4 py-2" onClick={() => setCantidad(Math.max(1, cantidad - 1))} aria-label="Restar uno">−</button>
           <span className="w-8 text-center">{cantidad}</span>
           <button type="button" className="px-4 py-2" onClick={() => setCantidad(cantidad + 1)} aria-label="Sumar uno">+</button>
         </div>
       </div>
       <div className="flex items-baseline justify-between border-t border-borde pt-4">
-        <span className="text-sm text-texto-suave">Total</span>
-        <span className="text-xl font-semibold">{formatoBs(total)}</span>
+        <span className="text-texto-suave">Total</span>
+        <span className="text-xl font-semibold tabular-nums">{formatoBs(total)}</span>
       </div>
       {/* Dos formas de comprar, con el mismo tamaño y peso visual. */}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -114,7 +112,7 @@ export default function SelectorCompra({ cafe, tienda }) {
         </a>
       </div>
       {agregado && (
-        <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-superficie px-4 py-3 text-sm ring-1 ring-borde">
+        <p role="status" className="flex flex-wrap items-center justify-between gap-2 bg-superficie px-4 py-3">
           <span>Agregado al carrito.</span>
           <Link href="/carrito" className="font-semibold text-acento-fuerte hover:underline">
             Ver carrito y enviar pedido

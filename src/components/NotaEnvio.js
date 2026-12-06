@@ -10,19 +10,19 @@ export default function NotaEnvio({ tienda }) {
   ];
 
   return (
-    <div className="rounded-2xl bg-superficie p-5 ring-1 ring-borde">
+    <div className="border-t border-borde pt-6">
       <ul className="space-y-4">
         {filas.map(({ Icono, titulo, texto }) => (
           <li key={titulo} className="flex gap-3">
-            <span className="mt-0.5 text-acento-fuerte"><Icono /></span>
+            <span className="mt-0.5 text-vino"><Icono /></span>
             <div>
-              <p className="text-sm font-semibold">{titulo}</p>
-              <p className="text-sm text-texto-suave">{texto}</p>
+              <p className="font-medium">{titulo}</p>
+              <p className="text-[15px] text-texto-suave">{texto}</p>
             </div>
           </li>
         ))}
       </ul>
-      <Link href="/preguntas-frecuentes" className="mt-4 inline-block text-sm font-semibold text-acento-fuerte hover:underline">
+      <Link href="/preguntas-frecuentes" className="mt-5 inline-block font-medium text-acento-fuerte underline decoration-1 underline-offset-4">
         Ver preguntas frecuentes
       </Link>
     </div>
