@@ -54,16 +54,16 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 | `src/app/(tienda)/` | Páginas públicas con su layout (encabezado, pie, carrito, WhatsApp). Se regeneran al guardar en el panel (`revalidatePath`) y cada 5 minutos |
 | `src/app/(tienda)/preguntas-frecuentes/page.js` | Preguntas frecuentes (acordeón con `<details>`, sin JavaScript) |
 | `src/app/(tienda)/carrito/page.js` | Página del carrito (usa `components/VistaCarrito.js`) |
-| `src/app/globals.css` | Paleta blanco, verde bosque, amarillo lima y vino café (tokens `fondo`, `superficie`, `borde`, `texto`, `texto-suave`, `acento`, `acento-suave`, `acento-fuerte`, `vino`, `salvia`, `oliva`, `caramelo`), fuente y franja `.pallay` |
+| `src/app/globals.css` | Paleta blanco, verde bosque, amarillo lima y vino café (tokens `fondo`, `superficie`, `borde`, `texto`, `texto-suave`, `acento`, `acento-suave`, `acento-fuerte`, `vino`, `salvia`, `oliva`, `caramelo`), y fuente |
 | `src/app/(tienda)/page.js` | Portada |
 | `src/app/(tienda)/cafes/page.js` | Catálogo (usa `components/Catalogo.js`, con filtros en cliente) |
 | `src/app/(tienda)/cafes/[slug]/page.js` | Ficha de producto (usa `components/SelectorCompra.js`) |
-| `src/components/` | Encabezado (menú, búsqueda y carrito), PiePagina, TarjetaCafe, FotoCafe, BolsaCafe, Catalogo, SelectorCompra, VistaCarrito, NotaEnvio, BotonWhatsApp, Iconos, `Andino.js` (`Pallay` y `Rombo`), `PerfilAltura` (montaña de la portada) |
+| `src/components/` | Encabezado (menú, búsqueda y carrito), PiePagina, TarjetaCafe, FotoCafe, BolsaCafe, Catalogo, SelectorCompra, VistaCarrito, NotaEnvio, BotonWhatsApp, Iconos, `Andino.js` (`Cordillera` y `Cumbre`), `PerfilAltura` (montaña de la portada) |
 
 ## Convenciones
 - Nombres de archivos, componentes y variables en español (`TarjetaCafe`, `precioDesde`).
 - Colores solo con los tokens de la paleta, nunca hex sueltos en componentes (excepto el color de cada bolsa en `cafes.js` y la ilustración `BolsaCafe`). Fondo blanco (`fondo`, nunca crema: pedido de Fabian), texto verde bosque (`texto`), tarjetas `superficie`; banner principal `bg-vino text-fondo`; pie y secciones oscuras `bg-texto text-fondo`; botones de compra `bg-acento text-texto hover:bg-acento-suave` (amarillo lima, usar poco); enlaces `text-acento-fuerte` (vino café).
-- Estilo (elegido por Fabian el 2026-12-06): **minimalista con identidad boliviana**. Base limpia (blanco, mucho espacio, líneas finas en vez de cajas con sombra) y pocos detalles andinos: franja `Pallay` (rombos del aguayo) arriba del encabezado y del pie, `Rombo` como viñeta o separador, y la montaña `PerfilAltura` en la portada con cada café a su altura. No sumar más aguayo: la gracia es la medida.
+- Estilo (elegido por Fabian el 2026-12-06): **minimalista con identidad boliviana**. Base limpia (blanco, mucho espacio, líneas finas en vez de cajas con sombra) y un solo motivo andino, las montañas: `Cordillera` (tres capas con nieve) que baja hasta el pie, `Cumbre` (marca junto al nombre) y la montaña `PerfilAltura` en la portada con cada café a su altura. Encabezado limpio con una línea vino arriba. Los rombos del aguayo se probaron y a Fabian no le gustaron (2026-12-06).
 - Una sola fuente, Archivo: títulos con `font-titulo` (versión ancha, 115%), texto normal por defecto. Sin etiquetas en MAYÚSCULAS.
 - Tarjetas de café sin caja: foto sobre un fondo suave del color de la bolsa (`FotoCafe`), datos debajo.
 - Diseño pensado primero para celular.

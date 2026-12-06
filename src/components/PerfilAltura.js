@@ -40,12 +40,10 @@ export default function PerfilAltura({ cafes }) {
         <a key={c.slug} href={`/cafes/${c.slug}`} className="group outline-none">
           <title>{`${c.nombre}, de ${c.marca}. Desde ${formatoBs(precioDesde(c))}`}</title>
           <line x1={x} x2={x} y1={py} y2={py - 30} className="stroke-texto" />
-          <rect
-            x={x - 7}
-            y={py - 7}
-            width="14"
-            height="14"
-            transform={`rotate(45 ${x} ${py})`}
+          <circle
+            cx={x}
+            cy={py}
+            r="8"
             className="fill-acento stroke-texto transition-colors group-hover:fill-vino group-focus-visible:fill-vino"
             strokeWidth="2"
           />

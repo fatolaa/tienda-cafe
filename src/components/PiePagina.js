@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { Pallay, Rombo } from "@/components/Andino";
+import { Cordillera, Cumbre } from "@/components/Andino";
 
 export default function PiePagina({ tienda }) {
   return (
-    <footer className="mt-20 bg-texto text-fondo">
-      <Pallay />
+    <footer className="mt-20 text-fondo">
+      <Cordillera className="-mb-px" />
+      <div className="bg-texto">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-28 pt-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:pb-14">
         <div>
           <p className="flex items-center gap-2.5 font-titulo text-2xl">
-            <Rombo className="bg-acento" />
+            <Cumbre className="h-6 w-8 text-acento" />
             {tienda.nombre}
           </p>
           <p className="mt-3 max-w-xs text-fondo/70">{tienda.lema}</p>
@@ -24,6 +25,7 @@ export default function PiePagina({ tienda }) {
           <p className="mt-2">Pedidos por WhatsApp</p>
           <p className="mt-2">{tienda.envio.horario}</p>
         </div>
+      </div>
       </div>
     </footer>
   );

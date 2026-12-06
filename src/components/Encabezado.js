@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCarrito } from "@/lib/carrito";
-import { Pallay, Rombo } from "@/components/Andino";
+import { Cumbre } from "@/components/Andino";
 
 function BotonCarrito({ onClick }) {
   const { unidades, listo } = useCarrito();
@@ -46,10 +46,10 @@ export default function Encabezado({ nombre, marcas }) {
 
   return (
     <header className="sticky top-0 z-20 border-b border-borde bg-fondo/95 backdrop-blur">
-      <Pallay />
+      <div className="h-1.5 bg-vino" aria-hidden="true" />
       <div className="mx-auto flex max-w-6xl items-center gap-8 px-5 py-4">
         <Link href="/" className="flex items-center gap-2.5 font-titulo text-xl text-texto sm:text-2xl" onClick={cerrar}>
-          <Rombo className="bg-vino" />
+          <Cumbre className="h-5 w-7 text-vino sm:h-6 sm:w-8" />
           {nombre}
         </Link>
 
@@ -64,9 +64,8 @@ export default function Encabezado({ nombre, marcas }) {
                 <li key={marca}>
                   <Link
                     href={`/cafes?marca=${encodeURIComponent(marca)}`}
-                    className="flex items-center gap-3 px-4 py-2 hover:bg-superficie"
+                    className="block px-4 py-2 hover:bg-superficie"
                   >
-                    <Rombo className="bg-borde" />
                     {marca}
                   </Link>
                 </li>
@@ -107,9 +106,8 @@ export default function Encabezado({ nombre, marcas }) {
                 key={marca}
                 href={`/cafes?marca=${encodeURIComponent(marca)}`}
                 onClick={cerrar}
-                className="flex items-center gap-3 py-2 pl-1"
+                className="py-2 pl-3"
               >
-                <Rombo className="bg-borde" />
                 {marca}
               </Link>
             ))}
