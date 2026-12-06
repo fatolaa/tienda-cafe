@@ -47,8 +47,8 @@ export default function Encabezado({ nombre, marcas }) {
   return (
     <header className="sticky top-0 z-20 border-b border-borde bg-fondo/95 backdrop-blur">
       <div className="h-1.5 bg-vino" aria-hidden="true" />
-      <div className="mx-auto flex max-w-6xl items-center gap-8 px-5 py-4">
-        <Link href="/" className="flex items-center gap-2.5 font-titulo text-xl text-texto sm:text-2xl" onClick={cerrar}>
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-4 md:gap-8">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-titulo text-lg text-texto sm:text-2xl" onClick={cerrar}>
           <Cumbre className="h-5 w-7 text-vino sm:h-6 sm:w-8" />
           {nombre}
         </Link>
