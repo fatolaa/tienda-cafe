@@ -1,7 +1,6 @@
 import Link from "next/link";
 import TarjetaCafe from "@/components/TarjetaCafe";
 import PerfilAltura from "@/components/PerfilAltura";
-import { Rombo } from "@/components/Andino";
 import { marcasDe, metros } from "@/lib/cafes";
 import { obtenerAjustes, obtenerCafes } from "@/lib/datos";
 
@@ -52,9 +51,8 @@ export default async function Inicio() {
             <Link
               key={marca}
               href={`/cafes?marca=${encodeURIComponent(marca)}`}
-              className="flex items-center gap-3 font-titulo text-xl hover:text-acento-fuerte sm:text-2xl"
+              className="font-titulo text-xl hover:text-acento-fuerte sm:text-2xl"
             >
-              <Rombo className="bg-caramelo" />
               {marca}
             </Link>
           ))}
