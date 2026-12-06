@@ -15,6 +15,8 @@
   --color-salvia: #354441; /* verde salvia profundo: fondo de las fotos de producto */
   --color-oliva: #a5b58a; /* verde oliva claro: complementario */
   --color-caramelo: #e58a24; /* caramelo tostado: complementario */
+  --color-tostado: #5b3a29; /* café tostado: granos y taza de las ilustraciones */
+  --color-tostado-claro: #8a5a3c; /* café tostado claro: brillos de los granos */
 }
 
 /* Fuente: Archivo, se carga en layout.js */
@@ -39,3 +41,16 @@ body {
   color: var(--color-texto);
 }
 
+
+/* Vapor de la taza en la portada: sube y se desvanece. */
+@keyframes vapor {
+  0% { opacity: 0; transform: translateY(10px); }
+  40% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-24px); }
+}
+.vapor {
+  animation: vapor 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vapor { animation: none; opacity: 0.6; }
+}

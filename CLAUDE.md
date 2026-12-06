@@ -58,12 +58,13 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 | `src/app/(tienda)/page.js` | Portada |
 | `src/app/(tienda)/cafes/page.js` | Catálogo (usa `components/Catalogo.js`, con filtros en cliente) |
 | `src/app/(tienda)/cafes/[slug]/page.js` | Ficha de producto (usa `components/SelectorCompra.js`) |
-| `src/components/` | Encabezado (menú, búsqueda y carrito), PiePagina, TarjetaCafe, FotoCafe, BolsaCafe, Catalogo, SelectorCompra, VistaCarrito, NotaEnvio, BotonWhatsApp, Iconos, `Andino.js` (`Cordillera` y `Cumbre`), `PerfilAltura` (montaña de la portada) |
+| `src/components/` | Encabezado (menú, búsqueda y carrito), PiePagina, TarjetaCafe, FotoCafe, BolsaCafe, Catalogo, SelectorCompra, VistaCarrito, NotaEnvio, BotonWhatsApp, Iconos, `Andino.js` (`Cordillera` y `Cumbre`), `portada/RecorridoCafe.js` (animación al hacer scroll) e `Ilustraciones.js` |
 
 ## Convenciones
 - Nombres de archivos, componentes y variables en español (`TarjetaCafe`, `precioDesde`).
 - Colores solo con los tokens de la paleta, nunca hex sueltos en componentes (excepto el color de cada bolsa en `cafes.js` y la ilustración `BolsaCafe`). Fondo blanco (`fondo`, nunca crema: pedido de Fabian), texto verde bosque (`texto`), tarjetas `superficie`; banner principal `bg-vino text-fondo`; pie y secciones oscuras `bg-texto text-fondo`; botones de compra `bg-acento text-texto hover:bg-acento-suave` (amarillo lima, usar poco); enlaces `text-acento-fuerte` (vino café).
-- Estilo (elegido por Fabian el 2026-12-06): **minimalista con identidad boliviana**. Base limpia (blanco, mucho espacio, líneas finas en vez de cajas con sombra) y un solo motivo andino, las montañas: `Cordillera` (tres capas con nieve) que baja hasta el pie, `Cumbre` (marca junto al nombre) y la montaña `PerfilAltura` en la portada con cada café a su altura. Encabezado limpio con una línea vino arriba. Los rombos del aguayo se probaron y a Fabian no le gustaron (2026-12-06).
+- Estilo (elegido por Fabian el 2026-12-06): **minimalista con identidad boliviana**. Base limpia (blanco, mucho espacio, líneas finas en vez de cajas con sombra) y un solo motivo andino, las montañas: `Cordillera` (tres capas con nieve) que baja hasta el pie, `Cumbre` (marca junto al nombre). Encabezado limpio con una línea vino arriba. Los rombos del aguayo se probaron y a Fabian no le gustaron (2026-12-06).
+- Portada: recorrido "del cafetal a tu taza" que avanza con el scroll (`RecorridoCafe`): rama con cerezas, cereza abierta, granos tostados y taza, con su texto. No mostrar datos de cafés concretos (regiones, alturas) en la portada: Fabian aún no sabe qué marcas venderá. Ilustraciones en SVG mientras no haya fotos reales; colores `tostado` y `tostado-claro` solo para ellas.
 - Una sola fuente, Archivo: títulos con `font-titulo` (versión ancha, 115%), texto normal por defecto. Sin etiquetas en MAYÚSCULAS.
 - Tarjetas de café sin caja: foto sobre un fondo suave del color de la bolsa (`FotoCafe`), datos debajo.
 - Diseño pensado primero para celular.
