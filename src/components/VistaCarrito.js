@@ -4,8 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { IconoWhatsApp } from "@/components/Iconos";
-import BolsaCafe from "@/components/BolsaCafe";
-import { tienda } from "@/data/tienda";
+import FotoCafe from "@/components/FotoCafe";
 import { useCarrito } from "@/lib/carrito";
 import { formatoBs, enlaceWhatsApp } from "@/lib/formato";
 
@@ -35,7 +34,7 @@ function Cantidad({ valor, cambiar, nombre }) {
   );
 }
 
-export default function VistaCarrito() {
+export default function VistaCarrito({ tienda }) {
   const { detalle, total, unidades, listo, cambiarCantidad, quitar, vaciar } = useCarrito();
   const [nombre, setNombre] = useState("");
   const [entrega, setEntrega] = useState("");
@@ -61,7 +60,7 @@ export default function VistaCarrito() {
         {detalle.map((l) => (
           <li key={`${l.slug}-${l.peso}-${l.molienda}`} className="flex gap-4 p-4">
             <Link href={`/cafes/${l.slug}`} className="w-20 shrink-0 overflow-hidden rounded-lg">
-              <BolsaCafe cafe={l.cafe} className="w-full" />
+              <FotoCafe cafe={l.cafe} className="aspect-[5/6] w-full" />
             </Link>
             <div className="flex flex-1 flex-col gap-2">
               <div className="flex justify-between gap-2">

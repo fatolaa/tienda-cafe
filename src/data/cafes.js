@@ -1,8 +1,6 @@
-// Catálogo de la etapa 1. Cada café tiene tamaños con su precio (en Bs)
-// y opciones de molienda. Más adelante estos datos pasarán a una base de datos.
+// Catálogo de RESPALDO. Los cafés reales se editan desde el panel /admin y viven en la base de datos.
+// Esta lista solo se usa si la base de datos no está configurada o no responde.
 // PROVISIONAL: marcas, descripciones y precios son de ejemplo.
-
-export const moliendas = ["En grano", "Molido medio", "Molido fino (espresso)"];
 
 export const cafes = [
   {
@@ -166,18 +164,3 @@ export const cafes = [
     destacado: false,
   },
 ];
-
-export function buscarCafe(slug) {
-  return cafes.find((cafe) => cafe.slug === slug);
-}
-
-export function precioDesde(cafe) {
-  return Math.min(...cafe.tamanos.map((t) => t.precio));
-}
-
-// Departamento de origen: la parte después de la coma ("Caranavi, La Paz" -> "La Paz").
-export function departamento(cafe) {
-  return cafe.origen.split(",").pop().trim();
-}
-
-export const marcas = [...new Set(cafes.map((c) => c.marca))].sort();

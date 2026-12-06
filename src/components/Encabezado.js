@@ -3,8 +3,6 @@
 // Encabezado con menú, lista de marcas y búsqueda. En celular el menú se abre con un botón.
 import { useState } from "react";
 import Link from "next/link";
-import { tienda } from "@/data/tienda";
-import { marcas } from "@/data/cafes";
 import { useCarrito } from "@/lib/carrito";
 
 function BotonCarrito({ onClick }) {
@@ -41,7 +39,7 @@ function Busqueda({ className = "" }) {
   );
 }
 
-export default function Encabezado() {
+export default function Encabezado({ nombre, marcas }) {
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
 
@@ -49,7 +47,7 @@ export default function Encabezado() {
     <header className="sticky top-0 z-20 border-b border-borde bg-fondo/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-4">
         <Link href="/" className="font-titulo text-2xl font-semibold text-texto" onClick={cerrar}>
-          {tienda.nombre}
+          {nombre}
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm font-medium md:flex">

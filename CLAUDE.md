@@ -18,8 +18,9 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | Barra superior de anuncios | Quitada a pedido de Fabian (2026-11-24) |
 | Menú con marcas (desplegable y menú de celular) | Hecho. Categorías como accesorios o kits: cuando haya esos productos |
 | Búsqueda (encabezado y catálogo, sin importar tildes) | Hecho |
-| Fotos reales de producto y galería | Pendiente: hoy se usa una ilustración SVG (`BolsaCafe`) |
-| Etiquetas "oferta" y "agotado", stock | Pendiente (etapa 3) |
+| Fotos reales de producto y galería | Foto principal: se sube desde el panel (Supabase Storage, bucket `fotos`); sin foto se dibuja `BolsaCafe`. Galería: pendiente |
+| Etiquetas "oferta" y "agotado" | Hecho: se marcan desde el panel (`descuento` en % y `agotado`). Stock por cantidad: pendiente |
+| Panel de administrador | Hecho: `/admin` (Supabase Auth). Cafés (crear, editar, borrar, foto, visible, destacado, agotado, oferta) y ajustes de la tienda |
 | Carrito | Hecho: guardado en el navegador (`src/lib/carrito.js`), página `/carrito`, pedido completo por WhatsApp. Pasará a Supabase en la etapa 3 |
 | Vista rápida | Pendiente |
 | Botón flotante de WhatsApp | Hecho (`components/BotonWhatsApp.js`, en todas las páginas): solo el logo; el mensaje se despliega al pasar el cursor |
@@ -30,25 +31,33 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 
 ## Stack
 - Next.js 15 (App Router, JavaScript, carpeta `src/`) + Tailwind CSS v4.
-- Publicación: Vercel (pendiente de configurar).
-- Etapa 3 en adelante: Supabase para productos, stock, pedidos e imágenes.
+- Publicación: Vercel (https://tienda-cafe-alpha.vercel.app). Si no despliega solo al unir, Deployments → ⋯ → Create Deployment → `main`.
+- Base de datos: Supabase (PostgreSQL, Auth y Storage). Esquema en `supabase/migrations/`, instalación en `supabase/INSTALAR.md`. Variables: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Sin ellas, la tienda usa los datos de respaldo de `src/data/` y el panel avisa que no está conectado.
+- Seguridad: reglas RLS en la base de datos. Todos leen cafés publicados y ajustes; solo los correos de la tabla `administradores` (función `es_admin()`) escriben. Nunca usar la clave secreta en el código.
+- Pruebas locales: `npx supabase start` (Docker; en la nube usar `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`) y `.env.local`.
 - Precios en bolivianos (Bs), textos en español de Bolivia, `lang="es"`.
 
 ## Estructura
 | Ruta | Qué es |
 | --- | --- |
-| `src/data/tienda.js` | Nombre, lema, ciudad, WhatsApp y condiciones de envío (`envio`) |
-| `src/data/preguntas.js` | Preguntas frecuentes por tema |
-| `src/data/cafes.js` | Catálogo: cafés, tamaños con precio, moliendas |
+| `src/lib/datos.js` | `obtenerCafes`, `obtenerCafe`, `obtenerAjustes` (leen Supabase, con respaldo) |
+| `src/lib/cafes.js` | `moliendas`, `tuestes`, `precioFinal` (con descuento), `precioDesde`, `marcasDe`, `departamento` |
+| `src/lib/supabase/` | Clientes de Supabase: `publico.js` (lectura sin sesión) y `servidor.js` (con la sesión del admin) |
+| `src/lib/admin.js` y `src/middleware.js` | `exigirAdmin()` y renovación de la sesión en `/admin` |
+| `src/app/admin/` | Panel: `entrar/`, `(panel)/` (lista de cafés, `cafes/nuevo`, `cafes/[id]`, `ajustes`) y `acciones.js` (acciones del servidor) |
+| `src/components/admin/` | Formularios del panel (`FormularioCafe`, `FormularioAjustes`, `useFormulario`, `Campos`) |
+| `src/data/tienda.js` y `src/data/cafes.js` | Datos de RESPALDO (solo si Supabase no está configurado) |
+| `src/data/preguntas.js` | `armarPreguntas(tienda)`: preguntas frecuentes por tema |
 | `src/lib/formato.js` | `formatoBs` y `enlaceWhatsApp` |
 | `src/lib/texto.js` | `normalizar` (quita tildes para buscar) |
 | `src/lib/carrito.js` | `ProveedorCarrito` y `useCarrito` (carrito en localStorage) |
-| `src/app/preguntas-frecuentes/page.js` | Preguntas frecuentes (acordeón con `<details>`, sin JavaScript) |
-| `src/app/carrito/page.js` | Página del carrito (usa `components/VistaCarrito.js`) |
+| `src/app/(tienda)/` | Páginas públicas con su layout (encabezado, pie, carrito, WhatsApp). Se regeneran al guardar en el panel (`revalidatePath`) y cada 5 minutos |
+| `src/app/(tienda)/preguntas-frecuentes/page.js` | Preguntas frecuentes (acordeón con `<details>`, sin JavaScript) |
+| `src/app/(tienda)/carrito/page.js` | Página del carrito (usa `components/VistaCarrito.js`) |
 | `src/app/globals.css` | Paleta blanco, verde bosque, amarillo lima y vino café (tokens `fondo`, `superficie`, `borde`, `texto`, `texto-suave`, `acento`, `acento-suave`, `acento-fuerte`, `vino`, `salvia`, `oliva`, `caramelo`) y fuentes |
-| `src/app/page.js` | Portada |
-| `src/app/cafes/page.js` | Catálogo (usa `components/Catalogo.js`, con filtros en cliente) |
-| `src/app/cafes/[slug]/page.js` | Ficha de producto (usa `components/SelectorCompra.js`) |
+| `src/app/(tienda)/page.js` | Portada |
+| `src/app/(tienda)/cafes/page.js` | Catálogo (usa `components/Catalogo.js`, con filtros en cliente) |
+| `src/app/(tienda)/cafes/[slug]/page.js` | Ficha de producto (usa `components/SelectorCompra.js`) |
 | `src/components/` | Encabezado (menú, búsqueda y carrito), PiePagina, TarjetaCafe, BolsaCafe, Catalogo, SelectorCompra, VistaCarrito, NotaEnvio, BotonWhatsApp, Iconos |
 
 ## Convenciones
@@ -67,13 +76,13 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 ## Hoja de ruta
 1. **Catálogo básico** (hecho): catálogo, ficha con variantes, pedido por WhatsApp.
 2. **Catálogo profesional**: filtros, orden, búsqueda y menú (hecho); fotos reales, logo y paleta definitivos, dominio, publicar en Vercel (pendiente).
-3. **Carrito y pedidos**: carrito en el navegador (hecho); formulario de entrega, Supabase (productos, stock, pedidos), panel para editar productos.
+3. **Carrito y pedidos**: carrito en el navegador, Supabase y panel para editar cafés y ajustes (hecho); formulario de entrega, pedidos guardados, stock por cantidad, preguntas frecuentes editables.
 4. **Pagos y envíos**: QR bancario (primero fijo con confirmación manual), contra entrega, zonas y tarifas en Cochabamba, avisos por correo.
 5. **Crecer**: cuentas, reseñas, cupones, suscripciones, blog, envíos a otras ciudades.
 
 ## Provisional (cambiar cuando Fabian lo defina)
 - Nombre "Grano Andino" y lema.
-- WhatsApp `59161612279`: celular personal de Fabian para pruebas (2026-12-06); cambiar por el oficial.
+- WhatsApp `59161612279` (se cambia en /admin/ajustes): celular personal de Fabian para pruebas (2026-12-06); cambiar por el oficial.
 - Los 8 cafés, sus marcas, precios y descripciones son ficticios.
 - Paleta y fuentes.
 - Plazo, horario, formas de pago y respuestas de preguntas frecuentes.

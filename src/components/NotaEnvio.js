@@ -1,9 +1,8 @@
 // Resumen de entrega, molienda y pago que aparece en la ficha de cada café.
 import Link from "next/link";
-import { tienda } from "@/data/tienda";
 import { IconoCamion, IconoMolino, IconoPago } from "@/components/Iconos";
 
-export default function NotaEnvio() {
+export default function NotaEnvio({ tienda }) {
   const filas = [
     { Icono: IconoCamion, titulo: `Entrega en ${tienda.ciudad}`, texto: `En ${tienda.envio.plazo}. Costo según tu zona.` },
     { Icono: IconoMolino, titulo: "Molido a pedido", texto: "Lo molemos al preparar tu pedido, para que llegue fresco." },

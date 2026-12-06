@@ -4,7 +4,7 @@
 // (por ejemplo /cafes?marca=Valle+Alto&orden=precio-asc), así se pueden compartir.
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import TarjetaCafe from "@/components/TarjetaCafe";
-import { departamento, marcas, precioDesde } from "@/data/cafes";
+import { departamento, marcasDe, precioDesde } from "@/lib/cafes";
 import { formatoBs } from "@/lib/formato";
 import { normalizar } from "@/lib/texto";
 
@@ -14,7 +14,7 @@ const ordenes = {
   destacados: { etiqueta: "Destacados", comparar: (a, b) => Number(b.destacado) - Number(a.destacado) },
   "precio-asc": { etiqueta: "Precio: menor a mayor", comparar: (a, b) => precioDesde(a) - precioDesde(b) },
   "precio-desc": { etiqueta: "Precio: mayor a menor", comparar: (a, b) => precioDesde(b) - precioDesde(a) },
-  puntaje: { etiqueta: "Mayor puntaje", comparar: (a, b) => b.puntaje - a.puntaje },
+  puntaje: { etiqueta: "Mayor puntaje", comparar: (a, b) => (b.puntaje ?? 0) - (a.puntaje ?? 0) },
   nombre: { etiqueta: "Nombre (A-Z)", comparar: (a, b) => a.nombre.localeCompare(b.nombre, "es") },
 };
 
@@ -60,6 +60,7 @@ export default function Catalogo({ cafes }) {
     router.replace(texto ? `${ruta}?${texto}` : ruta, { scroll: false });
   }
 
+  const marcas = marcasDe(cafes);
   const tuestes = ["Claro", "Medio", "Oscuro"].filter((t) => cafes.some((c) => c.tueste === t));
   const regiones = [...new Set(cafes.map(departamento))].sort();
 

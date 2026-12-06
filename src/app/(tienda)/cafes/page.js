@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import Catalogo from "@/components/Catalogo";
-import { cafes } from "@/data/cafes";
+import { obtenerCafes } from "@/lib/datos";
 
 export const metadata = { title: "Cafés" };
 
-export default function PaginaCafes() {
+export default async function PaginaCafes() {
+  const cafes = await obtenerCafes();
   return (
     <section className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="font-titulo text-4xl">Nuestros cafés</h1>
