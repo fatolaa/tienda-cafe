@@ -73,7 +73,7 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 
 ## Provisional (cambiar cuando Fabian lo defina)
 - Nombre "Grano Andino" y lema.
-- WhatsApp `59170000000`.
+- WhatsApp `59161612279`: celular personal de Fabian para pruebas (2026-12-06); cambiar por el oficial.
 - Los 8 cafés, sus marcas, precios y descripciones son ficticios.
 - Paleta y fuentes.
 - Plazo, horario, formas de pago y respuestas de preguntas frecuentes.

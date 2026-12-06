@@ -5,7 +5,8 @@ export const tienda = {
   lema: "Café boliviano de varias marcas, entregado en Cochabamba",
   ciudad: "Cochabamba",
   // Número de WhatsApp en formato internacional, sin "+" ni espacios (591 = Bolivia).
-  whatsapp: "59170000000",
+  // PROVISIONAL: celular personal de Fabian para pruebas; cambiar por el número oficial.
+  whatsapp: "59161612279",
   // Mensaje que aparece escrito al tocar el botón flotante de WhatsApp.
   mensajeWhatsApp: "Hola, tengo una consulta sobre sus cafés.",
   // Condiciones de entrega que se muestran en la ficha y en las preguntas frecuentes.
