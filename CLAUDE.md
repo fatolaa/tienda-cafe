@@ -22,7 +22,7 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | Etiquetas "oferta" y "agotado", stock | Pendiente (etapa 3) |
 | Carrito | Hecho: guardado en el navegador (`src/lib/carrito.js`), página `/carrito`, pedido completo por WhatsApp. Pasará a Supabase en la etapa 3 |
 | Vista rápida | Pendiente |
-| Botón flotante de WhatsApp | Hecho (`components/BotonWhatsApp.js`, en todas las páginas) |
+| Botón flotante de WhatsApp | Hecho (`components/BotonWhatsApp.js`, en todas las páginas): solo el logo; el mensaje se despliega al pasar el cursor |
 | Nota de envío en la ficha y preguntas frecuentes | Hecho: `components/NotaEnvio.js` y `/preguntas-frecuentes`. Textos provisionales en `tienda.envio` y `data/preguntas.js`. Términos y política de cambios completa: pendiente (etapa 4) |
 | Reseñas verificadas, cupones, puntos, suscripciones, blog, quiz, newsletter | Pendiente (etapa 5) |
 
