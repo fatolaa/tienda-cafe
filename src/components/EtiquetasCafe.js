@@ -3,13 +3,9 @@ export function EtiquetasCafe({ cafe, className = "" }) {
   if (!cafe.agotado && !(cafe.descuento > 0)) return null;
   return (
     <div className={`flex flex-col items-start gap-1 ${className}`}>
-      {cafe.agotado && (
-        <span className="rounded-full bg-texto px-3 py-1 text-xs font-bold uppercase tracking-wide text-fondo">Agotado</span>
-      )}
+      {cafe.agotado && <span className="bg-texto px-2.5 py-1 text-sm font-medium text-fondo">Agotado</span>}
       {cafe.descuento > 0 && (
-        <span className="rounded-full bg-caramelo px-3 py-1 text-xs font-bold uppercase tracking-wide text-texto">
-          Oferta −{cafe.descuento}%
-        </span>
+        <span className="bg-caramelo px-2.5 py-1 text-sm font-semibold text-texto">−{cafe.descuento}%</span>
       )}
     </div>
   );

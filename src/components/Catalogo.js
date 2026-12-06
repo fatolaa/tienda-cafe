@@ -20,12 +20,12 @@ const ordenes = {
 
 function Selector({ etiqueta, valor, cambiar, children }) {
   return (
-    <label className="flex flex-col gap-1 text-sm font-medium">
+    <label className="flex flex-col gap-1.5 text-sm text-texto-suave">
       {etiqueta}
       <select
         value={valor}
         onChange={(e) => cambiar(e.target.value)}
-        className="rounded-lg border border-borde bg-superficie px-3 py-2"
+        className="border-b border-texto bg-fondo py-2 pr-2 text-[15px] text-texto outline-none focus-visible:border-vino"
       >
         {children}
       </select>
@@ -79,18 +79,18 @@ export default function Catalogo({ cafes }) {
 
   return (
     <>
-      <div className="mt-6 rounded-2xl bg-superficie p-4 ring-1 ring-borde">
-        <label className="flex flex-col gap-1 text-sm font-medium">
+      <div className="mt-8 border-y border-borde py-6">
+        <label className="flex flex-col gap-1.5 text-sm text-texto-suave">
           Buscar
           <input
             type="search"
             value={q}
             onChange={(e) => cambiar("q", e.target.value)}
             placeholder="Nombre, marca, origen o sabor (por ejemplo: chocolate)"
-            className="rounded-lg border border-borde px-3 py-2"
+            className="rounded-full border border-borde px-4 py-2.5 text-[15px] text-texto outline-none focus:border-texto"
           />
         </label>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
           <Selector etiqueta="Marca" valor={marca} cambiar={(v) => cambiar("marca", v)}>
             <option value="">Todas</option>
             {marcas.map((m) => <option key={m} value={m}>{m}</option>)}
@@ -115,20 +115,20 @@ export default function Catalogo({ cafes }) {
         </div>
       </div>
 
-      <div className="mt-6 flex items-center gap-4 text-sm text-texto-suave">
+      <div className="mt-6 flex items-center gap-4 text-texto-suave">
         <p>{visibles.length === 1 ? "1 café" : `${visibles.length} cafés`}</p>
         {hayFiltros && (
           <button
             type="button"
             onClick={() => router.replace(orden === "destacados" ? ruta : `${ruta}?orden=${orden}`, { scroll: false })}
-            className="font-semibold text-acento-fuerte hover:underline"
+            className="font-medium text-acento-fuerte underline decoration-1 underline-offset-4"
           >
             Quitar filtros
           </button>
         )}
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
         {visibles.map((cafe) => (
           <TarjetaCafe key={cafe.slug} cafe={cafe} />
         ))}

@@ -1,9 +1,9 @@
-import { Fraunces, Inter } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import { obtenerAjustes } from "@/lib/datos";
 
-const titulos = Fraunces({ variable: "--font-titulos", subsets: ["latin"] });
-const texto = Inter({ variable: "--font-texto", subsets: ["latin"] });
+// Una sola familia (Archivo): los títulos usan su versión ancha, el texto la normal.
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
 export async function generateMetadata() {
   const tienda = await obtenerAjustes();
@@ -16,7 +16,7 @@ export async function generateMetadata() {
 export default function RootLayout({ children }) {
   return (
     <html lang="es">
-      <body className={`${titulos.variable} ${texto.variable} font-sans antialiased`}>{children}</body>
+      <body className={`${archivo.variable} font-sans antialiased`}>{children}</body>
     </html>
   );
 }

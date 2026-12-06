@@ -43,7 +43,7 @@ export default function VistaCarrito({ tienda }) {
 
   if (detalle.length === 0) {
     return (
-      <div className="mt-8 rounded-2xl bg-superficie p-8 text-center ring-1 ring-borde">
+      <div className="mt-8 border-y border-borde py-12 text-center">
         <p className="text-lg">Tu carrito está vacío.</p>
         <Link href="/cafes" className="mt-4 inline-block rounded-full bg-acento px-6 py-3 font-bold text-texto hover:bg-acento-suave">
           Ver cafés
@@ -56,20 +56,20 @@ export default function VistaCarrito({ tienda }) {
 
   return (
     <div className="mt-8 grid gap-8 md:grid-cols-[1fr_320px]">
-      <ul className="divide-y divide-borde rounded-2xl bg-superficie ring-1 ring-borde">
+      <ul className="h-fit divide-y divide-borde border-y-2 border-t-texto border-b-borde">
         {detalle.map((l) => (
-          <li key={`${l.slug}-${l.peso}-${l.molienda}`} className="flex gap-4 p-4">
-            <Link href={`/cafes/${l.slug}`} className="w-20 shrink-0 overflow-hidden rounded-lg">
-              <FotoCafe cafe={l.cafe} className="aspect-[5/6] w-full" />
+          <li key={`${l.slug}-${l.peso}-${l.molienda}`} className="flex gap-4 py-5">
+            <Link href={`/cafes/${l.slug}`} className="w-20 shrink-0 overflow-hidden">
+              <FotoCafe cafe={l.cafe} className="aspect-[4/5] w-full" />
             </Link>
             <div className="flex flex-1 flex-col gap-2">
               <div className="flex justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-texto-suave">{l.cafe.marca}</p>
+                  <p className="text-sm text-texto-suave">{l.cafe.marca}</p>
                   <Link href={`/cafes/${l.slug}`} className="font-titulo text-lg leading-snug hover:text-acento-fuerte">
                     {l.cafe.nombre}
                   </Link>
-                  <p className="text-sm text-texto-suave">{l.peso} · {l.molienda}</p>
+                  <p className="text-sm text-texto-suave">{l.peso}, {l.molienda.toLowerCase()}</p>
                 </div>
                 <p className="whitespace-nowrap font-semibold">{formatoBs(l.subtotal)}</p>
               </div>
@@ -84,7 +84,7 @@ export default function VistaCarrito({ tienda }) {
         ))}
       </ul>
 
-      <aside className="h-fit space-y-4 rounded-2xl bg-superficie p-5 ring-1 ring-borde">
+      <aside className="h-fit space-y-4 bg-superficie p-6">
         <div className="flex justify-between text-sm text-texto-suave">
           <span>{unidades === 1 ? "1 producto" : `${unidades} productos`}</span>
         </div>

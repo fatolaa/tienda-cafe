@@ -1,19 +1,28 @@
 import Link from "next/link";
+import { Pallay, Rombo } from "@/components/Andino";
 
 export default function PiePagina({ tienda }) {
   return (
-    <footer className="mt-16 bg-texto text-fondo">
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-24 pt-10 sm:grid-cols-2 sm:pb-10">
+    <footer className="mt-20 bg-texto text-fondo">
+      <Pallay />
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-28 pt-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:pb-14">
         <div>
-          <p className="font-titulo text-xl">{tienda.nombre}</p>
-          <p className="mt-2 text-sm text-fondo/70">{tienda.lema}</p>
+          <p className="flex items-center gap-2.5 font-titulo text-2xl">
+            <Rombo className="bg-acento" />
+            {tienda.nombre}
+          </p>
+          <p className="mt-3 max-w-xs text-fondo/70">{tienda.lema}</p>
         </div>
-        <div className="text-sm text-fondo/70 sm:text-right">
+        <nav className="flex flex-col gap-2 text-[15px]">
+          <Link href="/cafes" className="hover:underline">Todos los cafés</Link>
+          <Link href="/#como-comprar" className="hover:underline">Cómo comprar</Link>
+          <Link href="/preguntas-frecuentes" className="hover:underline">Preguntas frecuentes</Link>
+          <Link href="/carrito" className="hover:underline">Carrito</Link>
+        </nav>
+        <div className="text-[15px] text-fondo/70">
           <p>Entregas en {tienda.ciudad}, Bolivia</p>
-          <p className="mt-1">Pedidos por WhatsApp · {tienda.envio.horario}</p>
-          <Link href="/preguntas-frecuentes" className="mt-3 inline-block font-semibold text-fondo hover:underline">
-            Preguntas frecuentes
-          </Link>
+          <p className="mt-2">Pedidos por WhatsApp</p>
+          <p className="mt-2">{tienda.envio.horario}</p>
         </div>
       </div>
     </footer>

@@ -34,22 +34,27 @@ export default async function FichaCafe({ params }) {
   ].filter(([, valor]) => valor !== null && valor !== undefined && valor !== "");
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10">
+    <section className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
       <nav className="text-sm text-texto-suave">
-        <Link href="/" className="hover:underline">Inicio</Link> /{" "}
-        <Link href="/cafes" className="hover:underline">Cafés</Link> / {cafe.nombre}
+        <Link href="/" className="hover:underline">Inicio</Link>
+        <span className="mx-2">/</span>
+        <Link href="/cafes" className="hover:underline">Cafés</Link>
+        <span className="mx-2">/</span>
+        <span className="text-texto">{cafe.nombre}</span>
       </nav>
 
-      <div className="mt-6 grid gap-10 md:grid-cols-2">
+      <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-14">
         <div className="relative">
-          <FotoCafe cafe={cafe} className="aspect-[5/6] w-full rounded-2xl" />
+          <FotoCafe cafe={cafe} className="aspect-[4/5] w-full" />
           <EtiquetasCafe cafe={cafe} className="absolute left-4 top-4" />
         </div>
 
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-texto-suave">{cafe.marca}</p>
-          <h1 className="mt-1 font-titulo text-4xl">{cafe.nombre}</h1>
-          <p className="mt-4 text-lg text-texto-suave">{cafe.descripcion}</p>
+          <Link href={`/cafes?marca=${encodeURIComponent(cafe.marca)}`} className="text-texto-suave hover:text-acento-fuerte hover:underline">
+            {cafe.marca}
+          </Link>
+          <h1 className="mt-1 font-titulo text-4xl leading-tight sm:text-5xl">{cafe.nombre}</h1>
+          <p className="mt-5 text-lg leading-relaxed text-texto-suave">{cafe.descripcion}</p>
           <div className="mt-8">
             <SelectorCompra cafe={cafe} tienda={tienda} />
           </div>
@@ -59,11 +64,11 @@ export default async function FichaCafe({ params }) {
         </div>
       </div>
 
-      <div className="mt-14 max-w-2xl">
-        <h2 className="font-titulo text-2xl">Características</h2>
-        <dl className="mt-4 divide-y divide-borde rounded-2xl bg-superficie ring-1 ring-borde">
+      <div className="mt-16 sm:mt-20">
+        <h2 className="font-titulo text-3xl">Características</h2>
+        <dl className="mt-6 grid border-t-2 border-texto sm:grid-cols-2 sm:gap-x-12">
           {caracteristicas.map(([nombre, valor]) => (
-            <div key={nombre} className="grid grid-cols-2 px-5 py-3 text-sm">
+            <div key={nombre} className="grid grid-cols-[9rem_1fr] gap-4 border-b border-borde py-4">
               <dt className="text-texto-suave">{nombre}</dt>
               <dd className="font-medium">{valor}</dd>
             </div>
