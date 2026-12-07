@@ -2,16 +2,18 @@
 
 // Portada con recorrido al hacer scroll: "del cafetal a tu taza".
 // La sección es alta y su contenido queda fijo en pantalla; a medida que la persona baja,
-// la ilustración pasa de la rama a la cereza, al tueste y a la taza, y cambia el texto.
+// la foto pasa de la cereza al grano verde, al tueste y a la taza, y cambia el texto.
+// Las fotos tienen fondo blanco puro y se mezclan con el color de fondo (mix-blend-multiply),
+// así no se ve el borde de la foto. Mientras bajas, la foto activa se acerca un poco (--avance).
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { CerezaAbierta, Rama, Taza, Tostado } from "./Ilustraciones";
 
 const etapas = [
-  { nombre: "Cereza", Dibujo: Rama, fondo: "bg-oliva/20" },
-  { nombre: "Grano", Dibujo: CerezaAbierta, fondo: "bg-acento-suave/35" },
-  { nombre: "Tueste", Dibujo: Tostado, fondo: "bg-vino/10" },
-  { nombre: "Taza", Dibujo: Taza, fondo: "bg-superficie" },
+  { nombre: "Cereza", foto: "/portada/cereza.webp", alt: "Rama de cafeto con cerezas maduras", fondo: "bg-oliva/20" },
+  { nombre: "Grano", foto: "/portada/grano.webp", alt: "Granos de café verde y una cereza abierta con sus dos granos", fondo: "bg-acento-suave/35" },
+  { nombre: "Tueste", foto: "/portada/tueste.webp", alt: "Granos de café recién tostados", fondo: "bg-vino/10" },
+  { nombre: "Taza", foto: "/portada/taza.webp", alt: "Taza de café recién preparado", fondo: "bg-superficie" },
 ];
 
 export default function RecorridoCafe({ ciudad }) {
@@ -32,7 +34,11 @@ export default function RecorridoCafe({ ciudad }) {
               Math.max(0, -el.getBoundingClientRect().top / recorrido),
             )
           : 0;
-      setEtapa(Math.min(etapas.length - 1, Math.floor(p * etapas.length)));
+      const actual = Math.min(etapas.length - 1, Math.floor(p * etapas.length));
+      setEtapa(actual);
+      // Cuánto se avanzó dentro de la etapa actual (0 a 1), para el acercamiento suave
+      const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.style.setProperty("--avance", quieto ? "0" : String(Math.min(1, p * etapas.length - actual)));
     }
     function alMover() {
       if (!pendiente) {
@@ -113,31 +119,29 @@ export default function RecorridoCafe({ ciudad }) {
         <div className="mx-auto flex h-full max-w-6xl flex-col gap-4 px-5 pb-5 pt-4 md:grid md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:items-center md:gap-12 md:py-6">
           {/* Ilustración: en celular arriba, en computadora a la derecha */}
           <div className="relative min-h-28 w-full flex-1 md:order-2 md:h-full md:max-h-[34rem] md:flex-none">
-            <svg
-              viewBox="0 0 400 400"
-              className="absolute inset-0 h-full w-full"
-              role="img"
-              aria-label={`Ilustración: ${etapas[etapa].nombre.toLowerCase()} de café`}
-            >
-              {etapas.map(({ nombre, Dibujo }, i) => (
-                <g
-                  key={nombre}
-                  className={`origin-center transition-all duration-700 ease-out [transform-box:fill-box] motion-reduce:transition-none ${
-                    i === etapa
-                      ? "scale-100 rotate-0 opacity-100"
-                      : i < etapa
-                        ? "scale-110 rotate-6 opacity-0"
-                        : "scale-75 -rotate-12 opacity-0"
-                  }`}
-                >
-                  <Dibujo />
-                </g>
-              ))}
-            </svg>
+            {etapas.map(({ nombre, foto, alt }, i) => (
+              <div
+                key={nombre}
+                aria-hidden={i !== etapa}
+                className={`pointer-events-none absolute inset-0 mix-blend-multiply transition-all duration-700 ease-out motion-reduce:transition-none ${
+                  i === etapa ? "scale-100 opacity-100" : i < etapa ? "scale-110 opacity-0" : "scale-90 opacity-0"
+                }`}
+              >
+                <Image
+                  src={foto}
+                  alt={i === etapa ? alt : ""}
+                  fill
+                  priority={i === 0}
+                  sizes="(min-width: 768px) 60vw, 100vw"
+                  className="object-contain"
+                  style={{ transform: `scale(calc(1.45 + ${i === etapa ? "var(--avance, 0)" : "0"} * 0.1))` }}
+                />
+              </div>
+            ))}
           </div>
 
           {/* Textos: uno encima del otro; se ve solo el de la etapa actual */}
-          <div className="relative grid shrink-0">
+          <div className="relative z-10 grid shrink-0">
             {textos.map((texto, i) => (
               <div
                 key={i}
