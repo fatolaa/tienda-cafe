@@ -1,39 +1,109 @@
 "use client";
 
 // Portada con recorrido al hacer scroll: "del cafetal a tu taza".
-// La sección es alta y su contenido queda fijo en pantalla; a medida que la persona baja,
-// la foto pasa de la cereza al grano verde, al tueste y a la taza, y cambia el texto.
-// Las fotos tienen fondo blanco puro y se mezclan con el color de fondo (mix-blend-multiply),
-// así no se ve el borde de la foto. Las fotos se funden de forma continua siguiendo el scroll
-// (como un video que avanza con el dedo) y cada una ocupa el mismo trecho de scroll.
+// La sección es alta y su contenido queda fijo en pantalla. Arranca con la foto de la cereza,
+// que se funde con un video (hecho con IA) que avanza y retrocede con el scroll, cuadro por
+// cuadro, como en las páginas de Apple: granos verdes, tueste y taza.
+// El video está guardado como cuadros sueltos (public/portada/video/000-108.webp, fondo blanco
+// puro) y se dibuja en un <canvas>. Todo se mezcla con el color de fondo (mix-blend-multiply),
+// así no se ve el borde de la imagen. Cada etapa ocupa el mismo trecho de scroll.
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
 const etapas = [
-  { nombre: "Cereza", foto: "/portada/cereza.webp", alt: "Rama de cafeto con cerezas maduras", fondo: "bg-oliva/20" },
-  { nombre: "Grano", foto: "/portada/grano.webp", alt: "Granos de café verde y una cereza abierta con sus dos granos", fondo: "bg-acento-suave/35" },
-  { nombre: "Tueste", foto: "/portada/tueste.webp", alt: "Granos de café recién tostados", fondo: "bg-vino/10" },
-  { nombre: "Taza", foto: "/portada/taza.webp", alt: "Taza de café recién preparado", fondo: "bg-superficie" },
+  { nombre: "Cereza", alt: "Rama de cafeto con cerezas maduras", fondo: "bg-oliva/20" },
+  { nombre: "Grano", alt: "Granos de café verde y una cereza abierta con sus dos granos", fondo: "bg-acento-suave/35" },
+  { nombre: "Tueste", alt: "Granos de café que se tuestan de verde a marrón", fondo: "bg-vino/10" },
+  { nombre: "Taza", alt: "Taza de café recién preparado con granos tostados", fondo: "bg-superficie" },
 ];
 
-// Parte de cada tramo que dura la mezcla entre dos fotos (el resto, la foto se ve sola).
-const MEZCLA = 0.4;
+const TOTAL_CUADROS = 109;
+const cuadro = (i) => `/portada/video/${String(i).padStart(3, "0")}.webp`;
+
+// Qué cuadro del video se ve en cada punto del recorrido (t va de 0 a 4, una unidad por etapa).
+// Así cada etapa dura lo mismo aunque en el video algunas partes sean más rápidas que otras.
+const marcas = [
+  [0.8, 0], // aparecen los granos verdes y la media cereza
+  [1.6, 25],
+  [2.4, 44], // el tueste pasa justo al cambiar a la etapa 3
+  [2.9, 71],
+  [3.5, 90], // los granos se vuelven taza
+  [4, 108],
+];
+// Con movimiento reducido: un cuadro fijo por etapa
+const cuadrosFijos = [0, 12, 60, 108];
+
+// La foto de la cereza se funde con el video en este tramo de t
+const FUNDIDO = [0.8, 1.2];
 
 function suave(x) {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
 }
 
+function cuadroEn(t) {
+  if (t <= marcas[0][0]) return 0;
+  for (let k = 1; k < marcas.length; k++) {
+    const [t1, c1] = marcas[k];
+    const [t0, c0] = marcas[k - 1];
+    if (t <= t1) return Math.round(c0 + ((t - t0) / (t1 - t0)) * (c1 - c0));
+  }
+  return TOTAL_CUADROS - 1;
+}
+
 export default function RecorridoCafe({ ciudad }) {
   const seccion = useRef(null);
   const panel = useRef(null);
-  const fotos = useRef([]);
+  const capaFoto = useRef(null);
+  const capaVideo = useRef(null);
+  const lienzo = useRef(null);
   const [etapa, setEtapa] = useState(0);
 
   useEffect(() => {
     let pendiente = false;
+    let deseado = 0; // cuadro que corresponde al scroll actual
+    let dibujado = -1;
+    const imagenes = new Array(TOTAL_CUADROS);
     const quietoMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function ajustarLienzo() {
+      const c = lienzo.current;
+      if (!c) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.round(c.clientWidth * dpr);
+      const h = Math.round(c.clientHeight * dpr);
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+        dibujado = -1;
+      }
+    }
+
+    // Dibuja el cuadro pedido o, si aún no cargó, el cargado más cercano
+    function dibujar() {
+      const c = lienzo.current;
+      if (!c || !c.width) return;
+      let i = deseado;
+      for (let d = 0; d < TOTAL_CUADROS; d++) {
+        const a = imagenes[deseado - d];
+        const b = imagenes[deseado + d];
+        if (a?.complete && a.naturalWidth) { i = deseado - d; break; }
+        if (b?.complete && b.naturalWidth) { i = deseado + d; break; }
+      }
+      const img = imagenes[i];
+      if (!img?.complete || !img.naturalWidth || i === dibujado) return;
+      const ctx = c.getContext("2d");
+      // Como object-contain: la imagen entera, centrada
+      const esc = Math.min(c.width / img.naturalWidth, c.height / img.naturalHeight);
+      const w = img.naturalWidth * esc;
+      const h = img.naturalHeight * esc;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+      dibujado = i;
+    }
+
     function medir() {
       pendiente = false;
       const el = seccion.current;
@@ -41,7 +111,6 @@ export default function RecorridoCafe({ ciudad }) {
       if (!el || !fijo) return;
       // El recorrido real es lo que el panel queda pegado en pantalla: alto de la sección
       // menos alto del panel, contado desde que su borde llega a la altura del encabezado.
-      // Así las 4 fotos ocupan exactamente el mismo trecho de scroll.
       const arriba = parseFloat(getComputedStyle(fijo).top) || 0;
       const recorrido = el.offsetHeight - fijo.offsetHeight;
       const p =
@@ -49,49 +118,84 @@ export default function RecorridoCafe({ ciudad }) {
           ? Math.min(1, Math.max(0, (arriba - el.getBoundingClientRect().top) / recorrido))
           : 0;
       const n = etapas.length;
-      const t = p * n; // 0 a 4: cada foto tiene un tramo de 1
-      setEtapa(Math.min(n - 1, Math.floor(t)));
+      const t = p * n;
+      const actual = Math.min(n - 1, Math.floor(t));
+      setEtapa(actual);
 
       const quieto = quietoMq.matches;
-      // Cuánto se ve cada foto: en cada cambio de tramo (1, 2, 3) la anterior se va
-      // mientras la siguiente llega, de forma continua siguiendo el dedo o la rueda.
-      for (let i = 0; i < n; i++) {
-        const nodo = fotos.current[i];
-        if (!nodo) continue;
-        // llegada: mezcla alrededor del borde i; salida: alrededor del borde i+1
-        const llega = i === 0 ? 1 : suave((t - (i - MEZCLA / 2)) / MEZCLA);
-        const sale = i === n - 1 ? 0 : suave((t - (i + 1 - MEZCLA / 2)) / MEZCLA);
-        const visible = llega * (1 - sale);
-        if (quieto) {
-          nodo.style.opacity = visible > 0.5 ? "1" : "0";
-          nodo.style.visibility = visible > 0.5 ? "visible" : "hidden";
-          nodo.style.transform = "";
-          nodo.style.filter = "";
-          continue;
+      const foto = capaFoto.current;
+      const video = capaVideo.current;
+      if (quieto) {
+        deseado = cuadrosFijos[actual];
+        if (foto) foto.style.opacity = actual === 0 ? "1" : "0";
+        if (video) video.style.opacity = actual === 0 ? "0" : "1";
+      } else {
+        deseado = cuadroEn(t);
+        // Fundido de la foto de la cereza al video: la foto crece y se desenfoca al irse,
+        // el video llega desde un poco más chico y desenfocado.
+        const m = suave((t - FUNDIDO[0]) / (FUNDIDO[1] - FUNDIDO[0]));
+        if (foto) {
+          foto.style.opacity = (1 - m).toFixed(3);
+          foto.style.transform = `scale(${(1 + 0.12 * m).toFixed(4)})`;
+          foto.style.filter = m > 0.01 ? `blur(${(6 * m).toFixed(2)}px)` : "none";
+          foto.style.visibility = m < 0.999 ? "visible" : "hidden";
         }
-        // Al llegar viene un poco más chica y desde abajo; al irse crece y sube.
-        const escala = 1 - 0.08 * (1 - llega) + 0.12 * sale;
-        const mover = 4 * (1 - llega) - 4 * sale;
-        const desenfoque = 6 * Math.max(1 - llega, sale);
-        nodo.style.opacity = visible.toFixed(3);
-        nodo.style.transform = `translate3d(0, ${mover.toFixed(2)}%, 0) scale(${escala.toFixed(4)})`;
-        nodo.style.filter = desenfoque > 0.05 ? `blur(${desenfoque.toFixed(2)}px)` : "none";
-        nodo.style.visibility = visible > 0.001 ? "visible" : "hidden";
+        if (video) {
+          video.style.opacity = m.toFixed(3);
+          video.style.transform = `scale(${(0.92 + 0.08 * m).toFixed(4)})`;
+          video.style.filter = m < 0.99 ? `blur(${(6 * (1 - m)).toFixed(2)}px)` : "none";
+          video.style.visibility = m > 0.001 ? "visible" : "hidden";
+        }
       }
+      dibujar();
     }
+
     function alMover() {
       if (!pendiente) {
         pendiente = true;
         requestAnimationFrame(medir);
       }
     }
+    function alCambiarTamano() {
+      ajustarLienzo();
+      alMover();
+    }
+
+    // Carga los cuadros: primero cada 6 (para tener algo que mostrar enseguida), luego el resto
+    const orden = [];
+    for (let i = 0; i < TOTAL_CUADROS; i += 6) orden.push(i);
+    for (let i = 0; i < TOTAL_CUADROS; i++) if (i % 6) orden.push(i);
+    orden.push(TOTAL_CUADROS - 1);
+    let cancelado = false;
+    let siguiente = 0;
+    function cargarMas() {
+      if (cancelado || siguiente >= orden.length) return;
+      const i = orden[siguiente++];
+      if (imagenes[i]) return cargarMas();
+      const img = new window.Image();
+      img.decoding = "async";
+      img.onload = img.onerror = () => {
+        if (Math.abs(i - deseado) <= Math.abs(dibujado - deseado) || dibujado < 0) {
+          dibujado = -1;
+          dibujar();
+        }
+        cargarMas();
+      };
+      img.src = cuadro(i);
+      imagenes[i] = img;
+    }
+    // Varias descargas en paralelo
+    for (let k = 0; k < 4; k++) cargarMas();
+
+    ajustarLienzo();
     medir();
     window.addEventListener("scroll", alMover, { passive: true });
-    window.addEventListener("resize", alMover);
+    window.addEventListener("resize", alCambiarTamano);
     quietoMq.addEventListener("change", alMover);
     return () => {
+      cancelado = true;
       window.removeEventListener("scroll", alMover);
-      window.removeEventListener("resize", alMover);
+      window.removeEventListener("resize", alCambiarTamano);
       quietoMq.removeEventListener("change", alMover);
     };
   }, []);
@@ -161,25 +265,35 @@ export default function RecorridoCafe({ ciudad }) {
         <div className="mx-auto flex h-full max-w-6xl flex-col gap-4 px-5 pb-5 pt-4 md:grid md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:items-center md:gap-12 md:py-6">
           {/* Ilustración: en celular arriba, en computadora a la derecha */}
           <div className="relative min-h-28 w-full flex-1 md:order-2 md:h-full md:max-h-[34rem] md:flex-none">
-            {etapas.map(({ nombre, foto, alt }, i) => (
-              <div
-                key={nombre}
-                ref={(nodo) => (fotos.current[i] = nodo)}
-                aria-hidden={i !== etapa}
-                className="pointer-events-none absolute inset-0 mix-blend-multiply will-change-[opacity,transform,filter]"
-                style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
-              >
-                <Image
-                  src={foto}
-                  alt={i === etapa ? alt : ""}
-                  fill
-                  priority={i === 0}
-                  sizes="(min-width: 768px) 60vw, 100vw"
-                  className="object-contain"
-                  style={{ transform: "scale(1.45)" }}
-                />
-              </div>
-            ))}
+            <div
+              ref={capaFoto}
+              aria-hidden={etapa !== 0}
+              className="pointer-events-none absolute inset-0 mix-blend-multiply will-change-[opacity,transform,filter]"
+            >
+              <Image
+                src="/portada/cereza.webp"
+                alt={etapa === 0 ? etapas[0].alt : ""}
+                fill
+                priority
+                sizes="(min-width: 768px) 60vw, 100vw"
+                className="object-contain"
+                style={{ transform: "scale(1.45)" }}
+              />
+            </div>
+            <div
+              ref={capaVideo}
+              className="pointer-events-none absolute inset-0 mix-blend-multiply will-change-[opacity,transform,filter]"
+              style={{ opacity: 0, visibility: "hidden" }}
+            >
+              <canvas
+                ref={lienzo}
+                role="img"
+                aria-label={etapa === 0 ? undefined : etapas[etapa].alt}
+                aria-hidden={etapa === 0}
+                className="h-full w-full"
+                style={{ transform: "scale(1.2)" }}
+              />
+            </div>
           </div>
 
           {/* Textos: uno encima del otro; se ve solo el de la etapa actual */}
