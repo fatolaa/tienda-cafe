@@ -136,3 +136,33 @@ export function IconoEstrella(props) {
     </svg>
   );
 }
+
+// ---------- Íconos de las pestañas de la ficha ----------
+
+export function IconoTexto(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M6 3h8.5L19 7.5V21H6z" />
+      <path d="M14 3v5h5M9 12h7M9 15.5h7M9 19h4" />
+    </svg>
+  );
+}
+
+export function IconoMedalla(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="9" r="6" />
+      <path d="m8.5 13.8-1.5 7.2 5-2.5 5 2.5-1.5-7.2" />
+      <path d="m12 6.2.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+export function IconoComentario(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 5h16v11H9l-5 4z" />
+      <path d="M8 9.5h8M8 12.5h5" />
+    </svg>
+  );
+}
