@@ -44,7 +44,8 @@ export default async function FichaCafe({ params }) {
       </nav>
 
       <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-14">
-        <div className="relative">
+        {/* La foto acompaña al bajar en computadora, así no queda espacio vacío */}
+        <div className="relative md:sticky md:top-28 md:self-start">
           <FotoCafe cafe={cafe} className="aspect-[4/5] w-full" />
           <EtiquetasCafe cafe={cafe} className="absolute left-4 top-4" />
         </div>
@@ -58,22 +59,25 @@ export default async function FichaCafe({ params }) {
           <div className="mt-8">
             <SelectorCompra cafe={cafe} tienda={tienda} />
           </div>
-          <div className="mt-6">
-            <NotaEnvio tienda={tienda} />
+
+          {/* Características: lo más importante después de comprar, antes de la entrega y el pago */}
+          <div className="mt-12">
+            <h2 className="font-titulo text-2xl sm:text-3xl">Características</h2>
+            <dl className="mt-4 border-t-2 border-texto">
+              {caracteristicas.map(([nombre, valor]) => (
+                <div key={nombre} className="grid grid-cols-[8.5rem_1fr] gap-4 border-b border-borde py-3.5">
+                  <dt className="text-texto-suave">{nombre}</dt>
+                  <dd className="font-medium">{valor}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>
 
+      {/* Entrega, molienda, pago y preguntas: al final */}
       <div className="mt-16 sm:mt-20">
-        <h2 className="font-titulo text-3xl">Características</h2>
-        <dl className="mt-6 grid border-t-2 border-texto sm:grid-cols-2 sm:gap-x-12">
-          {caracteristicas.map(([nombre, valor]) => (
-            <div key={nombre} className="grid grid-cols-[9rem_1fr] gap-4 border-b border-borde py-4">
-              <dt className="text-texto-suave">{nombre}</dt>
-              <dd className="font-medium">{valor}</dd>
-            </div>
-          ))}
-        </dl>
+        <NotaEnvio tienda={tienda} />
       </div>
     </section>
   );
