@@ -51,7 +51,7 @@ export default function RecorridoCafe({ ciudad }) {
 
   const textos = [
     <>
-      <h1 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.05] sm:text-6xl lg:text-7xl">
+      <h1 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.05] sm:text-6xl [@media(min-width:768px)_and_(max-height:720px)]:text-5xl [@media(min-width:768px)_and_(max-height:520px)]:text-4xl lg:text-7xl">
         Las mejores marcas de café boliviano, en una sola tienda
       </h1>
       <p className="mt-3 max-w-md leading-relaxed text-texto-suave sm:mt-5 sm:text-lg [@media(max-height:640px)]:hidden">
@@ -66,7 +66,7 @@ export default function RecorridoCafe({ ciudad }) {
       </Link>
     </>,
     <>
-      <h2 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.08] sm:text-6xl">
+      <h2 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.08] sm:text-6xl [@media(min-width:768px)_and_(max-height:720px)]:text-5xl [@media(min-width:768px)_and_(max-height:520px)]:text-4xl">
         Nace en los cerros de Bolivia
       </h2>
       <p className="mt-3 max-w-md leading-relaxed text-texto-suave sm:mt-5 sm:text-lg">
@@ -75,7 +75,7 @@ export default function RecorridoCafe({ ciudad }) {
       </p>
     </>,
     <>
-      <h2 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.08] sm:text-6xl">
+      <h2 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.08] sm:text-6xl [@media(min-width:768px)_and_(max-height:720px)]:text-5xl [@media(min-width:768px)_and_(max-height:520px)]:text-4xl">
         Cada marca le da su tueste
       </h2>
       <p className="mt-3 max-w-md leading-relaxed text-texto-suave sm:mt-5 sm:text-lg">
@@ -83,7 +83,7 @@ export default function RecorridoCafe({ ciudad }) {
       </p>
     </>,
     <>
-      <h2 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.08] sm:text-6xl">
+      <h2 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.08] sm:text-6xl [@media(min-width:768px)_and_(max-height:720px)]:text-5xl [@media(min-width:768px)_and_(max-height:520px)]:text-4xl">
         Molido al preparar tu pedido
       </h2>
       <p className="mt-3 max-w-md leading-relaxed text-texto-suave sm:mt-5 sm:text-lg">
@@ -108,14 +108,14 @@ export default function RecorridoCafe({ ciudad }) {
           en cualquier pantalla (también con letra grande). En computadora, dos columnas. */}
       {/* El color de fondo cubre toda la pantalla y cambia suavemente con cada paso */}
       <div
-        className={`sticky top-20 h-[calc(100svh-5rem)] transition-colors duration-700 motion-reduce:transition-none ${etapas[etapa].fondo}`}
+        className={`sticky top-20 h-[calc(100svh-5rem)] overflow-hidden transition-colors duration-700 motion-reduce:transition-none ${etapas[etapa].fondo}`}
       >
-        <div className="mx-auto flex h-full max-w-6xl flex-col gap-4 px-5 pb-5 pt-4 md:grid md:grid-cols-2 md:items-center md:gap-12 md:py-6">
+        <div className="mx-auto flex h-full max-w-6xl flex-col gap-4 px-5 pb-5 pt-4 md:grid md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:items-center md:gap-12 md:py-6">
           {/* Ilustración: en celular arriba, en computadora a la derecha */}
-          <div className="relative min-h-28 w-full flex-1 md:order-2 md:mx-auto md:aspect-square md:max-w-[34rem] md:flex-none">
+          <div className="relative min-h-28 w-full flex-1 md:order-2 md:h-full md:max-h-[34rem] md:flex-none">
             <svg
               viewBox="0 0 400 400"
-              className="absolute inset-0 h-full w-full md:static"
+              className="absolute inset-0 h-full w-full"
               role="img"
               aria-label={`Ilustración: ${etapas[etapa].nombre.toLowerCase()} de café`}
             >
@@ -183,7 +183,7 @@ export default function RecorridoCafe({ ciudad }) {
               </span>
             </div>
             {/* Computadora: pasos con nombre */}
-            <ol className="mt-8 hidden gap-5 text-sm text-texto-suave md:flex">
+            <ol className="mt-8 hidden gap-5 text-sm text-texto-suave md:flex [@media(max-height:600px)]:mt-5 [@media(max-height:480px)]:!hidden">
               {etapas.map(({ nombre }, i) => (
                 <li
                   key={nombre}
