@@ -10,6 +10,9 @@ import Resenas from "@/components/ficha/Resenas";
 import Estrellas, { formatoEstrellas } from "@/components/ficha/Estrellas";
 import EnlaceResenas from "@/components/ficha/EnlaceResenas";
 import {
+  IconoComentario,
+  IconoMedalla,
+  IconoTexto,
   IconoEtiqueta,
   IconoGota,
   IconoGrano,
@@ -89,11 +92,11 @@ export default async function FichaCafe({ params }) {
 
           {/* Pestañas que se abren al tocarlas, como en las tiendas grandes */}
           <div className="mt-12 border-t-2 border-texto">
-            <Desplegable titulo="Descripción" abierto>
+            <Desplegable titulo="Descripción" Icono={IconoTexto} abierto>
               <p className="text-lg leading-relaxed text-texto-suave">{cafe.descripcion}</p>
             </Desplegable>
 
-            <Desplegable titulo="Características">
+            <Desplegable titulo="Características" Icono={IconoGrano}>
               <ul className="grid gap-x-8 sm:grid-cols-2">
                 {caracteristicas.map(([nombre, valor, Icono]) => (
                   <li key={nombre} className="flex gap-3.5 border-b border-borde py-3.5 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
@@ -108,7 +111,7 @@ export default async function FichaCafe({ params }) {
             </Desplegable>
 
             {tienePuntaje && (
-              <Desplegable titulo="Puntaje de taza" detalle={`${cafe.puntaje} puntos`}>
+              <Desplegable titulo="Puntaje de taza" Icono={IconoMedalla} detalle={`${cafe.puntaje} de 100 puntos`}>
                 <Puntaje puntaje={Number(cafe.puntaje)} />
               </Desplegable>
             )}
@@ -116,7 +119,17 @@ export default async function FichaCafe({ params }) {
             <Desplegable
               id="resenas"
               titulo="Reseñas"
-              detalle={total > 0 ? `${formatoEstrellas(promedio)} de 5 (${total})` : null}
+              Icono={IconoComentario}
+              detalle={
+                total > 0 ? (
+                  <>
+                    <Estrellas valor={promedio} tamano={16} />
+                    <span>
+                      {formatoEstrellas(promedio)} de 5 ({total})
+                    </span>
+                  </>
+                ) : null
+              }
             >
               <Resenas cafe={cafe} resenas={resenas} activas={supabaseConfigurado} />
             </Desplegable>

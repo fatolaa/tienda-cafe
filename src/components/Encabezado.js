@@ -5,16 +5,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useCarrito } from "@/lib/carrito";
 import { Cumbre } from "@/components/Andino";
+import { IconoCarrito } from "@/components/Iconos";
 
 function BotonCarrito({ onClick }) {
   const { unidades, listo } = useCarrito();
   const etiqueta = unidades === 1 ? "Carrito, 1 producto" : `Carrito, ${unidades} productos`;
   return (
     <Link href="/carrito" onClick={onClick} aria-label={etiqueta} className="relative inline-flex rounded-full p-2 hover:bg-superficie">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M6 7h12l-1 13H7L6 7z" />
-        <path d="M9 7a3 3 0 0 1 6 0" />
-      </svg>
+      <IconoCarrito width={24} height={24} />
       {listo && unidades > 0 && (
         <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-acento px-1 text-xs font-bold text-texto ring-2 ring-texto">
           {unidades}
