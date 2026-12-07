@@ -4,7 +4,22 @@ import FotoCafe from "@/components/FotoCafe";
 import { EtiquetasCafe } from "@/components/EtiquetasCafe";
 import SelectorCompra from "@/components/SelectorCompra";
 import NotaEnvio from "@/components/NotaEnvio";
-import { obtenerAjustes, obtenerCafe, obtenerCafes } from "@/lib/datos";
+import Desplegable from "@/components/ficha/Desplegable";
+import Puntaje from "@/components/ficha/Puntaje";
+import Resenas from "@/components/ficha/Resenas";
+import Estrellas, { formatoEstrellas } from "@/components/ficha/Estrellas";
+import EnlaceResenas from "@/components/ficha/EnlaceResenas";
+import {
+  IconoEtiqueta,
+  IconoGota,
+  IconoGrano,
+  IconoLlama,
+  IconoMontana,
+  IconoTaza,
+  IconoUbicacion,
+} from "@/components/Iconos";
+import { obtenerAjustes, obtenerCafe, obtenerCafes, obtenerResenas, resumenResenas } from "@/lib/datos";
+import { supabaseConfigurado } from "@/lib/supabase/config";
 
 // Genera una página por cada café al publicar la tienda.
 export async function generateStaticParams() {
@@ -21,17 +36,19 @@ export default async function FichaCafe({ params }) {
   const { slug } = await params;
   const [cafe, tienda] = await Promise.all([obtenerCafe(slug), obtenerAjustes()]);
   if (!cafe) notFound();
+  const resenas = await obtenerResenas(cafe.id);
+  const { total, promedio } = resumenResenas(resenas);
 
   const caracteristicas = [
-    ["Marca", cafe.marca],
-    ["Origen", cafe.origen],
-    ["Tueste", cafe.tueste],
-    ["Notas de cata", cafe.notas.join(", ")],
-    ["Altura", cafe.altura],
-    ["Proceso", cafe.proceso],
-    ["Variedad", cafe.variedad],
-    ["Puntaje de taza", cafe.puntaje],
+    ["Marca", cafe.marca, IconoEtiqueta],
+    ["Origen", cafe.origen, IconoUbicacion],
+    ["Tueste", cafe.tueste, IconoLlama],
+    ["Notas de cata", cafe.notas.join(", "), IconoTaza],
+    ["Altura", cafe.altura, IconoMontana],
+    ["Proceso", cafe.proceso, IconoGota],
+    ["Variedad", cafe.variedad, IconoGrano],
   ].filter(([, valor]) => valor !== null && valor !== undefined && valor !== "");
+  const tienePuntaje = cafe.puntaje !== null && cafe.puntaje !== undefined && cafe.puntaje !== "";
 
   return (
     <section className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
@@ -55,22 +72,54 @@ export default async function FichaCafe({ params }) {
             {cafe.marca}
           </Link>
           <h1 className="mt-1 font-titulo text-4xl leading-tight sm:text-5xl">{cafe.nombre}</h1>
-          <p className="mt-5 text-lg leading-relaxed text-texto-suave">{cafe.descripcion}</p>
+          {total > 0 && (
+            <div className="mt-3">
+              <EnlaceResenas>
+                <Estrellas valor={promedio} tamano={16} />
+                <span>
+                  {formatoEstrellas(promedio)} ({total} {total === 1 ? "reseña" : "reseñas"})
+                </span>
+              </EnlaceResenas>
+            </div>
+          )}
+          {cafe.notas.length > 0 && <p className="mt-4 text-lg text-texto-suave">{cafe.notas.join(", ")}</p>}
           <div className="mt-8">
             <SelectorCompra cafe={cafe} tienda={tienda} />
           </div>
 
-          {/* Características: lo más importante después de comprar, antes de la entrega y el pago */}
-          <div className="mt-12">
-            <h2 className="font-titulo text-2xl sm:text-3xl">Características</h2>
-            <dl className="mt-4 border-t-2 border-texto">
-              {caracteristicas.map(([nombre, valor]) => (
-                <div key={nombre} className="grid grid-cols-[8.5rem_1fr] gap-4 border-b border-borde py-3.5">
-                  <dt className="text-texto-suave">{nombre}</dt>
-                  <dd className="font-medium">{valor}</dd>
-                </div>
-              ))}
-            </dl>
+          {/* Pestañas que se abren al tocarlas, como en las tiendas grandes */}
+          <div className="mt-12 border-t-2 border-texto">
+            <Desplegable titulo="Descripción" abierto>
+              <p className="text-lg leading-relaxed text-texto-suave">{cafe.descripcion}</p>
+            </Desplegable>
+
+            <Desplegable titulo="Características">
+              <ul className="grid gap-x-8 sm:grid-cols-2">
+                {caracteristicas.map(([nombre, valor, Icono]) => (
+                  <li key={nombre} className="flex gap-3.5 border-b border-borde py-3.5 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
+                    <span className="mt-0.5 text-vino"><Icono width={22} height={22} /></span>
+                    <div>
+                      <p className="text-sm text-texto-suave">{nombre}</p>
+                      <p className="font-medium">{valor}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Desplegable>
+
+            {tienePuntaje && (
+              <Desplegable titulo="Puntaje de taza" detalle={`${cafe.puntaje} puntos`}>
+                <Puntaje puntaje={Number(cafe.puntaje)} />
+              </Desplegable>
+            )}
+
+            <Desplegable
+              id="resenas"
+              titulo="Reseñas"
+              detalle={total > 0 ? `${formatoEstrellas(promedio)} de 5 (${total})` : null}
+            >
+              <Resenas cafe={cafe} resenas={resenas} activas={supabaseConfigurado} />
+            </Desplegable>
           </div>
         </div>
       </div>

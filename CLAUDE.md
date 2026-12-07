@@ -25,7 +25,9 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | Vista rápida | Pendiente |
 | Botón flotante de WhatsApp | Hecho (`components/BotonWhatsApp.js`, en todas las páginas): solo el logo; el mensaje se despliega al pasar el cursor |
 | Nota de envío en la ficha y preguntas frecuentes | Hecho: `components/NotaEnvio.js` y `/preguntas-frecuentes`. Textos provisionales en `tienda.envio` y `data/preguntas.js`. Términos y política de cambios completa: pendiente (etapa 4) |
-| Reseñas verificadas, cupones, puntos, suscripciones, blog, quiz, newsletter | Pendiente (etapa 5) |
+| Ficha con pestañas desplegables (descripción, características con íconos, puntaje, reseñas) | Hecho (`components/ficha/`, `<details>`). Puntaje con escala SCA 80-100, sin gráfico de radar (no hay datos por atributo) |
+| Reseñas de clientes | Hecho: tabla `resenas`; cualquiera escribe sin cuenta, entran ocultas y el admin las aprueba en `/admin/resenas`. "Compra verificada": pendiente (cuando haya pedidos guardados) |
+| Cupones, puntos, suscripciones, blog, quiz, newsletter | Pendiente (etapa 5) |
 
 Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda es multimarca.
 
@@ -44,10 +46,12 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 | `src/lib/cafes.js` | `moliendas`, `tuestes`, `precioFinal` (con descuento), `precioDesde`, `marcasDe`, `departamento` |
 | `src/lib/supabase/` | Clientes de Supabase: `publico.js` (lectura sin sesión) y `servidor.js` (con la sesión del admin) |
 | `src/lib/admin.js` y `src/middleware.js` | `exigirAdmin()` y renovación de la sesión en `/admin` |
-| `src/app/admin/` | Panel: `entrar/`, `(panel)/` (lista de cafés, `cafes/nuevo`, `cafes/[id]`, `ajustes`) y `acciones.js` (acciones del servidor) |
+| `src/app/admin/` | Panel: `entrar/`, `(panel)/` (lista de cafés, `cafes/nuevo`, `cafes/[id]`, `resenas`, `ajustes`) y `acciones.js` (acciones del servidor) |
 | `src/components/admin/` | Formularios del panel (`FormularioCafe`, `FormularioAjustes`, `useFormulario`, `Campos`) |
 | `src/data/tienda.js` y `src/data/cafes.js` | Datos de RESPALDO (solo si Supabase no está configurado) |
 | `src/data/preguntas.js` | `armarPreguntas(tienda)`: preguntas frecuentes por tema |
+| `src/app/(tienda)/acciones.js` | `enviarResena` (acción pública, con campo trampa contra spam) |
+| `src/components/ficha/` | `Desplegable`, `Puntaje`, `Resenas`, `FormularioResena`, `Estrellas`, `EnlaceResenas` |
 | `src/lib/formato.js` | `formatoBs` y `enlaceWhatsApp` |
 | `src/lib/texto.js` | `normalizar` (quita tildes para buscar) |
 | `src/lib/carrito.js` | `ProveedorCarrito` y `useCarrito` (carrito en localStorage) |

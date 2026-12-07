@@ -6,7 +6,12 @@ import { salir } from "@/app/admin/acciones";
 export const metadata = { title: "Panel", robots: { index: false } };
 
 export default async function LayoutPanel({ children }) {
-  const { usuario } = await exigirAdmin();
+  const { supabase, usuario } = await exigirAdmin();
+  // Cuántas reseñas esperan revisión (si la tabla aún no existe, no muestra nada).
+  const { count: porRevisar } = await supabase
+    .from("resenas")
+    .select("id", { count: "exact", head: true })
+    .eq("aprobada", false);
   return (
     <div className="min-h-screen bg-superficie">
       <header className="sticky top-0 z-20 bg-texto text-fondo">
@@ -14,6 +19,12 @@ export default async function LayoutPanel({ children }) {
           <Link href="/admin" className="font-titulo text-xl">Panel de la tienda</Link>
           <nav className="flex gap-4 text-sm font-medium">
             <Link href="/admin" className="hover:text-acento">Cafés</Link>
+            <Link href="/admin/resenas" className="flex items-center gap-1.5 hover:text-acento">
+              Reseñas
+              {porRevisar > 0 && (
+                <span className="rounded-full bg-acento px-1.5 text-xs font-bold leading-5 text-texto">{porRevisar}</span>
+              )}
+            </Link>
             <Link href="/admin/ajustes" className="hover:text-acento">Ajustes</Link>
             <a href="/" target="_blank" rel="noopener noreferrer" className="hover:text-acento">Ver tienda ↗</a>
           </nav>
