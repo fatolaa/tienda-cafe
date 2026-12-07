@@ -1,15 +1,27 @@
 "use client";
 
 // Lista del carrito: cambiar cantidades, quitar productos y enviar el pedido completo por WhatsApp.
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { IconoWhatsApp } from "@/components/Iconos";
 import FotoCafe from "@/components/FotoCafe";
 import { useCarrito } from "@/lib/carrito";
 import { formatoBs, enlaceWhatsApp } from "@/lib/formato";
 
+// El mapa solo se carga en el navegador (y recién cuando se abre el carrito).
+const MapaUbicacion = dynamic(() => import("@/components/MapaUbicacion"), {
+  ssr: false,
+  loading: () => <div className="h-60 w-full rounded-lg border border-borde bg-borde/40" />,
+});
+
+// Los datos de entrega se recuerdan en este navegador para el próximo pedido.
+const CLAVE_ENTREGA = "entrega-v1";
+
+const enlaceMapa = ([lat, lng]) => `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+
 // Arma el texto que llega al WhatsApp de la tienda.
-function armarMensaje(detalle, total, nombre, entrega) {
+function armarMensaje(detalle, total, { nombre, entrega, ubicacion, referencia }) {
   const lineas = detalle.map(
     (l) => `• ${l.cantidad} x ${l.cafe.nombre} (${l.cafe.marca}), ${l.peso}, ${l.molienda.toLowerCase()}: ${formatoBs(l.subtotal)}`
   );
@@ -19,6 +31,8 @@ function armarMensaje(detalle, total, nombre, entrega) {
     `Total: ${formatoBs(total)}`,
     nombre.trim() && `Nombre: ${nombre.trim()}`,
     entrega.trim() && `Entrega en: ${entrega.trim()}`,
+    ubicacion && `Ubicación en el mapa: ${enlaceMapa(ubicacion)}`,
+    referencia.trim() && `Referencia: ${referencia.trim()}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -36,8 +50,21 @@ function Cantidad({ valor, cambiar, nombre }) {
 
 export default function VistaCarrito({ tienda }) {
   const { detalle, total, unidades, listo, cambiarCantidad, quitar, vaciar } = useCarrito();
-  const [nombre, setNombre] = useState("");
-  const [entrega, setEntrega] = useState("");
+  const [datos, setDatos] = useState({ nombre: "", entrega: "", referencia: "", ubicacion: null });
+  const [recordados, setRecordados] = useState(false);
+  const cambiar = (campo, valor) => setDatos((d) => ({ ...d, [campo]: valor }));
+
+  // Recupera los datos del último pedido y los guarda cuando cambian.
+  useEffect(() => {
+    try {
+      const guardados = JSON.parse(localStorage.getItem(CLAVE_ENTREGA) ?? "null");
+      if (guardados) setDatos((d) => ({ ...d, ...guardados }));
+    } catch {}
+    setRecordados(true);
+  }, []);
+  useEffect(() => {
+    if (recordados) localStorage.setItem(CLAVE_ENTREGA, JSON.stringify(datos));
+  }, [datos, recordados]);
 
   if (!listo) return <p className="mt-6 text-texto-suave">Cargando tu carrito…</p>;
 
@@ -52,10 +79,10 @@ export default function VistaCarrito({ tienda }) {
     );
   }
 
-  const mensaje = armarMensaje(detalle, total, nombre, entrega);
+  const mensaje = armarMensaje(detalle, total, datos);
 
   return (
-    <div className="mt-8 grid gap-8 md:grid-cols-[1fr_320px]">
+    <div className="mt-8 grid gap-8 md:grid-cols-[1fr_360px]">
       <ul className="h-fit divide-y divide-borde border-y-2 border-t-texto border-b-borde">
         {detalle.map((l) => (
           <li key={`${l.slug}-${l.peso}-${l.molienda}`} className="flex gap-4 py-5">
@@ -94,14 +121,34 @@ export default function VistaCarrito({ tienda }) {
         </div>
         <p className="text-xs text-texto-suave">El costo de envío se coordina por WhatsApp.</p>
 
-        <label className="block text-sm font-medium">
-          Tu nombre <span className="font-normal text-texto-suave">(opcional)</span>
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} className="mt-1 w-full rounded-lg border border-borde bg-fondo px-3 py-2" />
-        </label>
-        <label className="block text-sm font-medium">
-          Zona o dirección de entrega <span className="font-normal text-texto-suave">(opcional)</span>
-          <input value={entrega} onChange={(e) => setEntrega(e.target.value)} placeholder={`Por ejemplo: Cala Cala, ${tienda.ciudad}`} className="mt-1 w-full rounded-lg border border-borde bg-fondo px-3 py-2" />
-        </label>
+        <div className="space-y-4 border-t border-borde pt-4">
+          <p className="font-semibold">Datos de entrega <span className="font-normal text-texto-suave">(opcionales)</span></p>
+          <label className="block text-sm font-medium">
+            Tu nombre
+            <input value={datos.nombre} onChange={(e) => cambiar("nombre", e.target.value)} autoComplete="name" className="mt-1 w-full rounded-lg border border-borde bg-fondo px-3 py-2" />
+          </label>
+
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium">Tu ubicación en el mapa</p>
+            {recordados && <MapaUbicacion ubicacion={datos.ubicacion} cambiar={(punto) => cambiar("ubicacion", punto)} />}
+          </div>
+
+          <label className="block text-sm font-medium">
+            Zona o dirección
+            <input value={datos.entrega} onChange={(e) => cambiar("entrega", e.target.value)} placeholder={`Por ejemplo: Cala Cala, ${tienda.ciudad}`} className="mt-1 w-full rounded-lg border border-borde bg-fondo px-3 py-2" />
+          </label>
+          <label className="block text-sm font-medium">
+            Referencias para el repartidor
+            <textarea
+              value={datos.referencia}
+              onChange={(e) => cambiar("referencia", e.target.value)}
+              rows={2}
+              maxLength={300}
+              placeholder="Por ejemplo: entrando al pasaje, casa de portón verde"
+              className="mt-1 w-full rounded-lg border border-borde bg-fondo px-3 py-2 resize-y"
+            />
+          </label>
+        </div>
 
         <a
           href={enlaceWhatsApp(tienda.whatsapp, mensaje)}

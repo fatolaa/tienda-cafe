@@ -21,7 +21,7 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | Fotos reales de producto y galería | Foto principal: se sube desde el panel (Supabase Storage, bucket `fotos`); sin foto se dibuja `BolsaCafe`. Galería: pendiente |
 | Etiquetas "oferta" y "agotado" | Hecho: se marcan desde el panel (`descuento` en % y `agotado`). Stock por cantidad: pendiente |
 | Panel de administrador | Hecho: `/admin` (Supabase Auth). Cafés (crear, editar, borrar, foto, visible, destacado, agotado, oferta) y ajustes de la tienda |
-| Carrito | Hecho: guardado en el navegador (`src/lib/carrito.js`), página `/carrito`, pedido completo por WhatsApp. Pasará a Supabase en la etapa 3 |
+| Carrito | Hecho: guardado en el navegador (`src/lib/carrito.js`), página `/carrito`, pedido completo por WhatsApp. Datos de entrega opcionales: nombre, mapa para marcar la ubicación (`components/MapaUbicacion.js`, Leaflet + OpenStreetMap, sin clave; el mensaje lleva un enlace de Google Maps), zona y referencias; se recuerdan en el navegador (`entrega-v1`). Pasará a Supabase en la etapa 3 |
 | Vista rápida | Pendiente |
 | Botón flotante de WhatsApp | Hecho (`components/BotonWhatsApp.js`, en todas las páginas): solo el logo; el mensaje se despliega al pasar el cursor |
 | Nota de envío en la ficha y preguntas frecuentes | Hecho: `components/NotaEnvio.js` y `/preguntas-frecuentes`. Textos provisionales en `tienda.envio` y `data/preguntas.js`. Términos y política de cambios completa: pendiente (etapa 4) |
