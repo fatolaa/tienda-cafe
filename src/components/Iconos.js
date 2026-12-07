@@ -64,3 +64,75 @@ export function IconoMolino(props) {
     </svg>
   );
 }
+
+// ---------- Íconos de las características del café ----------
+
+export function IconoEtiqueta(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9z" />
+      <circle cx="7.5" cy="7.5" r="1.2" />
+    </svg>
+  );
+}
+
+export function IconoUbicacion(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </svg>
+  );
+}
+
+export function IconoLlama(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 21a6 6 0 0 0 6-6c0-4-3-5.5-4-10-2.5 2-3.5 4-3.5 6.5C9 10.5 8 9.5 8 8c-1.5 1.8-2 4-2 7a6 6 0 0 0 6 6z" />
+    </svg>
+  );
+}
+
+export function IconoTaza(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
+      <path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16" />
+      <path d="M8 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5" />
+    </svg>
+  );
+}
+
+export function IconoMontana(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M2.5 20 9 8l3.5 6.2L15 10l6.5 10z" />
+      <path d="m7.2 11.3 1.8 1.2 1.6-1.4" />
+    </svg>
+  );
+}
+
+export function IconoGota(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z" />
+    </svg>
+  );
+}
+
+export function IconoGrano(props) {
+  return (
+    <svg {...base} {...props}>
+      <ellipse cx="12" cy="12" rx="6.5" ry="8.5" transform="rotate(35 12 12)" />
+      <path d="M15.5 6.5c-3 2-4 4.5-3.5 6.5s-.5 3.8-3.5 5" />
+    </svg>
+  );
+}
+
+export function IconoEstrella(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" />
+    </svg>
+  );
+}

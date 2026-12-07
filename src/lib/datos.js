@@ -74,3 +74,42 @@ export const obtenerAjustes = cache(async () => {
   }
   return filaAAjustes(data);
 });
+
+// Reseñas aprobadas de un café, de la más nueva a la más antigua.
+// Sin Supabase no hay reseñas (los cafés de respaldo no tienen dónde guardarlas).
+export function filaAResena(f) {
+  return {
+    id: f.id,
+    cafeId: f.cafe_id,
+    nombre: f.nombre,
+    estrellas: f.estrellas,
+    titulo: f.titulo,
+    texto: f.texto,
+    aprobada: f.aprobada,
+    fecha: f.creado_en,
+  };
+}
+
+export const obtenerResenas = cache(async (cafeId) => {
+  const supabase = clientePublico();
+  if (!supabase || !cafeId) return [];
+  const { data, error } = await supabase
+    .from("resenas")
+    .select("*")
+    .eq("cafe_id", cafeId)
+    .eq("aprobada", true)
+    .order("creado_en", { ascending: false });
+  if (error) {
+    console.error("No se pudieron leer las reseñas:", error.message);
+    return [];
+  }
+  return data.map(filaAResena);
+});
+
+// Promedio de estrellas, total y cuántas reseñas hay de cada nivel (5 a 1).
+export function resumenResenas(resenas) {
+  const total = resenas.length;
+  const suma = resenas.reduce((s, r) => s + r.estrellas, 0);
+  const niveles = [5, 4, 3, 2, 1].map((n) => ({ estrellas: n, cantidad: resenas.filter((r) => r.estrellas === n).length }));
+  return { total, promedio: total ? suma / total : 0, niveles };
+}

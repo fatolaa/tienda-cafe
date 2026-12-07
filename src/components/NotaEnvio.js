@@ -1,4 +1,4 @@
-// Resumen de entrega, molienda y pago que aparece en la ficha de cada café.
+// Resumen de entrega, molienda y pago que aparece al final de la ficha de cada café.
 import Link from "next/link";
 import { IconoCamion, IconoMolino, IconoPago } from "@/components/Iconos";
 
@@ -10,11 +10,11 @@ export default function NotaEnvio({ tienda }) {
   ];
 
   return (
-    <div className="border-t border-borde pt-6">
-      <ul className="space-y-4">
+    <div className="border-t border-borde pt-8">
+      <ul className="grid gap-6 sm:grid-cols-3 sm:gap-8">
         {filas.map(({ Icono, titulo, texto }) => (
           <li key={titulo} className="flex gap-3">
-            <span className="mt-0.5 text-vino"><Icono /></span>
+            <span className="mt-0.5 text-vino"><Icono width={24} height={24} /></span>
             <div>
               <p className="font-medium">{titulo}</p>
               <p className="text-[15px] text-texto-suave">{texto}</p>
@@ -22,7 +22,7 @@ export default function NotaEnvio({ tienda }) {
           </li>
         ))}
       </ul>
-      <Link href="/preguntas-frecuentes" className="mt-5 inline-block font-medium text-acento-fuerte underline decoration-1 underline-offset-4">
+      <Link href="/preguntas-frecuentes" className="mt-6 inline-block font-medium text-acento-fuerte underline decoration-1 underline-offset-4">
         Ver preguntas frecuentes
       </Link>
     </div>

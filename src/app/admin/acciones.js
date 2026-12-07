@@ -222,3 +222,23 @@ export async function guardarAjustes(_estado, datos) {
   actualizarTienda();
   return { ok: "¡Listo! Los cambios ya se ven en la tienda." };
 }
+
+// ---------- Reseñas ----------
+
+// Aprobar (se ve en la tienda) u ocultar una reseña.
+export async function aprobarResena(datos) {
+  const { supabase } = await exigirAdmin();
+  await supabase
+    .from("resenas")
+    .update({ aprobada: texto(datos, "valor") === "true" })
+    .eq("id", texto(datos, "id"));
+  actualizarTienda();
+  revalidatePath("/admin/resenas");
+}
+
+export async function borrarResena(datos) {
+  const { supabase } = await exigirAdmin();
+  await supabase.from("resenas").delete().eq("id", texto(datos, "id"));
+  actualizarTienda();
+  revalidatePath("/admin/resenas");
+}
