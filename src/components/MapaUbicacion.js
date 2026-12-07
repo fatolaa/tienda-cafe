@@ -4,6 +4,7 @@
 // Usa OpenStreetMap (gratis, sin clave). Toca el mapa o arrastra el pin para elegir el punto.
 import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
+import { IconoUbicacion } from "@/components/Iconos";
 
 // Centro de Cochabamba (plaza 14 de Septiembre)
 const CENTRO = [-17.3935, -66.157];
@@ -97,24 +98,32 @@ export default function MapaUbicacion({ ubicacion, cambiar }) {
 
   return (
     <div className="space-y-2">
+      {/* Botón principal: lo más fácil, sobre todo en el celular */}
+      <button
+        type="button"
+        onClick={usarMiUbicacion}
+        disabled={buscando}
+        className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-vino bg-fondo px-4 py-3 font-semibold text-vino transition-colors hover:bg-vino hover:text-fondo disabled:opacity-60"
+      >
+        <IconoUbicacion width={20} height={20} />
+        {buscando ? "Buscando tu ubicación…" : "Usar mi ubicación actual"}
+      </button>
+      <p className="text-center text-xs text-texto-suave">o toca el mapa para marcarla</p>
       <div
         ref={contenedor}
         className="relative z-0 h-60 w-full overflow-hidden rounded-lg border border-borde bg-borde/40"
         role="application"
         aria-label="Mapa para marcar tu ubicación de entrega"
       />
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
-        <button type="button" onClick={usarMiUbicacion} disabled={buscando} className="font-semibold text-acento-fuerte hover:underline disabled:opacity-60">
-          {buscando ? "Buscando tu ubicación…" : "Usar mi ubicación actual"}
-        </button>
-        {ubicacion && (
+      {ubicacion && (
+        <div className="text-right text-sm">
           <button type="button" onClick={() => cambiar(null)} className="text-texto-suave hover:underline">
             Quitar el punto
           </button>
-        )}
-      </div>
+        </div>
+      )}
       <p className="text-xs text-texto-suave" aria-live="polite">
-        {aviso || (ubicacion ? "Listo, punto marcado. Puedes arrastrar el pin para ajustarlo." : "Toca el mapa donde quieres recibir tu pedido.")}
+        {aviso || (ubicacion ? "Listo, punto marcado. Puedes arrastrar el pin para ajustarlo." : "")}
       </p>
     </div>
   );
