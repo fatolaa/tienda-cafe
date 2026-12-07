@@ -4,7 +4,8 @@
 // La sección es alta y su contenido queda fijo en pantalla; a medida que la persona baja,
 // la foto pasa de la cereza al grano verde, al tueste y a la taza, y cambia el texto.
 // Las fotos tienen fondo blanco puro y se mezclan con el color de fondo (mix-blend-multiply),
-// así no se ve el borde de la foto. Mientras bajas, la foto activa se acerca un poco (--avance).
+// así no se ve el borde de la foto. Las fotos se funden de forma continua siguiendo el scroll
+// (como un video que avanza con el dedo) y cada una ocupa el mismo trecho de scroll.
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,29 +17,67 @@ const etapas = [
   { nombre: "Taza", foto: "/portada/taza.webp", alt: "Taza de café recién preparado", fondo: "bg-superficie" },
 ];
 
+// Parte de cada tramo que dura la mezcla entre dos fotos (el resto, la foto se ve sola).
+const MEZCLA = 0.4;
+
+function suave(x) {
+  const t = Math.min(1, Math.max(0, x));
+  return t * t * (3 - 2 * t);
+}
+
 export default function RecorridoCafe({ ciudad }) {
   const seccion = useRef(null);
+  const panel = useRef(null);
+  const fotos = useRef([]);
   const [etapa, setEtapa] = useState(0);
 
   useEffect(() => {
     let pendiente = false;
+    const quietoMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     function medir() {
       pendiente = false;
       const el = seccion.current;
-      if (!el) return;
-      const recorrido = el.offsetHeight - window.innerHeight;
+      const fijo = panel.current;
+      if (!el || !fijo) return;
+      // El recorrido real es lo que el panel queda pegado en pantalla: alto de la sección
+      // menos alto del panel, contado desde que su borde llega a la altura del encabezado.
+      // Así las 4 fotos ocupan exactamente el mismo trecho de scroll.
+      const arriba = parseFloat(getComputedStyle(fijo).top) || 0;
+      const recorrido = el.offsetHeight - fijo.offsetHeight;
       const p =
         recorrido > 0
-          ? Math.min(
-              1,
-              Math.max(0, -el.getBoundingClientRect().top / recorrido),
-            )
+          ? Math.min(1, Math.max(0, (arriba - el.getBoundingClientRect().top) / recorrido))
           : 0;
-      const actual = Math.min(etapas.length - 1, Math.floor(p * etapas.length));
-      setEtapa(actual);
-      // Cuánto se avanzó dentro de la etapa actual (0 a 1), para el acercamiento suave
-      const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      el.style.setProperty("--avance", quieto ? "0" : String(Math.min(1, p * etapas.length - actual)));
+      const n = etapas.length;
+      const t = p * n; // 0 a 4: cada foto tiene un tramo de 1
+      setEtapa(Math.min(n - 1, Math.floor(t)));
+
+      const quieto = quietoMq.matches;
+      // Cuánto se ve cada foto: en cada cambio de tramo (1, 2, 3) la anterior se va
+      // mientras la siguiente llega, de forma continua siguiendo el dedo o la rueda.
+      for (let i = 0; i < n; i++) {
+        const nodo = fotos.current[i];
+        if (!nodo) continue;
+        // llegada: mezcla alrededor del borde i; salida: alrededor del borde i+1
+        const llega = i === 0 ? 1 : suave((t - (i - MEZCLA / 2)) / MEZCLA);
+        const sale = i === n - 1 ? 0 : suave((t - (i + 1 - MEZCLA / 2)) / MEZCLA);
+        const visible = llega * (1 - sale);
+        if (quieto) {
+          nodo.style.opacity = visible > 0.5 ? "1" : "0";
+          nodo.style.visibility = visible > 0.5 ? "visible" : "hidden";
+          nodo.style.transform = "";
+          nodo.style.filter = "";
+          continue;
+        }
+        // Al llegar viene un poco más chica y desde abajo; al irse crece y sube.
+        const escala = 1 - 0.08 * (1 - llega) + 0.12 * sale;
+        const mover = 4 * (1 - llega) - 4 * sale;
+        const desenfoque = 6 * Math.max(1 - llega, sale);
+        nodo.style.opacity = visible.toFixed(3);
+        nodo.style.transform = `translate3d(0, ${mover.toFixed(2)}%, 0) scale(${escala.toFixed(4)})`;
+        nodo.style.filter = desenfoque > 0.05 ? `blur(${desenfoque.toFixed(2)}px)` : "none";
+        nodo.style.visibility = visible > 0.001 ? "visible" : "hidden";
+      }
     }
     function alMover() {
       if (!pendiente) {
@@ -49,9 +88,11 @@ export default function RecorridoCafe({ ciudad }) {
     medir();
     window.addEventListener("scroll", alMover, { passive: true });
     window.addEventListener("resize", alMover);
+    quietoMq.addEventListener("change", alMover);
     return () => {
       window.removeEventListener("scroll", alMover);
       window.removeEventListener("resize", alMover);
+      quietoMq.removeEventListener("change", alMover);
     };
   }, []);
 
@@ -114,6 +155,7 @@ export default function RecorridoCafe({ ciudad }) {
           en cualquier pantalla (también con letra grande). En computadora, dos columnas. */}
       {/* El color de fondo cubre toda la pantalla y cambia suavemente con cada paso */}
       <div
+        ref={panel}
         className={`sticky top-20 h-[calc(100svh-5rem)] overflow-hidden transition-colors duration-700 motion-reduce:transition-none ${etapas[etapa].fondo}`}
       >
         <div className="mx-auto flex h-full max-w-6xl flex-col gap-4 px-5 pb-5 pt-4 md:grid md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:items-center md:gap-12 md:py-6">
@@ -122,10 +164,10 @@ export default function RecorridoCafe({ ciudad }) {
             {etapas.map(({ nombre, foto, alt }, i) => (
               <div
                 key={nombre}
+                ref={(nodo) => (fotos.current[i] = nodo)}
                 aria-hidden={i !== etapa}
-                className={`pointer-events-none absolute inset-0 mix-blend-multiply transition-all duration-700 ease-out motion-reduce:transition-none ${
-                  i === etapa ? "scale-100 opacity-100" : i < etapa ? "scale-110 opacity-0" : "scale-90 opacity-0"
-                }`}
+                className="pointer-events-none absolute inset-0 mix-blend-multiply will-change-[opacity,transform,filter]"
+                style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
               >
                 <Image
                   src={foto}
@@ -134,7 +176,7 @@ export default function RecorridoCafe({ ciudad }) {
                   priority={i === 0}
                   sizes="(min-width: 768px) 60vw, 100vw"
                   className="object-contain"
-                  style={{ transform: `scale(calc(1.45 + ${i === etapa ? "var(--avance, 0)" : "0"} * 0.1))` }}
+                  style={{ transform: "scale(1.45)" }}
                 />
               </div>
             ))}
