@@ -12,10 +12,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 const etapas = [
-  { nombre: "Cereza", alt: "Rama de cafeto con cerezas maduras", fondo: "bg-oliva/20" },
-  { nombre: "Grano", alt: "Granos de café verde y una cereza abierta con sus dos granos", fondo: "bg-acento-suave/35" },
-  { nombre: "Tueste", alt: "Granos de café que se tuestan de verde a marrón", fondo: "bg-vino/10" },
-  { nombre: "Taza", alt: "Taza de café recién preparado con granos tostados", fondo: "bg-superficie" },
+  { nombre: "Cereza", alt: "Rama de cafeto con cerezas maduras" },
+  { nombre: "Grano", alt: "Granos de café verde y una cereza abierta con sus dos granos" },
+  { nombre: "Tueste", alt: "Granos de café que se tuestan de verde a marrón" },
+  { nombre: "Taza", alt: "Taza de café recién preparado con granos tostados" },
 ];
 
 const TOTAL_CUADROS = 109;
@@ -257,10 +257,10 @@ export default function RecorridoCafe({ ciudad }) {
     >
       {/* En celular es una columna: el dibujo ocupa el espacio que dejen los textos, así todo cabe
           en cualquier pantalla (también con letra grande). En computadora, dos columnas. */}
-      {/* El color de fondo cubre toda la pantalla y cambia suavemente con cada paso */}
+      {/* Un solo color de fondo, suave, que cubre toda la pantalla */}
       <div
         ref={panel}
-        className={`sticky top-20 h-[calc(100svh-5rem)] overflow-hidden transition-colors duration-700 motion-reduce:transition-none ${etapas[etapa].fondo}`}
+        className="sticky top-20 h-[calc(100svh-5rem)] overflow-hidden bg-superficie"
       >
         <div className="mx-auto flex h-full max-w-6xl flex-col gap-4 px-5 pb-5 pt-4 md:grid md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:items-center md:gap-12 md:py-6">
           {/* Ilustración: en celular arriba, en computadora a la derecha */}
