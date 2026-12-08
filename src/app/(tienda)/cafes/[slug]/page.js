@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import FotoInteractiva from "@/components/FotoInteractiva";
+import FotoCafe from "@/components/FotoCafe";
 import { EtiquetasCafe } from "@/components/EtiquetasCafe";
 import SelectorCompra from "@/components/SelectorCompra";
 import NotaEnvio from "@/components/NotaEnvio";
@@ -66,7 +66,7 @@ export default async function FichaCafe({ params }) {
       <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-14">
         {/* La foto acompaña al bajar en computadora, así no queda espacio vacío */}
         <div className="relative md:sticky md:top-28 md:self-start">
-          <FotoInteractiva cafe={cafe} className="aspect-[4/5] w-full" />
+          <FotoCafe cafe={cafe} className="aspect-[4/5] w-full" />
           <EtiquetasCafe cafe={cafe} className="absolute left-4 top-4" />
         </div>
 
