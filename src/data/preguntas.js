@@ -50,7 +50,7 @@ export const armarPreguntas = (tienda) => [
     items: [
       {
         pregunta: "¿Qué molienda elijo?",
-        respuesta: "En grano si tienes molino en casa. Molido medio para cafetera de goteo, V60 o prensa francesa. Molido fino para máquina de espresso o cafetera italiana (moka). Si no sabes cuál elegir, escríbenos y te ayudamos.",
+        respuesta: "En grano si tienes molino en casa: así el café dura fresco más tiempo. Molido si no tienes molino; lo molemos al preparar tu pedido. Si quieres un molido especial para tu cafetera, escríbenos por WhatsApp.",
       },
       {
         pregunta: "¿Cuándo muelen el café?",
