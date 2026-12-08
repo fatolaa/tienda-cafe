@@ -15,7 +15,7 @@ export default async function LayoutTienda({ children }) {
   return (
     <ProveedorCarrito cafes={cafes}>
       <div className="flex min-h-screen flex-col">
-        <Encabezado nombre={tienda.nombre} marcas={marcasDe(cafes)} />
+        <Encabezado nombre={tienda.nombre} marcas={marcasDe(cafes)} tienda={tienda} />
         <main className="flex-1">{children}</main>
         <PiePagina tienda={tienda} />
         <BotonWhatsApp tienda={tienda} />

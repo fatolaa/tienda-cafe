@@ -27,6 +27,7 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | Nota de envío en la ficha y preguntas frecuentes | Hecho: `components/NotaEnvio.js` y `/preguntas-frecuentes`. Textos provisionales en `tienda.envio` y `data/preguntas.js`. Términos y política de cambios completa: pendiente (etapa 4) |
 | Ficha con pestañas desplegables (descripción, características con íconos, puntaje, reseñas) | Hecho (`components/ficha/`, `<details>`). Puntaje con escala SCA 80-100, sin gráfico de radar (no hay datos por atributo) |
 | Reseñas de clientes | Hecho: tabla `resenas`; cualquiera escribe sin cuenta, entran ocultas y el admin las aprueba en `/admin/resenas`. "Compra verificada": pendiente (cuando haya pedidos guardados) |
+| Botones de redes sociales (Instagram, TikTok, Facebook) | Hecho: en el pie y en el menú de celular (`components/RedesSociales.js`, `lib/redes.js`). El admin pone, cambia o quita cada enlace en `/admin/ajustes` (enlace completo o solo el usuario; vacío = sin botón). Columnas `instagram`, `tiktok`, `facebook` en `ajustes` |
 | Cupones, puntos, suscripciones, blog, quiz, newsletter | Pendiente (etapa 5) |
 
 Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda es multimarca.

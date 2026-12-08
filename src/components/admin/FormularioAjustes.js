@@ -3,6 +3,7 @@ import { guardarAjustes } from "@/app/admin/acciones";
 import { Aviso, Campo, Entrada, Seccion } from "@/components/admin/Campos";
 import BotonGuardar from "@/components/admin/BotonGuardar";
 import { useFormulario } from "@/components/admin/useFormulario";
+import { redes } from "@/lib/redes";
 
 export default function FormularioAjustes({ ajustes }) {
   const { estado, ocupado, alEnviar } = useFormulario(guardarAjustes);
@@ -33,6 +34,27 @@ export default function FormularioAjustes({ ajustes }) {
         <Campo etiqueta="Mensaje del botón flotante" ayuda="Lo que aparece ya escrito cuando alguien toca el botón de WhatsApp.">
           <Entrada name="mensaje_whatsapp" defaultValue={ajustes.mensajeWhatsApp} maxLength={200} />
         </Campo>
+      </Seccion>
+
+      <Seccion titulo="Redes sociales">
+        <p className="text-sm text-texto-suave">
+          Pega el enlace de tu perfil o escribe solo tu usuario. Cada red con enlace aparece como un botón al pie de la
+          tienda; deja el espacio vacío para quitar su botón.
+        </p>
+        {redes.map((red) => (
+          <Campo key={red.clave} etiqueta={red.nombre} ayuda={`Ej.: ${red.perfil("granoandino")}`}>
+            <Entrada
+              name={red.clave}
+              defaultValue={ajustes.redes?.[red.clave] ?? ""}
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="Sin enlace"
+              maxLength={200}
+            />
+          </Campo>
+        ))}
       </Seccion>
 
       <Seccion titulo="Entregas y pagos">

@@ -16,4 +16,6 @@ export const tienda = {
     pagos: "Pago por QR o en efectivo al recibir",
     horario: "Lunes a sábado, de 9:00 a 19:00",
   },
+  // Enlaces a las redes sociales. Vacío = no se muestra el botón.
+  redes: { instagram: "", tiktok: "", facebook: "" },
 };
