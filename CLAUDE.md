@@ -10,7 +10,7 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 
 | Elemento de la inspiración | Estado aquí |
 | --- | --- |
-| Portada: hero, destacados, cómo comprar | Hecho (etapa 1) |
+| Portada: hero, destacados, cómo comprar | Hero y destacados hechos. "Cómo comprar" quitado del menú, pie y portada a pedido de Fabian (2026-12-08) |
 | Tarjeta de producto: foto, marca, nombre, notas, precio "desde" | Hecho |
 | Ficha con variantes (tamaño y molienda) y precio que cambia | Hecho |
 | Tabla de características (origen, altura, proceso, variedad, tueste, notas, puntaje) | Hecho |

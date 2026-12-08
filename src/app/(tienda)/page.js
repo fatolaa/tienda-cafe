@@ -9,11 +9,6 @@ export default async function Inicio() {
   // Cuatro cafés: primero los destacados en el panel y, si faltan, los siguientes del catálogo.
   const destacados = [...cafes.filter((c) => c.destacado), ...cafes.filter((c) => !c.destacado)].slice(0, 4);
   const marcas = marcasDe(cafes);
-  const pasos = [
-    { titulo: "Elige tu café", texto: "Filtra por marca, origen o tueste y abre la ficha para ver su sabor." },
-    { titulo: "Escoge tamaño y molienda", texto: "Cada tamaño tiene su precio. Lo llevas en grano o molido." },
-    { titulo: "Pide por WhatsApp", texto: `Confirmamos tu pedido y el pago, y te lo llevamos en ${tienda.ciudad}.` },
-  ];
 
   return (
     <>
@@ -52,20 +47,6 @@ export default async function Inicio() {
         </div>
       </section>
 
-      <section id="como-comprar" className="scroll-mt-24 border-t border-borde">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-          <h2 className="font-titulo text-3xl sm:text-4xl">Cómo comprar</h2>
-          <ol className="mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
-            {pasos.map((paso, i) => (
-              <li key={paso.titulo} className="border-t-2 border-texto pt-5">
-                <span className="font-titulo text-4xl text-musgo">{i + 1}</span>
-                <h3 className="mt-3 text-lg font-semibold">{paso.titulo}</h3>
-                <p className="mt-1 text-texto-suave">{paso.texto}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
     </>
   );
 }
