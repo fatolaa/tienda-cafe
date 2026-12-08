@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCarrito } from "@/lib/carrito";
 import { Cumbre } from "@/components/Andino";
 import { IconoCarrito } from "@/components/Iconos";
+import RedesSociales from "@/components/RedesSociales";
 
 function BotonCarrito({ onClick }) {
   const { unidades, listo } = useCarrito();
@@ -38,7 +39,7 @@ function Busqueda({ className = "" }) {
   );
 }
 
-export default function Encabezado({ nombre, marcas }) {
+export default function Encabezado({ nombre, marcas, tienda }) {
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
 
@@ -110,6 +111,7 @@ export default function Encabezado({ nombre, marcas }) {
             ))}
             <Link href="/preguntas-frecuentes" onClick={cerrar} className="py-2">Preguntas frecuentes</Link>
           </nav>
+          <RedesSociales tienda={tienda} className="mt-5" claseBoton="ring-1 ring-borde hover:bg-superficie" />
         </div>
       )}
     </header>

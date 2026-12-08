@@ -8,6 +8,7 @@ import { clienteConSesion } from "@/lib/supabase/servidor";
 import { exigirAdmin } from "@/lib/admin";
 import { tuestes } from "@/lib/cafes";
 import { normalizar } from "@/lib/texto";
+import { limpiarEnlaceRed, redes } from "@/lib/redes";
 
 // Después de cada cambio, la tienda pública se vuelve a generar con los datos nuevos.
 function actualizarTienda() {
@@ -204,6 +205,14 @@ export async function guardarAjustes(_estado, datos) {
   if (whatsapp.length === 8) whatsapp = `591${whatsapp}`;
   if (whatsapp.length < 10) return { error: "Revisa el número de WhatsApp: deben ser 8 dígitos de Bolivia (por ejemplo 71234567)." };
 
+  // Redes sociales: enlace completo o solo el usuario; vacío quita el botón.
+  const enlacesRedes = {};
+  for (const red of redes) {
+    const { url, error } = limpiarEnlaceRed(red, datos.get(red.clave));
+    if (error) return { error };
+    enlacesRedes[red.clave] = url;
+  }
+
   const { error } = await supabase
     .from("ajustes")
     .update({
@@ -219,7 +228,13 @@ export async function guardarAjustes(_estado, datos) {
     })
     .eq("id", 1);
   if (error) return { error: "No se pudieron guardar los ajustes. Intenta de nuevo." };
+
+  // Aparte, para que el resto se guarde aunque falte instalar las columnas de redes.
+  const { error: errorRedes } = await supabase.from("ajustes").update(enlacesRedes).eq("id", 1);
   actualizarTienda();
+  if (errorRedes) {
+    return { error: "Se guardó todo menos las redes sociales: falta instalar sus columnas en la base de datos (archivo agregar-redes.sql)." };
+  }
   return { ok: "¡Listo! Los cambios ya se ven en la tienda." };
 }
 

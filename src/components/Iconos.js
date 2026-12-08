@@ -166,3 +166,31 @@ export function IconoComentario(props) {
     </svg>
   );
 }
+
+export function IconoInstagram(props) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function IconoTiktok(props) {
+  // Nota musical con la curva del logo de TikTok.
+  return (
+    <svg {...base} {...props}>
+      <path d="M14 3v11.6a3.6 3.6 0 1 1-3.6-3.6" />
+      <path d="M14 3c.3 2.7 2.1 4.6 5 4.9" />
+    </svg>
+  );
+}
+
+export function IconoFacebook(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M15.5 3H14a4 4 0 0 0-4 4v3H7.5v3.6H10V21h3.6v-7.4h2.6l.5-3.6h-3.1V7.6c0-.6.4-1 1-1h1.9z" />
+    </svg>
+  );
+}

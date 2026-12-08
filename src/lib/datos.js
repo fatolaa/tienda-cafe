@@ -61,6 +61,7 @@ export function filaAAjustes(f) {
     whatsapp: f.whatsapp,
     mensajeWhatsApp: f.mensaje_whatsapp,
     envio: { plazo: f.envio_plazo, costo: f.envio_costo, pagos: f.envio_pagos, horario: f.horario },
+    redes: { instagram: f.instagram ?? "", tiktok: f.tiktok ?? "", facebook: f.facebook ?? "" },
   };
 }
 

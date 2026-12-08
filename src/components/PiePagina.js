@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Cordillera, Cumbre } from "@/components/Andino";
+import RedesSociales from "@/components/RedesSociales";
 
 export default function PiePagina({ tienda }) {
   return (
@@ -13,6 +14,11 @@ export default function PiePagina({ tienda }) {
             {tienda.nombre}
           </p>
           <p className="mt-3 max-w-xs text-fondo/70">{tienda.lema}</p>
+          <RedesSociales
+            tienda={tienda}
+            className="mt-6"
+            claseBoton="ring-1 ring-fondo/30 hover:bg-acento hover:text-texto hover:ring-acento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento"
+          />
         </div>
         <nav className="flex flex-col gap-2 text-[15px]">
           <Link href="/cafes" className="hover:underline">Todos los cafés</Link>
