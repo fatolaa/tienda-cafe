@@ -43,6 +43,8 @@ const cuadrosFijos = [0, 12, 60, 108];
 const FUNDIDO = [0.25, 0.85];
 // Acercamiento lento y continuo de toda la imagen, para que nunca se vea detenida
 const ACERCAMIENTO = 0.12;
+// Tramo de t en el que se va el texto de bienvenida
+const SALIDA_TEXTO = 0.3;
 
 function suave(x) {
   const t = Math.min(1, Math.max(0, x));
@@ -65,6 +67,8 @@ export default function RecorridoCafe({ ciudad }) {
   const capaFoto = useRef(null);
   const capaVideo = useRef(null);
   const lienzo = useRef(null);
+  const escena = useRef(null);
+  const intro = useRef(null);
   const [etapa, setEtapa] = useState(0);
 
   useEffect(() => {
@@ -132,6 +136,22 @@ export default function RecorridoCafe({ ciudad }) {
       const quieto = quietoMq.matches;
       const foto = capaFoto.current;
       const video = capaVideo.current;
+      // Texto de bienvenida: solo al principio. Al empezar a bajar se va, y la imagen pasa
+      // de estar a un lado (o arriba, en celular) a ocupar el centro: desde ahí, solo el video.
+      const k = quieto ? (actual === 0 ? 0 : 1) : suave(t / SALIDA_TEXTO);
+      if (intro.current) {
+        intro.current.style.opacity = (1 - k).toFixed(3);
+        intro.current.style.transform = `translateY(${(-24 * k).toFixed(1)}px)`;
+        intro.current.style.visibility = k < 0.999 ? "visible" : "hidden";
+      }
+      if (escena.current) {
+        const ancho = window.matchMedia("(min-width: 768px)").matches;
+        const r = 1 - k; // cuánto falta para llegar al centro
+        escena.current.style.translate = ancho
+          ? `${(26 * r).toFixed(2)}% 0`
+          : `0 ${(-17 * r).toFixed(2)}%`;
+        escena.current.style.scale = (1 - (ancho ? 0.26 : 0.2) * r).toFixed(4);
+      }
       if (quieto) {
         deseado = cuadrosFijos[actual];
         if (foto) foto.style.opacity = actual === 0 ? "1" : "0";
@@ -207,170 +227,83 @@ export default function RecorridoCafe({ ciudad }) {
     };
   }, []);
 
-  const textos = [
-    <>
-      <h1 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.05] sm:text-6xl [@media(min-width:768px)_and_(max-height:720px)]:text-5xl [@media(min-width:768px)_and_(max-height:520px)]:text-4xl lg:text-7xl">
-        Las mejores marcas de café boliviano, en una sola tienda
-      </h1>
-      <p className="mt-3 max-w-md leading-relaxed text-texto-suave sm:mt-5 sm:text-lg [@media(max-height:640px)]:hidden">
-        Elige tu café, el tamaño y la molienda. Te lo llevamos a casa en{" "}
-        {ciudad}.
-      </p>
-      <Link
-        href="/cafes"
-        className="mt-5 inline-block rounded-full bg-acento px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento-suave sm:mt-7"
-      >
-        Ver todos los cafés
-      </Link>
-    </>,
-    <>
-      <h2 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.08] sm:text-6xl [@media(min-width:768px)_and_(max-height:720px)]:text-5xl [@media(min-width:768px)_and_(max-height:520px)]:text-4xl">
-        Nace en los cerros de Bolivia
-      </h2>
-      <p className="mt-3 max-w-md leading-relaxed text-texto-suave sm:mt-5 sm:text-lg">
-        Cada cereza guarda dos granos. En la altura maduran lento y ganan
-        dulzor.
-      </p>
-    </>,
-    <>
-      <h2 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.08] sm:text-6xl [@media(min-width:768px)_and_(max-height:720px)]:text-5xl [@media(min-width:768px)_and_(max-height:520px)]:text-4xl">
-        Cada marca le da su tueste
-      </h2>
-      <p className="mt-3 max-w-md leading-relaxed text-texto-suave sm:mt-5 sm:text-lg">
-        Claro, medio u oscuro. En la ficha de cada café ves sus notas de sabor.
-      </p>
-    </>,
-    <>
-      <h2 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.08] sm:text-6xl [@media(min-width:768px)_and_(max-height:720px)]:text-5xl [@media(min-width:768px)_and_(max-height:520px)]:text-4xl">
-        Molido al preparar tu pedido
-      </h2>
-      <p className="mt-3 max-w-md leading-relaxed text-texto-suave sm:mt-5 sm:text-lg">
-        En grano, para prensa o para espresso. Llega fresco a tu taza.
-      </p>
-      <Link
-        href="/cafes"
-        className="mt-5 inline-block rounded-full bg-acento px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento-suave sm:mt-7"
-      >
-        Elegir mi café
-      </Link>
-    </>,
-  ];
-
   return (
     <section
       ref={seccion}
       className="relative h-[360svh]"
       aria-label="Del cafetal a tu taza"
     >
-      {/* En celular es una columna: el dibujo ocupa el espacio que dejen los textos, así todo cabe
-          en cualquier pantalla (también con letra grande). En computadora, dos columnas. */}
-      {/* Un solo color de fondo, suave, que cubre toda la pantalla */}
+      {/* Un solo color de fondo, suave, que cubre toda la pantalla. Mientras se baja no hay
+          textos ni indicadores: solo la imagen, como un video. */}
       <div
         ref={panel}
         className="sticky top-20 h-[calc(100svh-5rem)] overflow-hidden bg-superficie"
       >
-        <div className="mx-auto flex h-full max-w-6xl flex-col gap-4 px-5 pb-5 pt-4 md:grid md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:items-center md:gap-12 md:py-6">
-          {/* Ilustración: en celular arriba, en computadora a la derecha */}
-          <div className="relative min-h-28 w-full flex-1 md:order-2 md:h-full md:max-h-[34rem] md:flex-none">
-            <div
-              ref={capaFoto}
-              aria-hidden={etapa !== 0}
-              className="pointer-events-none absolute inset-0 mix-blend-multiply will-change-[opacity,transform,filter]"
-            >
-              <Image
-                src="/portada/cereza.webp"
-                alt={etapa === 0 ? etapas[0].alt : ""}
-                fill
-                priority
-                sizes="(min-width: 768px) 60vw, 100vw"
-                className="object-contain"
-                style={{ transform: "scale(1.45)" }}
-              />
-            </div>
-            <div
-              ref={capaVideo}
-              className="pointer-events-none absolute inset-0 mix-blend-multiply will-change-[opacity,transform,filter]"
-              style={{ opacity: 0, visibility: "hidden" }}
-            >
-              <canvas
-                ref={lienzo}
-                role="img"
-                aria-label={etapa === 0 ? undefined : etapas[etapa].alt}
-                aria-hidden={etapa === 0}
-                className="h-full w-full"
-                style={{ transform: "scale(1.2)" }}
-              />
-            </div>
-          </div>
-
-          {/* Textos: uno encima del otro; se ve solo el de la etapa actual */}
-          <div className="relative z-10 grid shrink-0">
-            {textos.map((texto, i) => (
+        {/* Escena: ocupa todo el panel. Lleva el mismo fondo para que la mezcla
+            (mix-blend-multiply) funcione aunque la escena se mueva. */}
+        <div
+          ref={escena}
+          className="absolute inset-0 -translate-y-[17%] scale-80 overflow-hidden bg-superficie md:translate-x-[26%] md:translate-y-0 md:scale-[0.74]"
+        >
+          <div className="relative mx-auto h-full w-full max-w-5xl px-5 py-6">
+            <div className="relative h-full w-full">
               <div
-                key={i}
-                aria-hidden={i !== etapa}
-                className={`col-start-1 row-start-1 transition-all duration-500 motion-reduce:transition-none ${
-                  i === etapa
-                    ? "visible translate-y-0 opacity-100"
-                    : `invisible opacity-0 ${i < etapa ? "-translate-y-6" : "translate-y-6"}`
-                }`}
+                ref={capaFoto}
+                aria-hidden={etapa !== 0}
+                className="pointer-events-none absolute inset-0 mix-blend-multiply"
               >
-                {texto}
+                <Image
+                  src="/portada/cereza.webp"
+                  alt={etapa === 0 ? etapas[0].alt : ""}
+                  fill
+                  priority
+                  sizes="(min-width: 768px) 80vw, 100vw"
+                  className="scale-[1.2] object-contain md:scale-[1.45]"
+                />
               </div>
-            ))}
-            {/* Pasos del recorrido */}
-            {/* Celular: barritas de avance y "Desliza" en una sola línea */}
-            <div className="mt-5 flex items-center gap-4 md:hidden">
-              <div className="flex gap-1.5" aria-hidden="true">
-                {etapas.map(({ nombre }, i) => (
-                  <span
-                    key={nombre}
-                    className={`h-1 rounded-full transition-all duration-500 ${i === etapa ? "w-7 bg-vino" : "w-4 bg-texto/20"}`}
-                  />
-                ))}
-              </div>
-              <span
-                aria-hidden="true"
-                className={`flex items-center gap-1 text-sm text-texto-suave transition-opacity duration-500 ${etapa < etapas.length - 1 ? "opacity-100" : "opacity-0"}`}
+              <div
+                ref={capaVideo}
+                className="pointer-events-none absolute inset-0 mix-blend-multiply"
+                style={{ opacity: 0, visibility: "hidden" }}
               >
-                Desliza
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="aviso-bajar"
-                >
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </span>
+                <canvas
+                  ref={lienzo}
+                  role="img"
+                  aria-label={etapa === 0 ? undefined : etapas[etapa].alt}
+                  aria-hidden={etapa === 0}
+                  className="h-full w-full scale-110 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] md:scale-[1.05]"
+                />
+              </div>
             </div>
-            {/* Computadora: pasos con nombre */}
-            <ol className="mt-8 hidden gap-5 text-sm text-texto-suave md:flex [@media(max-height:600px)]:mt-5 [@media(max-height:480px)]:!hidden">
-              {etapas.map(({ nombre }, i) => (
-                <li
-                  key={nombre}
-                  className={`flex items-center gap-2 transition-colors ${i === etapa ? "text-texto" : ""}`}
-                >
-                  <span
-                    className={`h-0.5 transition-all duration-500 ${i === etapa ? "w-8 bg-vino" : "w-4 bg-texto/20"}`}
-                  />
-                  {nombre}
-                </li>
-              ))}
-            </ol>
           </div>
+        </div>
 
-          {/* Aviso sutil para bajar; desaparece en el último paso */}
+        {/* Bienvenida: se ve al llegar y se va apenas se empieza a bajar */}
+        <div
+          ref={intro}
+          className="pointer-events-none absolute inset-0 z-10 will-change-[opacity,transform]"
+        >
+          <div className="mx-auto flex h-full max-w-6xl flex-col justify-end px-5 pb-6 md:justify-center md:pb-0">
+            <div className="pointer-events-auto max-w-xl">
+              <h1 className="font-titulo text-[clamp(1.85rem,8.5vw,2.6rem)] leading-[1.05] sm:text-6xl [@media(min-width:768px)_and_(max-height:720px)]:text-5xl [@media(min-width:768px)_and_(max-height:520px)]:text-4xl lg:text-7xl">
+                Las mejores marcas de café boliviano, en una sola tienda
+              </h1>
+              <p className="mt-3 max-w-md leading-relaxed text-texto-suave sm:mt-5 sm:text-lg [@media(max-height:640px)]:hidden">
+                Elige tu café, el tamaño y la molienda. Te lo llevamos a casa en{" "}
+                {ciudad}.
+              </p>
+              <Link
+                href="/cafes"
+                className="mt-5 inline-block rounded-full bg-acento px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento-suave sm:mt-7"
+              >
+                Ver todos los cafés
+              </Link>
+            </div>
+          </div>
+          {/* Aviso sutil para bajar */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 bottom-5 hidden flex-col items-center gap-1 text-sm text-texto-suave transition-opacity duration-500 md:flex ${
-              etapa < etapas.length - 1 ? "opacity-100" : "opacity-0"
-            }`}
+            className="absolute inset-x-0 bottom-4 hidden flex-col items-center gap-1 text-sm text-texto-suave md:flex [@media(max-height:560px)]:!hidden"
           >
             <span>Desliza hacia abajo</span>
             <svg
