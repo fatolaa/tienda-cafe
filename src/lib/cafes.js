@@ -1,6 +1,6 @@
 // Reglas de los cafés que usa toda la tienda: precios, ofertas, marcas.
 
-export const moliendas = ["En grano", "Molido medio", "Molido fino (espresso)"];
+export const moliendas = ["En grano", "Molido"];
 export const tuestes = ["Claro", "Medio", "Oscuro"];
 
 // Precio final de un tamaño, con el descuento aplicado (redondeado a bolivianos enteros).

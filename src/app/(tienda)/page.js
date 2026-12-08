@@ -11,7 +11,7 @@ export default async function Inicio() {
   const marcas = marcasDe(cafes);
   const pasos = [
     { titulo: "Elige tu café", texto: "Filtra por marca, origen o tueste y abre la ficha para ver su sabor." },
-    { titulo: "Escoge tamaño y molienda", texto: "Cada tamaño tiene su precio. Lo molemos según tu cafetera." },
+    { titulo: "Escoge tamaño y molienda", texto: "Cada tamaño tiene su precio. Lo llevas en grano o molido." },
     { titulo: "Pide por WhatsApp", texto: `Confirmamos tu pedido y el pago, y te lo llevamos en ${tienda.ciudad}.` },
   ];
 
