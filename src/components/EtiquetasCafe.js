@@ -5,7 +5,7 @@ export function EtiquetasCafe({ cafe, className = "" }) {
     <div className={`flex flex-col items-start gap-1 ${className}`}>
       {cafe.agotado && <span className="bg-texto px-2.5 py-1 text-sm font-medium text-fondo">Agotado</span>}
       {cafe.descuento > 0 && (
-        <span className="bg-caramelo px-2.5 py-1 text-sm font-semibold text-texto">−{cafe.descuento}%</span>
+        <span className="bg-acento px-2.5 py-1 text-sm font-semibold text-texto">−{cafe.descuento}%</span>
       )}
     </div>
   );

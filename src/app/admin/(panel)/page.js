@@ -66,7 +66,7 @@ export default async function PanelCafes({ searchParams }) {
                 <p className="truncate font-titulo text-lg hover:text-acento-fuerte">{cafe.nombre}</p>
                 <p className="text-sm text-texto-suave">
                   Desde {formatoBs(precioDesde(cafe))}
-                  {cafe.descuento > 0 && <span className="ml-2 font-semibold text-caramelo">Oferta −{cafe.descuento}%</span>}
+                  {cafe.descuento > 0 && <span className="ml-2 font-semibold text-musgo">Oferta −{cafe.descuento}%</span>}
                   {cafe.destacado && <span className="ml-2">★ Destacado</span>}
                 </p>
               </div>

@@ -5,7 +5,7 @@ export default function Desplegable({ id, titulo, Icono, detalle, abierto = fals
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
         <span className="flex items-center gap-3">
           {Icono && (
-            <span className="text-vino">
+            <span className="text-musgo">
               <Icono width={24} height={24} />
             </span>
           )}
@@ -21,7 +21,7 @@ export default function Desplegable({ id, titulo, Icono, detalle, abierto = fals
           height="22"
           viewBox="0 0 24 24"
           aria-hidden="true"
-          className="shrink-0 text-vino transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none"
+          className="shrink-0 text-musgo transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none"
         >
           <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>

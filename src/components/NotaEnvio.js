@@ -14,7 +14,7 @@ export default function NotaEnvio({ tienda }) {
       <ul className="grid gap-6 sm:grid-cols-3 sm:gap-8">
         {filas.map(({ Icono, titulo, texto }) => (
           <li key={titulo} className="flex gap-3">
-            <span className="mt-0.5 text-vino"><Icono width={24} height={24} /></span>
+            <span className="mt-0.5 text-musgo"><Icono width={24} height={24} /></span>
             <div>
               <p className="font-medium">{titulo}</p>
               <p className="text-[15px] text-texto-suave">{texto}</p>

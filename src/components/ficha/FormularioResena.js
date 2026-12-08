@@ -66,7 +66,7 @@ export default function FormularioResena({ cafeId, nombreCafe }) {
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                   className={`transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-texto ${
-                    n <= marcadas ? "text-caramelo" : "text-borde"
+                    n <= marcadas ? "text-musgo" : "text-borde"
                   }`}
                 >
                   <path d={camino} fill="currentColor" />
@@ -106,7 +106,7 @@ export default function FormularioResena({ cafeId, nombreCafe }) {
       {/* Trampa para robots: invisible para las personas */}
       <input type="text" name="sitio_web" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
-      {estado?.error && <p className="text-sm font-medium text-vino" role="alert">{estado.error}</p>}
+      {estado?.error && <p className="text-sm font-medium text-musgo" role="alert">{estado.error}</p>}
 
       <div className="flex flex-wrap items-center gap-4">
         <button

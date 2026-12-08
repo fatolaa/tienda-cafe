@@ -25,7 +25,7 @@ export default function Resenas({ cafe, resenas, activas }) {
               <li key={estrellas} className="grid grid-cols-[1.5rem_1fr_2rem] items-center gap-3 text-sm">
                 <span className="tabular-nums text-texto-suave">{estrellas}★</span>
                 <span className="h-1.5 bg-borde">
-                  <span className="block h-full bg-caramelo" style={{ width: `${(cantidad / total) * 100}%` }} />
+                  <span className="block h-full bg-oliva" style={{ width: `${(cantidad / total) * 100}%` }} />
                 </span>
                 <span className="text-right tabular-nums text-texto-suave">{cantidad}</span>
               </li>

@@ -20,7 +20,7 @@ export default function Estrellas({ valor, tamano = 18, className = "" }) {
     >
       {fila("text-borde")}
       <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${porcentaje}%` }}>
-        {fila("text-caramelo")}
+        {fila("text-musgo")}
       </span>
     </span>
   );

@@ -31,7 +31,7 @@ export default function Puntaje({ puntaje }) {
           ))}
         </div>
         <span
-          className="absolute -top-2.5 h-0 w-0 -translate-x-1/2 border-x-[7px] border-t-[8px] border-x-transparent border-t-vino"
+          className="absolute -top-2.5 h-0 w-0 -translate-x-1/2 border-x-[7px] border-t-[8px] border-x-transparent border-t-musgo"
           style={{ left: `${posicion}%` }}
           aria-hidden="true"
         />

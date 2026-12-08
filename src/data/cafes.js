@@ -41,7 +41,7 @@ export const cafes = [
       { peso: "250 g", precio: 55 },
       { peso: "500 g", precio: 100 },
     ],
-    color: "#C8873A",
+    color: "#A5B58A",
     destacado: true,
   },
   {
@@ -82,7 +82,7 @@ export const cafes = [
       { peso: "250 g", precio: 60 },
       { peso: "500 g", precio: 115 },
     ],
-    color: "#9E3B3B",
+    color: "#5B6B47",
     destacado: false,
   },
   {

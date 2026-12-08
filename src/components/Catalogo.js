@@ -25,7 +25,7 @@ function Selector({ etiqueta, valor, cambiar, children }) {
       <select
         value={valor}
         onChange={(e) => cambiar(e.target.value)}
-        className="border-b border-texto bg-fondo py-2 pr-2 text-[15px] text-texto outline-none focus-visible:border-vino"
+        className="border-b border-texto bg-fondo py-2 pr-2 text-[15px] text-texto outline-none focus-visible:border-musgo"
       >
         {children}
       </select>
