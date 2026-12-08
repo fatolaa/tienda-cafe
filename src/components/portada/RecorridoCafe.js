@@ -245,7 +245,7 @@ export default function RecorridoCafe({ ciudad }) {
           ref={escena}
           className="absolute inset-0 -translate-y-[17%] scale-80 overflow-hidden bg-superficie md:translate-x-[26%] md:translate-y-0 md:scale-[0.74]"
         >
-          <div className="relative mx-auto h-full w-full max-w-5xl px-5 py-6">
+          <div className="relative mx-auto h-full w-full max-w-5xl px-5 py-6 md:max-w-xl md:py-[10svh] lg:max-w-2xl">
             <div className="relative h-full w-full">
               <div
                 ref={capaFoto}
@@ -271,7 +271,7 @@ export default function RecorridoCafe({ ciudad }) {
                   role="img"
                   aria-label={etapa === 0 ? undefined : etapas[etapa].alt}
                   aria-hidden={etapa === 0}
-                  className="h-full w-full scale-110 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] md:scale-[1.05]"
+                  className="h-full w-full scale-110 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] md:scale-100"
                 />
               </div>
             </div>
