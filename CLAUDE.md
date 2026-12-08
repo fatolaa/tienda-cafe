@@ -18,7 +18,7 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | Barra superior de anuncios | Quitada a pedido de Fabian (2026-11-24) |
 | Menú con marcas (desplegable y menú de celular) | Hecho. Categorías como accesorios o kits: cuando haya esos productos |
 | Búsqueda (encabezado y catálogo, sin importar tildes) | Hecho |
-| Fotos reales de producto y galería | Foto principal: se sube desde el panel (Supabase Storage, bucket `fotos`); sin foto se dibuja `BolsaCafe`. Galería: pendiente |
+| Fotos reales de producto y galería | Foto principal: se sube desde el panel (Supabase Storage, bucket `fotos`); sin foto se dibuja `BolsaCafe`. Foto fija en la ficha: un efecto 3D (inclinarse con el mouse/dedo) se probó y a Fabian no le gustó (2026-12-08). Galería: pendiente |
 | Etiquetas "oferta" y "agotado" | Hecho: se marcan desde el panel (`descuento` en % y `agotado`). Stock por cantidad: pendiente |
 | Panel de administrador | Hecho: `/admin` (Supabase Auth). Cafés (crear, editar, borrar, foto, visible, destacado, agotado, oferta) y ajustes de la tienda |
 | Carrito | Hecho: guardado en el navegador (`src/lib/carrito.js`), página `/carrito`, pedido completo por WhatsApp. Datos de entrega opcionales: nombre, mapa para marcar la ubicación (`components/MapaUbicacion.js`, Leaflet + OpenStreetMap, sin clave; el mensaje lleva un enlace de Google Maps), zona y referencias; se recuerdan en el navegador (`entrega-v1`). Pasará a Supabase en la etapa 3 |
