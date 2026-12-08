@@ -100,7 +100,7 @@ export default async function FichaCafe({ params }) {
               <ul className="grid gap-x-8 sm:grid-cols-2">
                 {caracteristicas.map(([nombre, valor, Icono]) => (
                   <li key={nombre} className="flex gap-3.5 border-b border-borde py-3.5 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
-                    <span className="mt-0.5 text-vino"><Icono width={22} height={22} /></span>
+                    <span className="mt-0.5 text-musgo"><Icono width={22} height={22} /></span>
                     <div>
                       <p className="text-sm text-texto-suave">{nombre}</p>
                       <p className="font-medium">{valor}</p>

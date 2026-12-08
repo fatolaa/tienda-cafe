@@ -39,7 +39,7 @@ export function Seccion({ titulo, children }) {
 }
 
 export function Aviso({ tipo = "error", children }) {
-  const estilos = tipo === "ok" ? "bg-oliva/30 ring-oliva" : "bg-vino/10 ring-vino/40 text-vino";
+  const estilos = tipo === "ok" ? "bg-oliva/30 ring-oliva" : "bg-musgo/10 ring-musgo/40 text-musgo";
   return (
     <p role={tipo === "ok" ? "status" : "alert"} className={`rounded-xl px-4 py-3 text-sm font-medium ring-1 ${estilos}`}>
       {children}

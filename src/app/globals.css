@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 /* Paleta de ChatGPT elegida por Fabian (2026-11-24), con blanco en lugar del crema.
+   Sin rojos ni naranjas (pedido de Fabian, 2026-12-08): solo verdes, lima y blanco, como el pie.
    Proporción sugerida: 60% blanco, 25% verde oscuro, 10% amarillo lima, 5% complementarios. */
 @theme {
   --color-fondo: #ffffff; /* blanco: fondo de la página (reemplaza al crema #F8F7EB) */
@@ -10,11 +11,10 @@
   --color-texto-suave: #52615d; /* derivado: texto secundario */
   --color-acento: #eaf63b; /* amarillo lima: botones de compra (con texto verde) */
   --color-acento-suave: #e5ef75; /* amarillo suave: botones al pasar el mouse */
-  --color-acento-fuerte: #873f50; /* vino café: enlaces y números, legible sobre blanco */
-  --color-vino: #873f50; /* vino café: banner principal */
+  --color-acento-fuerte: #4f5e3d; /* verde musgo: enlaces y números, legible sobre blanco (7:1) */
+  --color-musgo: #4f5e3d; /* verde musgo (oliva oscuro): detalles, íconos, estrellas, avisos */
   --color-salvia: #354441; /* verde salvia profundo: fondo de las fotos de producto */
   --color-oliva: #a5b58a; /* verde oliva claro: complementario */
-  --color-caramelo: #e58a24; /* caramelo tostado: complementario */
   --color-tostado: #5b3a29; /* café tostado: granos y taza de las ilustraciones */
   --color-tostado-claro: #8a5a3c; /* café tostado claro: brillos de los granos */
 }

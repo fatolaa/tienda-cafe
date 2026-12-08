@@ -13,7 +13,7 @@ export default function BotonBorrar({ id, nombre }) {
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="text-sm font-semibold text-vino hover:underline">
+      <button type="submit" className="text-sm font-semibold text-musgo hover:underline">
         Borrar este café
       </button>
     </form>

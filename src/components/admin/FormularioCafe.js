@@ -78,7 +78,7 @@ export default function FormularioCafe({ cafe = vacio, marcas = [] }) {
                 type="button"
                 onClick={() => setTamanos(tamanos.filter((_, j) => j !== i))}
                 disabled={tamanos.length === 1}
-                className="rounded-full px-3 py-2 text-sm text-texto-suave hover:text-vino disabled:invisible"
+                className="rounded-full px-3 py-2 text-sm text-texto-suave hover:text-musgo disabled:invisible"
                 aria-label="Quitar este tamaño"
               >
                 ✕

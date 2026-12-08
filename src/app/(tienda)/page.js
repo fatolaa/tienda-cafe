@@ -58,7 +58,7 @@ export default async function Inicio() {
           <ol className="mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
             {pasos.map((paso, i) => (
               <li key={paso.titulo} className="border-t-2 border-texto pt-5">
-                <span className="font-titulo text-4xl text-vino">{i + 1}</span>
+                <span className="font-titulo text-4xl text-musgo">{i + 1}</span>
                 <h3 className="mt-3 text-lg font-semibold">{paso.titulo}</h3>
                 <p className="mt-1 text-texto-suave">{paso.texto}</p>
               </li>
