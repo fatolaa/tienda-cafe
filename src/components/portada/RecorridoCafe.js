@@ -23,19 +23,26 @@ const cuadro = (i) => `/portada/video/${String(i).padStart(3, "0")}.webp`;
 
 // Qué cuadro del video se ve en cada punto del recorrido (t va de 0 a 4, una unidad por etapa).
 // Así cada etapa dura lo mismo aunque en el video algunas partes sean más rápidas que otras.
+// Repartida según cuánto cambia la imagen: las partes del video casi quietas pasan rápido
+// y los cambios (tueste, taza) tienen más scroll, para que al bajar siempre se mueva algo.
 const marcas = [
-  [0.8, 0], // aparecen los granos verdes y la media cereza
-  [1.6, 25],
-  [2.4, 44], // el tueste pasa justo al cambiar a la etapa 3
-  [2.9, 71],
-  [3.5, 90], // los granos se vuelven taza
+  [0.25, 0], // empieza el fundido de la cereza a los granos verdes
+  [0.85, 10],
+  [1.4, 26], // empieza el tueste
+  [2.0, 36], // a mitad del tueste cambia el texto a "tueste"
+  [2.4, 43], // granos ya tostados
+  [2.6, 72], // tramo casi quieto del video: pasa rápido
+  [3.0, 80], // empiezan a volverse taza (cambia el texto a "taza")
+  [3.8, 97],
   [4, 108],
-];
+]
 // Con movimiento reducido: un cuadro fijo por etapa
 const cuadrosFijos = [0, 12, 60, 108];
 
 // La foto de la cereza se funde con el video en este tramo de t
-const FUNDIDO = [0.8, 1.2];
+const FUNDIDO = [0.25, 0.85];
+// Acercamiento lento y continuo de toda la imagen, para que nunca se vea detenida
+const ACERCAMIENTO = 0.12;
 
 function suave(x) {
   const t = Math.min(1, Math.max(0, x));
@@ -136,14 +143,14 @@ export default function RecorridoCafe({ ciudad }) {
         const m = suave((t - FUNDIDO[0]) / (FUNDIDO[1] - FUNDIDO[0]));
         if (foto) {
           foto.style.opacity = (1 - m).toFixed(3);
-          foto.style.transform = `scale(${(1 + 0.12 * m).toFixed(4)})`;
-          foto.style.filter = m > 0.01 ? `blur(${(6 * m).toFixed(2)}px)` : "none";
+          foto.style.transform = `scale(${((1 + ACERCAMIENTO * Math.min(1, t / FUNDIDO[1])) * (1 + 0.1 * m)).toFixed(4)})`;
+          foto.style.filter = m > 0.01 ? `blur(${(4 * m).toFixed(2)}px)` : "none";
           foto.style.visibility = m < 0.999 ? "visible" : "hidden";
         }
         if (video) {
           video.style.opacity = m.toFixed(3);
-          video.style.transform = `scale(${(0.92 + 0.08 * m).toFixed(4)})`;
-          video.style.filter = m < 0.99 ? `blur(${(6 * (1 - m)).toFixed(2)}px)` : "none";
+          video.style.transform = `scale(${((0.94 + 0.06 * m) * (1 + ACERCAMIENTO * (t / 4))).toFixed(4)})`;
+          video.style.filter = m < 0.99 ? `blur(${(4 * (1 - m)).toFixed(2)}px)` : "none";
           video.style.visibility = m > 0.001 ? "visible" : "hidden";
         }
       }
