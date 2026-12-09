@@ -1,50 +1,40 @@
 "use client";
 
-// Portada con recorrido al hacer scroll: "del cafetal a tu taza".
-// La sección es alta y su contenido queda fijo en pantalla. Arranca con la foto de la cereza,
-// que se funde con un video (hecho con IA) que avanza y retrocede con el scroll, cuadro por
-// cuadro, como en las páginas de Apple: granos verdes, tueste y taza.
-// El video está guardado como cuadros sueltos (public/portada/video/000-108.webp, fondo blanco
+// Portada con recorrido corto al hacer scroll: del café tostado a la taza.
+// La sección es alta y su contenido queda fijo en pantalla. Un video (hecho con IA) avanza y
+// retrocede con el scroll, cuadro por cuadro, como en las páginas de Apple.
+// El video está guardado como cuadros sueltos (public/portada/video/000-064.webp, fondo blanco
 // puro) y se dibuja en un <canvas>. Todo se mezcla con el color de fondo (mix-blend-multiply),
-// así no se ve el borde de la imagen. Cada etapa ocupa el mismo trecho de scroll.
+// así no se ve el borde de la imagen. Se acortó a pedido de Fabian (2026-12-08): antes empezaba
+// con la cereza y los granos verdes.
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 
 const etapas = [
-  { nombre: "Cereza", alt: "Rama de cafeto con cerezas maduras" },
-  { nombre: "Grano", alt: "Granos de café verde y una cereza abierta con sus dos granos" },
-  { nombre: "Tueste", alt: "Granos de café que se tuestan de verde a marrón" },
-  { nombre: "Taza", alt: "Taza de café recién preparado con granos tostados" },
+  { nombre: "Tueste", alt: "Granos de café tostado" },
+  { nombre: "Taza", alt: "Los granos tostados se convierten en una taza de café recién preparado" },
 ];
 
-const TOTAL_CUADROS = 109;
+const TOTAL_CUADROS = 65;
 const cuadro = (i) => `/portada/video/${String(i).padStart(3, "0")}.webp`;
 
-// Qué cuadro del video se ve en cada punto del recorrido (t va de 0 a 4, una unidad por etapa).
-// Así cada etapa dura lo mismo aunque en el video algunas partes sean más rápidas que otras.
-// Repartida según cuánto cambia la imagen: las partes del video casi quietas pasan rápido
-// y los cambios (tueste, taza) tienen más scroll, para que al bajar siempre se mueva algo.
+// Qué cuadro del video se ve en cada punto del recorrido (t va de 0 a 2, una unidad por etapa).
+// Repartida según cuánto cambia la imagen: el tramo casi quieto del principio (granos que se
+// oscurecen un poco) pasa rápido y la transformación en taza tiene más scroll.
 const marcas = [
-  [0.25, 0], // empieza el fundido de la cereza a los granos verdes
-  [0.85, 10],
-  [1.4, 26], // empieza el tueste
-  [2.0, 36], // a mitad del tueste cambia el texto a "tueste"
-  [2.4, 43], // granos ya tostados
-  [2.6, 72], // tramo casi quieto del video: pasa rápido
-  [3.0, 80], // empiezan a volverse taza (cambia el texto a "taza")
-  [3.8, 97],
-  [4, 108],
-]
+  [0.2, 0], // mientras se va el texto de bienvenida, los granos quietos
+  [0.6, 28], // tramo casi quieto del video: pasa rápido
+  [1.0, 36], // empiezan a volverse taza
+  [1.75, 53],
+  [2, 64],
+];
 // Con movimiento reducido: un cuadro fijo por etapa
-const cuadrosFijos = [0, 12, 60, 108];
+const cuadrosFijos = [0, 64];
 
-// La foto de la cereza se funde con el video en este tramo de t
-const FUNDIDO = [0.25, 0.85];
 // Acercamiento lento y continuo de toda la imagen, para que nunca se vea detenida
 const ACERCAMIENTO = 0.12;
 // Tramo de t en el que se va el texto de bienvenida
-const SALIDA_TEXTO = 0.3;
+const SALIDA_TEXTO = 0.25;
 
 function suave(x) {
   const t = Math.min(1, Math.max(0, x));
@@ -64,7 +54,6 @@ function cuadroEn(t) {
 export default function RecorridoCafe({ ciudad }) {
   const seccion = useRef(null);
   const panel = useRef(null);
-  const capaFoto = useRef(null);
   const capaVideo = useRef(null);
   const lienzo = useRef(null);
   const escena = useRef(null);
@@ -134,7 +123,6 @@ export default function RecorridoCafe({ ciudad }) {
       setEtapa(actual);
 
       const quieto = quietoMq.matches;
-      const foto = capaFoto.current;
       const video = capaVideo.current;
       // Texto de bienvenida: solo al principio. Al empezar a bajar se va, y la imagen pasa
       // de estar a un lado (o arriba, en celular) a ocupar el centro: desde ahí, solo el video.
@@ -154,25 +142,10 @@ export default function RecorridoCafe({ ciudad }) {
       }
       if (quieto) {
         deseado = cuadrosFijos[actual];
-        if (foto) foto.style.opacity = actual === 0 ? "1" : "0";
-        if (video) video.style.opacity = actual === 0 ? "0" : "1";
+        if (video) video.style.transform = "none";
       } else {
         deseado = cuadroEn(t);
-        // Fundido de la foto de la cereza al video: la foto crece y se desenfoca al irse,
-        // el video llega desde un poco más chico y desenfocado.
-        const m = suave((t - FUNDIDO[0]) / (FUNDIDO[1] - FUNDIDO[0]));
-        if (foto) {
-          foto.style.opacity = (1 - m).toFixed(3);
-          foto.style.transform = `scale(${((1 + ACERCAMIENTO * Math.min(1, t / FUNDIDO[1])) * (1 + 0.1 * m)).toFixed(4)})`;
-          foto.style.filter = m > 0.01 ? `blur(${(4 * m).toFixed(2)}px)` : "none";
-          foto.style.visibility = m < 0.999 ? "visible" : "hidden";
-        }
-        if (video) {
-          video.style.opacity = m.toFixed(3);
-          video.style.transform = `scale(${((0.94 + 0.06 * m) * (1 + ACERCAMIENTO * (t / 4))).toFixed(4)})`;
-          video.style.filter = m < 0.99 ? `blur(${(4 * (1 - m)).toFixed(2)}px)` : "none";
-          video.style.visibility = m > 0.001 ? "visible" : "hidden";
-        }
+        if (video) video.style.transform = `scale(${(1 + ACERCAMIENTO * (t / n)).toFixed(4)})`;
       }
       dibujar();
     }
@@ -230,8 +203,8 @@ export default function RecorridoCafe({ ciudad }) {
   return (
     <section
       ref={seccion}
-      className="relative h-[360svh]"
-      aria-label="Del cafetal a tu taza"
+      className="relative h-[210svh]"
+      aria-label="Del grano a tu taza"
     >
       {/* Un solo color de fondo, suave, que cubre toda la pantalla. Mientras se baja no hay
           textos ni indicadores: solo la imagen, como un video. */}
@@ -248,30 +221,14 @@ export default function RecorridoCafe({ ciudad }) {
           <div className="relative mx-auto h-full w-full max-w-5xl px-5 py-6 md:max-w-xl md:py-[10svh] lg:max-w-2xl">
             <div className="relative h-full w-full">
               <div
-                ref={capaFoto}
-                aria-hidden={etapa !== 0}
-                className="pointer-events-none absolute inset-0 mix-blend-multiply"
-              >
-                <Image
-                  src="/portada/cereza.webp"
-                  alt={etapa === 0 ? etapas[0].alt : ""}
-                  fill
-                  priority
-                  sizes="(min-width: 768px) 80vw, 100vw"
-                  className="scale-[1.2] object-contain md:scale-[1.45]"
-                />
-              </div>
-              <div
                 ref={capaVideo}
                 className="pointer-events-none absolute inset-0 mix-blend-multiply"
-                style={{ opacity: 0, visibility: "hidden" }}
               >
                 <canvas
                   ref={lienzo}
                   role="img"
-                  aria-label={etapa === 0 ? undefined : etapas[etapa].alt}
-                  aria-hidden={etapa === 0}
-                  className="h-full w-full scale-110 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] md:scale-100"
+                  aria-label={etapas[etapa].alt}
+                  className="h-full w-full [mask-image:linear-gradient(to_bottom,black_88%,transparent)]"
                 />
               </div>
             </div>
