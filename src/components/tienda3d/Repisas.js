@@ -105,7 +105,7 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
               onClick={(e) => {
                 e.stopPropagation();
                 if (e.delta > 8) return;
-                alTocar({ cafe: u.cafe, id, origen: aMundo(seccion, lx, y + BOLSA.alto / 2, 0.03), frente: aMundo(seccion, lx, y, 1.3), rotY: seccion.rot });
+                alTocar({ cafe: u.cafe, id, origen: aMundo(seccion, lx, y + BOLSA.alto / 2, 0.03), rotY: seccion.rot, estacion: `marca-${seccion.marca}` });
               }}
             />
           );
@@ -156,7 +156,7 @@ function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado 
             onClick={(e) => {
               e.stopPropagation();
               if (e.delta > 8) return;
-              alTocar({ cafe, id, origen: [MESA.x + lx, y + 0.14, MESA.z + 0.12], frente: [MESA.x + lx, y, MESA.z + 1.4], rotY: 0 });
+              alTocar({ cafe, id, origen: [MESA.x + lx, y + 0.14, MESA.z + 0.12], rotY: 0, estacion: "mesa" });
             }}
           />
         );

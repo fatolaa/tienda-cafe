@@ -10,7 +10,7 @@ import { IconoCarrito } from "@/components/Iconos";
 import { Cumbre } from "@/components/Andino";
 import { useCarrito } from "@/lib/carrito";
 import { formatoBs } from "@/lib/formato";
-import { armarSecciones, puntosDeInteres } from "./plano";
+import { armarSecciones, estaciones } from "./plano";
 
 const Escena = dynamic(() => import("./Escena"), { ssr: false });
 
@@ -52,12 +52,49 @@ function Bienvenida({ nombre, lema, listo, alEntrar }) {
   );
 }
 
-function Ayuda({ movil }) {
+function Flecha({ direccion, ...props }) {
   return (
-    <div className={`pointer-events-none mx-auto w-fit rounded-full px-4 py-2 text-center text-sm ${vidrio}`}>
-      {movil
-        ? "Desliza para mirar · Toca el piso para caminar · Toca un café"
-        : "Arrastra para mirar · W A S D o clic en el piso para caminar · Clic en un café"}
+    <button type="button" aria-label={direccion > 0 ? "Siguiente lugar" : "Lugar anterior"} className={`grid size-12 shrink-0 place-items-center rounded-full transition hover:bg-texto ${vidrio}`} {...props}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
+        <path d={direccion > 0 ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} />
+      </svg>
+    </button>
+  );
+}
+
+// Controles de abajo: anterior / siguiente y un botón por cada lugar de la tienda.
+// El lugar donde está la cámara se marca en lima.
+function Recorrido({ lugares, actual, irA, paso, movil }) {
+  const fila = useRef(null);
+  useEffect(() => {
+    fila.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [actual]);
+  const i = lugares.findIndex((l) => l.id === actual);
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 space-y-3 pb-4 sm:pb-6">
+      <p className={`mx-auto w-fit rounded-full px-4 py-2 text-center text-sm ${vidrio}`}>
+        {movil ? "Toca un café para tomarlo" : "Haz clic en un café para tomarlo · flechas ← → para recorrer"}
+      </p>
+      <div className="pointer-events-auto mx-auto flex max-w-5xl items-center gap-2 px-3">
+        <Flecha direccion={-1} onClick={() => paso(-1)} />
+        <nav aria-label="Lugares de la tienda" ref={fila} className="flex flex-1 gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:justify-center">
+          {lugares.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              aria-current={l.id === actual}
+              onClick={() => irA(l.id)}
+              className={`shrink-0 rounded-full px-4 py-3 text-sm transition ${l.id === actual ? "bg-acento font-semibold text-texto" : `${vidrio} hover:bg-texto`}`}
+            >
+              {l.nombre}
+            </button>
+          ))}
+        </nav>
+        <Flecha direccion={1} onClick={() => paso(1)} />
+      </div>
+      <p className="text-center text-xs text-fondo/80 [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">
+        {i + 1} de {lugares.length}
+      </p>
     </div>
   );
 }
@@ -144,63 +181,76 @@ function Caja({ alCerrar }) {
 export default function Tienda3D({ cafes, tienda }) {
   const secciones = useMemo(() => armarSecciones(cafes), [cafes]);
   const destacados = useMemo(() => cafes.filter((c) => c.destacado), [cafes]);
-  const puntos = useMemo(() => puntosDeInteres(secciones), [secciones]);
   const { unidades } = useCarrito();
 
-  const jugador = useRef(null);
   const giro = useRef({ x: 0, y: 0 });
+  const alLlegar = useRef(null); // qué hacer cuando la cámara termine de llegar (tomar una bolsa, abrir la caja)
   const [listo, setListo] = useState(false);
   const [abierta, setAbierta] = useState(false);
   const [adentro, setAdentro] = useState(false);
   const [entrando, setEntrando] = useState(false);
   const [seleccion, setSeleccion] = useState(null);
   const [caja, setCaja] = useState(false);
-  const [ayuda, setAyuda] = useState(true);
   const [movil, setMovil] = useState(false);
+  const [vertical, setVertical] = useState(false);
+  const [actual, setActual] = useState("afuera");
 
   useEffect(() => {
     setMovil(window.matchMedia("(pointer: coarse)").matches);
+    const medir = () => setVertical(window.innerWidth / window.innerHeight < 0.9);
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
   }, []);
 
-  // Al moverse por primera vez, la ayuda se va sola.
-  const alMoverse = useCallback(() => setAyuda(false), []);
+  const lista = useMemo(() => estaciones(secciones, vertical), [secciones, vertical]);
+  const recorrido = lista.filter((e) => e.id !== "afuera"); // los botones de abajo
+  const destino = lista.find((e) => e.id === actual) ?? lista[0];
+
+  const llegar = useCallback(() => {
+    const accion = alLlegar.current;
+    alLlegar.current = null;
+    accion?.();
+  }, []);
 
   function entrar() {
     setAbierta(true);
     setEntrando(true);
-    setTimeout(() => jugador.current?.entrar(), 450);
+    alLlegar.current = () => setAdentro(true);
+    setTimeout(() => setActual("entrada"), 450);
   }
 
-  function irA(p) {
+  function irA(id, despues) {
     setSeleccion(null);
     setCaja(false);
-    let { x, z } = p;
-    // en un celular parado se ve menos de costado: se para un poco más lejos de la repisa para verla entera
-    if (p.id.startsWith("marca-") && window.innerWidth / window.innerHeight < 0.9) {
-      const dx = x - p.mirarX, dz = z - p.mirarZ, largo = Math.hypot(dx, dz);
-      x = p.mirarX + (dx / largo) * 2.05;
-      z = p.mirarZ + (dz / largo) * 2.05;
-    }
-    jugador.current?.irA(
-      { x, z, mirarX: p.mirarX, mirarZ: p.mirarZ, pitch: p.bajar ? -p.bajar : -0.06 },
-      p.id === "caja" ? () => setCaja(true) : undefined
-    );
+    alLlegar.current = despues ?? (id === "caja" ? () => setCaja(true) : null);
+    setActual(id);
   }
 
-  // Si la bolsa está lejos, primero camina hasta la repisa y después la toma.
+  function paso(direccion) {
+    const i = recorrido.findIndex((e) => e.id === actual);
+    const siguiente = recorrido[(i + direccion + recorrido.length) % recorrido.length];
+    irA(siguiente.id);
+  }
+
+  // Tocar un café: si la cámara no está frente a su repisa, primero va hasta ahí y después lo toma.
   function tocarBolsa(datos) {
     if (!adentro) return;
     setCaja(false);
-    setAyuda(false);
-    const pos = jugador.current?.posicion();
-    const [ox, , oz] = datos.origen;
-    const lejos = pos && Math.hypot(pos.x - ox, pos.z - oz) > 2.3;
-    if (lejos) {
-      jugador.current.irA({ x: datos.frente[0], z: datos.frente[2], mirarX: ox, mirarZ: oz, pitch: -0.12 }, () => setSeleccion(datos));
-    } else {
-      setSeleccion(datos);
-    }
+    if (actual === datos.estacion && !alLlegar.current) setSeleccion(datos);
+    else irA(datos.estacion, () => setSeleccion(datos));
   }
+
+  // Flechas del teclado: lugar anterior o siguiente.
+  useEffect(() => {
+    const tecla = (e) => {
+      if (!adentro || seleccion) return;
+      if (e.key === "ArrowRight") paso(1);
+      if (e.key === "ArrowLeft") paso(-1);
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  });
 
   // Escape suelta la bolsa o cierra la caja.
   useEffect(() => {
@@ -222,12 +272,11 @@ export default function Tienda3D({ cafes, tienda }) {
         destacados={destacados}
         abierta={abierta}
         seleccion={seleccion}
-        jugador={jugador}
+        destino={destino}
+        alLlegar={llegar}
         giro={giro}
         alTocarBolsa={tocarBolsa}
-        alTocarCaja={() => adentro && !seleccion && setCaja(true)}
-        alMoverse={alMoverse}
-        alEntrar={() => setAdentro(true)}
+        alTocarCaja={() => adentro && !seleccion && irA("caja")}
         movil={movil}
         alListo={() => setListo(true)}
       />
@@ -243,7 +292,7 @@ export default function Tienda3D({ cafes, tienda }) {
             <IconoLista />
             <span className="hidden sm:inline">Ver como lista</span>
           </Link>
-          <button type="button" onClick={() => adentro && setCaja(true)} aria-label={`Carrito, ${unidades} productos`} className={`relative flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm ${vidrio}`}>
+          <button type="button" onClick={() => adentro && irA("caja")} aria-label={`Carrito, ${unidades} productos`} className={`relative flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm ${vidrio}`}>
             <IconoCarrito className="size-5" />
             <span className="hidden sm:inline">Mi bolsa</span>
             {unidades > 0 && (
@@ -255,24 +304,8 @@ export default function Tienda3D({ cafes, tienda }) {
 
       {!entrando && <Bienvenida nombre={tienda.nombre} lema={tienda.lema} listo={listo} alEntrar={entrar} />}
 
-      {/* mira del centro, como en un juego */}
-      {adentro && !seleccion && !caja && (
-        <div className="pointer-events-none absolute left-1/2 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fondo/80 ring-2 ring-texto/30" />
-      )}
-
-      {/* abajo: ayuda y lugares para ir directo */}
-      {adentro && !seleccion && !caja && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 space-y-3 pb-4 sm:pb-6">
-          {ayuda && <Ayuda movil={movil} />}
-          <nav aria-label="Ir a" className="pointer-events-auto flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:justify-center">
-            {puntos.map((p) => (
-              <button key={p.id} type="button" onClick={() => irA(p)} className={`shrink-0 rounded-full px-4 py-2.5 text-sm transition hover:bg-texto ${vidrio}`}>
-                {p.nombre}
-              </button>
-            ))}
-          </nav>
-        </div>
-      )}
+      {/* abajo: botones para recorrer la tienda */}
+      {adentro && !seleccion && !caja && <Recorrido lugares={recorrido} actual={actual} irA={irA} paso={paso} movil={movil} />}
 
       {seleccion && <FichaEnMano key={seleccion.id} cafe={seleccion.cafe} tienda={tienda} alSoltar={() => setSeleccion(null)} />}
       {caja && !seleccion && <Caja alCerrar={() => setCaja(false)} />}

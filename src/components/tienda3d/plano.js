@@ -49,31 +49,42 @@ export function aMundo(seccion, lx, ly, lz) {
   return [seccion.x + lx * c + lz * s, ly, seccion.z - lx * s + lz * c];
 }
 
-// Muebles que no se pueden atravesar (cajas en el piso), con un margen para el cuerpo.
-const CUERPO = 0.38;
-export function obstaculos() {
-  return [
-    { x1: MESA.x - MESA.ancho / 2 - CUERPO, x2: MESA.x + MESA.ancho / 2 + CUERPO, z1: MESA.z - MESA.prof / 2 - CUERPO, z2: MESA.z + MESA.prof / 2 + CUERPO },
-    { x1: MOSTRADOR.x - MOSTRADOR.ancho / 2 - CUERPO, x2: MOSTRADOR.x + MOSTRADOR.ancho / 2 + CUERPO, z1: -LOCAL.fondo, z2: MOSTRADOR.z + MOSTRADOR.prof / 2 + CUERPO },
+// Puntos fijos de la cámara (estaciones). La cámara viaja sola entre ellos al presionar un botón:
+// no hay que caminar ni se choca con los muebles.
+// "vertical" = celular parado: se ve menos de costado, así que la cámara se aleja un poco de las repisas.
+export function estaciones(secciones, vertical = false) {
+  const lista = [
+    { id: "afuera", nombre: "Afuera", pos: [0, OJOS, 4.4], mira: [0, 1.55, 0] },
+    { id: "entrada", nombre: "Entrada", pos: [0, OJOS, -1.2], mira: [0, 1.25, -7] },
   ];
+  const distancia = vertical ? 2.05 : 1.8;
+  const deLado = (lado) =>
+    secciones
+      .filter((s) => s.lado === lado)
+      .sort((a, b) => b.z - a.z)
+      .map((s) => {
+        const haciaAdentro = s.lado === "izquierda" ? 1 : -1;
+        return { id: `marca-${s.marca}`, nombre: s.marca, pos: [s.x + haciaAdentro * distancia, OJOS, s.z], mira: [s.x, vertical ? 1.45 : 1.25, s.z] };
+      });
+  lista.push(...deLado("izquierda"));
+  lista.push({ id: "mesa", nombre: "Destacados", pos: [0, OJOS, MESA.z + (vertical ? 2.2 : 2.0)], mira: [0, 0.95, MESA.z] });
+  lista.push(...deLado("derecha"));
+  lista.push({ id: "caja", nombre: "Caja", pos: [MOSTRADOR.x - 0.3, OJOS, MOSTRADOR.z + 2.9], mira: [MOSTRADOR.x, 1.25, MOSTRADOR.z] });
+  return lista;
 }
 
-// Límites por donde se puede caminar dentro del local.
-export const LIMITES = {
-  x1: -LOCAL.ancho / 2 + ESTANTE.prof + 0.1 + CUERPO,
-  x2: LOCAL.ancho / 2 - ESTANTE.prof - 0.1 - CUERPO,
-  z1: -LOCAL.fondo + 0.5,
-  z2: -0.6,
-};
-
-// Puntos para ir directo con un botón (sirve mucho en el celular).
-export function puntosDeInteres(secciones) {
-  const puntos = [{ id: "entrada", nombre: "Entrada", x: 0, z: -1.2, mirarX: 0, mirarZ: -6 }];
-  secciones.forEach((s) => {
-    const haciaAdentro = s.lado === "izquierda" ? 1 : -1;
-    puntos.push({ id: `marca-${s.marca}`, nombre: s.marca, x: s.x + haciaAdentro * 1.45, z: s.z, mirarX: s.x, mirarZ: s.z });
-  });
-  puntos.push({ id: "mesa", nombre: "Destacados", x: 0, z: MESA.z + 1.6, mirarX: 0, mirarZ: MESA.z, bajar: 0.35 });
-  puntos.push({ id: "caja", nombre: "Caja", x: MOSTRADOR.x - 0.4, z: MOSTRADOR.z + 1.75, mirarX: MOSTRADOR.x, mirarZ: MOSTRADOR.z });
-  return puntos;
+// Para que la cámara no atraviese la mesa al viajar: si el camino la cruza, pasa por el pasillo de al lado.
+const MARGEN_MESA = 0.55;
+export function desvioMesa([ax, , az], [bx, , bz]) {
+  const x1 = MESA.x - MESA.ancho / 2 - MARGEN_MESA, x2 = MESA.x + MESA.ancho / 2 + MARGEN_MESA;
+  const z1 = MESA.z - MESA.prof / 2 - MARGEN_MESA, z2 = MESA.z + MESA.prof / 2 + MARGEN_MESA;
+  for (let i = 1; i < 30; i++) {
+    const t = i / 30;
+    const x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+    if (x > x1 && x < x2 && z > z1 && z < z2) {
+      const lado = ax + bx >= 0 ? 1 : -1;
+      return [lado * 1.9, OJOS, MESA.z];
+    }
+  }
+  return null;
 }
