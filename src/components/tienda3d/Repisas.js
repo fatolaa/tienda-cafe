@@ -1,0 +1,195 @@
+"use client";
+
+// Repisas de madera, una por marca, con las bolsas de cada café, su precio y el letrero de la marca.
+// También la mesa de destacados. Al tocar una bolsa se avisa a la escena para "tomarla".
+import { useMemo, useState } from "react";
+import * as THREE from "three";
+import Bolsa, { BOLSA } from "./Bolsa";
+import { ESTANTE, MESA, aMundo } from "./plano";
+import { P, texturaLetrero, texturaMadera, texturaPrecio } from "./texturas";
+import { Frasco, Gotero, Planta, Saco, Taza } from "./Local";
+
+const BOLSAS_POR_CAFE = 4;
+const SEPARACION = 0.21;
+
+function useMateriales() {
+  return useMemo(
+    () => ({
+      madera: new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#7a5233", tablas: 3, semilla: 21 }), roughness: 0.5 }),
+      fondo: new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#4f3524", tablas: 7, semilla: 4, vertical: true }), roughness: 0.7 }),
+      vidrio: new THREE.MeshPhysicalMaterial({ color: "#dfe9e6", roughness: 0.05, transmission: 0.9, transparent: true, opacity: 0.25 }),
+      maderaClara: new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#b08560", tablas: 3, semilla: 5 }), roughness: 0.45 }),
+      ceramica: new THREE.MeshStandardMaterial({ color: "#fbfaf5", roughness: 0.3 }),
+      hoja: new THREE.MeshStandardMaterial({ color: "#46623a", roughness: 0.75 }),
+      maceta: new THREE.MeshStandardMaterial({ color: "#b9a58a", roughness: 0.9 }),
+      led: new THREE.MeshStandardMaterial({ color: "#fff4dc", emissive: "#ffe2b0", emissiveIntensity: 2.2, toneMapped: false }),
+    }),
+    []
+  );
+}
+
+function Precio({ cafe, ...props }) {
+  const mapa = useMemo(() => texturaPrecio(cafe), [cafe]);
+  return (
+    <mesh {...props}>
+      <planeGeometry args={[0.2, 0.075]} />
+      <meshStandardMaterial map={mapa} roughness={0.7} />
+    </mesh>
+  );
+}
+
+// Adornos para los espacios libres de la repisa, que cambian según el lugar.
+function Adorno({ tipo, m, x, y }) {
+  if (tipo === 0) return <group><Frasco pos={[x - 0.2, y, 0]} m={m} /><Frasco pos={[x, y, 0]} m={m} alto={0.26} /><Frasco pos={[x + 0.2, y, 0]} m={m} /></group>;
+  if (tipo === 1) return <group><Taza pos={[x - 0.25, y, 0.02]} m={m} /><Taza pos={[x - 0.05, y, 0.02]} m={m} rot={0.6} /><Gotero pos={[x + 0.25, y + 0.03, 0]} m={m} /></group>;
+  return <Planta pos={[x, y, 0]} escala={0.55} m={m} />;
+}
+
+function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
+  const { ancho, alto, prof, niveles } = ESTANTE;
+  const letrero = useMemo(() => texturaLetrero(seccion.marca, { fondo: P.texto, texto: P.fondo, alto: 160, ancho: 1024 }), [seccion.marca]);
+  return (
+    <group position={[seccion.x, 0, seccion.z]} rotation={[0, seccion.rot, 0]}>
+      {/* mueble */}
+      <mesh position={[0, alto / 2, -prof / 2 + 0.01]} material={m.fondo} receiveShadow>
+        <boxGeometry args={[ancho, alto, 0.02]} />
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[(s * (ancho - 0.04)) / 2, alto / 2, 0]} material={m.madera} castShadow receiveShadow>
+          <boxGeometry args={[0.04, alto, prof]} />
+        </mesh>
+      ))}
+      <mesh position={[0, alto - 0.02, 0]} material={m.madera} castShadow>
+        <boxGeometry args={[ancho, 0.04, prof]} />
+      </mesh>
+      {niveles.map((y) => (
+        <group key={y}>
+          <mesh position={[0, y - 0.015, 0]} material={m.madera} castShadow receiveShadow>
+            <boxGeometry args={[ancho - 0.08, 0.03, prof]} />
+          </mesh>
+          {/* tira de luz bajo cada repisa */}
+          <mesh position={[0, y + 0.455, prof / 2 - 0.05]} material={m.led}>
+            <boxGeometry args={[ancho - 0.12, 0.008, 0.01]} />
+          </mesh>
+        </group>
+      ))}
+      {/* letrero de la marca arriba del mueble */}
+      <mesh position={[0, alto + 0.22, 0.02]}>
+        <planeGeometry args={[1.5, 0.234]} />
+        <meshStandardMaterial map={letrero} roughness={0.7} />
+      </mesh>
+
+      {/* cafés: varias bolsas iguales, una al lado de otra, y su precio al borde */}
+      {seccion.ubicados.map((u, j) =>
+        Array.from({ length: BOLSAS_POR_CAFE }, (_, k) => {
+          const id = `${seccion.marca}-${j}-${k}`;
+          const lx = u.x + (k - (BOLSAS_POR_CAFE - 1) / 2) * SEPARACION;
+          const y = niveles[u.nivel];
+          if (seleccion?.id === id) return null;
+          return (
+            <Bolsa
+              key={id}
+              cafe={u.cafe}
+              position={[lx, y, 0.03 - (k % 2) * 0.012]}
+              rotation={[0, (k - 1.5) * 0.025, 0]}
+              resaltada={resaltado === u.cafe.slug}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                setResaltado(u.cafe.slug);
+                document.body.style.cursor = "pointer";
+              }}
+              onPointerOut={() => {
+                setResaltado(null);
+                document.body.style.cursor = "";
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (e.delta > 8) return;
+                alTocar({ cafe: u.cafe, id, origen: aMundo(seccion, lx, y + BOLSA.alto / 2, 0.03), frente: aMundo(seccion, lx, y, 1.3), rotY: seccion.rot });
+              }}
+            />
+          );
+        })
+      )}
+      {seccion.ubicados.map((u) => (
+        <Precio key={`p${u.cafe.slug}`} cafe={u.cafe} position={[u.x, niveles[u.nivel] - 0.045, prof / 2 + 0.002]} />
+      ))}
+      {seccion.libres.map((l, i) => (
+        <Adorno key={`a${i}`} tipo={(i + seccion.marca.length) % 3} m={m} x={l.x} y={niveles[l.nivel]} />
+      ))}
+      {/* abajo: sacos de yute */}
+      <Saco pos={[-0.55, 0.32, 0]} escala={0.62} />
+      <Saco pos={[0, 0.32, 0.02]} rot={0.9} escala={0.6} />
+      <Saco pos={[0.55, 0.32, 0]} rot={2} escala={0.62} />
+    </group>
+  );
+}
+
+function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado }) {
+  const letrero = useMemo(() => texturaLetrero("Destacados", { fondo: P.acento, texto: P.texto, alto: 200, ancho: 800 }), []);
+  const lista = cafes.slice(0, 4);
+  const y = MESA.alto;
+  return (
+    <group position={[MESA.x, 0, MESA.z]}>
+      {lista.map((cafe, i) => {
+        const id = `destacado-${i}`;
+        const lx = (i - (lista.length - 1) / 2) * 0.36;
+        const rot = (i - (lista.length - 1) / 2) * -0.12;
+        if (seleccion?.id === id) return null;
+        return (
+          <Bolsa
+            key={id}
+            cafe={cafe}
+            position={[lx, y, 0.12]}
+            rotation={[0, rot, 0]}
+            scale={1.15}
+            resaltada={resaltado === `d-${cafe.slug}`}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setResaltado(`d-${cafe.slug}`);
+              document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+              setResaltado(null);
+              document.body.style.cursor = "";
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (e.delta > 8) return;
+              alTocar({ cafe, id, origen: [MESA.x + lx, y + 0.14, MESA.z + 0.12], frente: [MESA.x + lx, y, MESA.z + 1.4], rotY: 0 });
+            }}
+          />
+        );
+      })}
+      {/* cartel acrílico */}
+      <group position={[0, y, -0.25]}>
+        <mesh position={[0, 0.13, 0]} material={m.vidrio}>
+          <boxGeometry args={[0.5, 0.26, 0.01]} />
+        </mesh>
+        <mesh position={[0, 0.13, 0.006]}>
+          <planeGeometry args={[0.46, 0.115]} />
+          <meshStandardMaterial map={letrero} roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 0.01, 0]} material={m.maderaClara}>
+          <boxGeometry args={[0.52, 0.02, 0.08]} />
+        </mesh>
+      </group>
+      <Planta pos={[-0.62, y, -0.22]} escala={0.6} m={m} />
+      <Taza pos={[0.66, y, -0.2]} m={m} />
+    </group>
+  );
+}
+
+export default function Repisas({ secciones, destacados, seleccion, alTocar }) {
+  const m = useMateriales();
+  const [resaltado, setResaltado] = useState(null);
+  const comun = { m, seleccion, alTocar, resaltado, setResaltado };
+  return (
+    <group>
+      {secciones.map((s) => (
+        <Seccion key={s.marca} seccion={s} {...comun} />
+      ))}
+      {destacados.length > 0 && <MesaDestacados cafes={destacados} {...comun} />}
+    </group>
+  );
+}
