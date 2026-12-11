@@ -31,7 +31,8 @@ function Opciones({ titulo, opciones, elegida, elegir }) {
   );
 }
 
-export default function SelectorCompra({ cafe, tienda }) {
+// alAgregar (opcional): la tienda 3D lo usa para la animación de la bolsa cayendo al carrito.
+export default function SelectorCompra({ cafe, tienda, alAgregar }) {
   const [peso, setPeso] = useState(cafe.tamanos[0].peso);
   const [molienda, setMolienda] = useState(moliendas[0]);
   const [cantidad, setCantidad] = useState(1);
@@ -44,8 +45,10 @@ export default function SelectorCompra({ cafe, tienda }) {
   const mensaje = `Hola, quiero pedir ${cantidad} x ${cafe.nombre} (${cafe.marca}), ${peso}, ${molienda.toLowerCase()}. Total: ${formatoBs(total)}.`;
 
   function agregarAlCarrito() {
-    agregar({ slug: cafe.slug, peso, molienda, cantidad });
+    const linea = { slug: cafe.slug, peso, molienda, cantidad };
+    agregar(linea);
     setAgregado(true);
+    alAgregar?.(linea);
   }
 
   if (cafe.agotado) {

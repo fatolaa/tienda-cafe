@@ -65,7 +65,7 @@ function Flecha({ direccion, ...props }) {
 
 // Controles de abajo: anterior / siguiente y un botón por cada lugar de la tienda.
 // El lugar donde está la cámara se marca en lima.
-function Recorrido({ lugares, actual, irA, paso, movil }) {
+function Recorrido({ lugares, actual, irA, paso, movil, ayuda }) {
   const fila = useRef(null);
   useEffect(() => {
     fila.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
@@ -73,7 +73,7 @@ function Recorrido({ lugares, actual, irA, paso, movil }) {
   const i = lugares.findIndex((l) => l.id === actual);
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 space-y-3 pb-4 sm:pb-6">
-      <p className={`mx-auto w-fit rounded-full px-4 py-2 text-center text-sm ${vidrio}`}>
+      <p className={`mx-auto w-fit rounded-full px-4 py-2 text-center text-sm transition-opacity duration-700 ${vidrio} ${ayuda ? "" : "opacity-0"}`}>
         {movil ? "Toca un café para tomarlo" : "Haz clic en un café para tomarlo · flechas ← → para recorrer"}
       </p>
       <div className="pointer-events-auto mx-auto flex max-w-5xl items-center gap-2 px-3">
@@ -100,7 +100,7 @@ function Recorrido({ lugares, actual, irA, paso, movil }) {
   );
 }
 
-function FichaEnMano({ cafe, tienda, alSoltar }) {
+function FichaEnMano({ cafe, tienda, alSoltar, alAgregar }) {
   const datos = [
     ["Origen", cafe.origen],
     ["Altura", cafe.altura],
@@ -133,7 +133,7 @@ function FichaEnMano({ cafe, tienda, alSoltar }) {
       </dl>
       <p className="mt-2 text-xs text-texto-suave">Arrastra la bolsa para girarla.</p>
       <div className="mt-5">
-        <SelectorCompra cafe={cafe} tienda={tienda} />
+        <SelectorCompra cafe={cafe} tienda={tienda} alAgregar={alAgregar} />
       </div>
       <Link href={`/cafes/${cafe.slug}`} className="mt-5 block text-center text-sm font-semibold text-acento-fuerte hover:underline">
         Ver ficha completa y reseñas
@@ -182,7 +182,7 @@ function Caja({ alCerrar }) {
 export default function Tienda3D({ cafes, tienda }) {
   const secciones = useMemo(() => armarSecciones(cafes), [cafes]);
   const destacados = useMemo(() => cafes.filter((c) => c.destacado), [cafes]);
-  const { unidades } = useCarrito();
+  const { unidades, detalle } = useCarrito();
 
   const giro = useRef({ x: 0, y: 0 });
   const alLlegar = useRef(null); // qué hacer cuando la cámara termine de llegar (tomar una bolsa, abrir la caja)
@@ -195,6 +195,46 @@ export default function Tienda3D({ cafes, tienda }) {
   const [movil, setMovil] = useState(false);
   const [vertical, setVertical] = useState(false);
   const [actual, setActual] = useState("afuera");
+  // animación de la bolsa que cae al carrito
+  const [volando, setVolando] = useState(null);
+  const [pendientes, setPendientes] = useState(0);
+  const [aviso, setAviso] = useState(null);
+  // la ayuda de abajo se va sola a los pocos segundos de entrar, para que no tape el carrito
+  const [ayuda, setAyuda] = useState(true);
+  useEffect(() => {
+    if (!adentro) return;
+    const t = setTimeout(() => setAyuda(false), 7000);
+    return () => clearTimeout(t);
+  }, [adentro]);
+
+  // Las bolsas que se ven dentro del carrito 3D (una por unidad). Las que todavía están "en el aire" no se cuentan.
+  const bolsas = useMemo(() => {
+    const todas = detalle.flatMap((l) => Array.from({ length: l.cantidad }, () => l.cafe));
+    return todas.slice(0, Math.max(0, todas.length - pendientes));
+  }, [detalle, pendientes]);
+
+  function alAgregar(cafe, linea) {
+    setSeleccion(null); // se cierra la ficha y la bolsa sale de la mano hacia el carrito
+    setPendientes(linea.cantidad);
+    setVolando({ id: Date.now(), cafe });
+    setAviso(null);
+  }
+
+  const volandoRef = useRef(null);
+  volandoRef.current = volando;
+  const alAterrizar = useCallback(() => {
+    const v = volandoRef.current;
+    if (v) setAviso({ id: v.id, cafe: v.cafe });
+    setVolando(null);
+    setPendientes(0);
+  }, []);
+
+  // el aviso "Agregado" se va solo
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(null), 3500);
+    return () => clearTimeout(t);
+  }, [aviso]);
 
   useEffect(() => {
     setMovil(window.matchMedia("(pointer: coarse)").matches);
@@ -285,6 +325,10 @@ export default function Tienda3D({ cafes, tienda }) {
         alTocarBolsa={tocarBolsa}
         alTocarCaja={() => adentro && !seleccion && irA("caja")}
         movil={movil}
+        vertical={vertical}
+        bolsas={bolsas}
+        volando={volando}
+        alAterrizar={alAterrizar}
         alListo={() => setListo(true)}
       />
 
@@ -312,9 +356,22 @@ export default function Tienda3D({ cafes, tienda }) {
       {!entrando && <Bienvenida nombre={tienda.nombre} lema={tienda.lema} listo={listo} alEntrar={entrar} />}
 
       {/* abajo: botones para recorrer la tienda */}
-      {adentro && !seleccion && !caja && <Recorrido lugares={recorrido} actual={actual} irA={irA} paso={paso} movil={movil} />}
+      {adentro && !seleccion && !caja && <Recorrido lugares={recorrido} actual={actual} irA={irA} paso={paso} movil={movil} ayuda={ayuda} />}
 
-      {seleccion && <FichaEnMano key={seleccion.id} cafe={seleccion.cafe} tienda={tienda} alSoltar={() => setSeleccion(null)} />}
+      {seleccion && (
+        <FichaEnMano key={seleccion.id} cafe={seleccion.cafe} tienda={tienda} alSoltar={() => setSeleccion(null)} alAgregar={(linea) => alAgregar(seleccion.cafe, linea)} />
+      )}
+      {aviso && !seleccion && !caja && (
+        <div role="status" className="pointer-events-auto absolute inset-x-4 top-20 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-fondo p-3 pl-4 text-texto shadow-2xl ring-2 ring-acento sm:top-24">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-acento font-bold">✓</span>
+          <p className="flex-1 text-sm leading-snug">
+            <strong>{aviso.cafe.nombre}</strong> está en tu carrito
+          </p>
+          <button type="button" onClick={() => irA("caja")} className="shrink-0 rounded-full bg-texto px-3 py-2 text-sm font-semibold text-fondo">
+            Ver
+          </button>
+        </div>
+      )}
       {caja && !seleccion && <Caja alCerrar={() => setCaja(false)} />}
     </div>
   );
