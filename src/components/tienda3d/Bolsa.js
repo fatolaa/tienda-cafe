@@ -33,6 +33,12 @@ function geometriaBolsa() {
     pos.setXYZ(i, xBase, y, z);
   }
   g.computeVertexNormals();
+  // Menos dibujos por bolsa: los costados, arriba, abajo y atrás van juntos con un solo material (0) y el frente con la etiqueta (1).
+  const [px, nx, py, ny, frente, atras] = g.groups;
+  g.clearGroups();
+  g.addGroup(px.start, px.count + nx.count + py.count + ny.count, 0);
+  g.addGroup(frente.start, frente.count, 1);
+  g.addGroup(atras.start, atras.count, 0);
   geometria = g;
   return g;
 }
@@ -44,10 +50,8 @@ export function materialesBolsa(cafe) {
   if (cacheMateriales.has(clave)) return cacheMateriales.get(clave);
   const color = new THREE.Color(cafe.color || "#354441");
   const lado = new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.05 });
-  const atras = new THREE.MeshStandardMaterial({ color: color.clone().offsetHSL(0, 0, -0.05), roughness: 0.65 });
   const frente = new THREE.MeshStandardMaterial({ map: texturaBolsa(cafe), roughness: 0.55, metalness: 0.04 });
-  // orden de las caras de una caja: +x, -x, +y, -y, +z (frente), -z
-  const mats = [lado, lado, lado, lado, frente, atras];
+  const mats = [lado, frente];
   cacheMateriales.set(clave, mats);
   return mats;
 }
@@ -57,7 +61,7 @@ export default function Bolsa({ cafe, resaltada = false, ...props }) {
   const mats = useMemo(() => materialesBolsa(cafe), [cafe]);
   return (
     <group {...props}>
-      <mesh geometry={geo} material={mats} castShadow receiveShadow position={[0, BOLSA.alto / 2, 0]} />
+      <mesh geometry={geo} material={mats} receiveShadow position={[0, BOLSA.alto / 2, 0]} />
       {/* costura del cierre */}
       <mesh position={[0, BOLSA.alto - 0.022, 0]}>
         <boxGeometry args={[BOLSA.ancho * 1.002, 0.012, 0.011]} />

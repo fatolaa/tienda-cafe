@@ -1,10 +1,10 @@
 "use client";
 
 // La escena 3D completa: local, repisas, la persona (cámara) y la bolsa que se tiene en la mano.
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
-import { Bloom, EffectComposer, N8AO, Vignette } from "@react-three/postprocessing";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { Bloom, EffectComposer, N8AO, SMAA, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import Local from "./Local";
 import Repisas from "./Repisas";
@@ -94,19 +94,32 @@ function PisoTocable({ alTocar }) {
 }
 
 export default function Escena({ nombre, secciones, destacados, abierta, seleccion, jugador, giro, alTocarBolsa, alTocarCaja, alMoverse, alEntrar, movil, alListo }) {
+  // Calidad automática: 2 alta, 1 media, 0 baja. Si la computadora no llega a dibujar fluido, baja sola.
+  const maxima = movil ? 1 : 2;
+  const [calidad, setCalidad] = useState(1);
+  const resolucion = calidad === 2 ? 1.5 : calidad === 1 ? 1.25 : 1;
   return (
     <Canvas
       shadows={!movil}
-      dpr={movil ? [1, 1.5] : [1, 2]}
+      dpr={[1, resolucion]}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       camera={{ fov: 62, near: 0.05, far: 80, position: [0, 1.6, 4.4] }}
       onCreated={({ gl }) => {
+        // La tienda no se mueve: las sombras se calculan una vez (y mientras se abre la puerta), no en cada cuadro.
+        gl.shadowMap.autoUpdate = false;
+        gl.shadowMap.needsUpdate = true;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
         requestAnimationFrame(() => alListo?.());
       }}
       style={{ touchAction: "none" }}
     >
+      <PerformanceMonitor
+        flipflops={4}
+        onIncline={() => setCalidad((c) => Math.min(maxima, c + 1))}
+        onDecline={() => setCalidad((c) => Math.max(0, c - 1))}
+        onFallback={() => setCalidad(0)}
+      />
       <color attach="background" args={["#dfe7e5"]} />
       <fog attach="fog" args={["#dfe7e5", 18, 45]} />
       <Lente />
@@ -135,11 +148,15 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
       <PisoTocable alTocar={(p) => !seleccion && jugador.current?.caminarAlPiso(p)} />
       <Jugador ref={jugador} sosteniendo={!!seleccion} giroBolsa={giro} alMoverse={alMoverse} alEntrar={alEntrar} />
       {/* acabado de cine: sombras de contacto en rincones, brillo suave de las luces y bordes oscurecidos */}
-      <EffectComposer multisampling={movil ? 0 : 4} enableNormalPass={false}>
-        {!movil && <N8AO aoRadius={0.6} distanceFalloff={0.6} intensity={2.2} quality="medium" halfRes />}
-        <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.95} />
-        <Vignette offset={0.3} darkness={0.55} />
-      </EffectComposer>
+      {/* (en calidad baja se apagan para que todo vaya fluido) */}
+      {calidad > 0 && (
+        <EffectComposer multisampling={0} enableNormalPass={false}>
+          {calidad === 2 ? <N8AO aoRadius={0.6} distanceFalloff={0.6} intensity={2.2} quality="performance" halfRes /> : <></>}
+          <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.95} levels={5} />
+          <Vignette offset={0.3} darkness={0.55} />
+          <SMAA />
+        </EffectComposer>
+      )}
       {seleccion && <BolsaEnMano key={seleccion.id} seleccion={seleccion} giro={giro} movil={movil} />}
     </Canvas>
   );
