@@ -11,7 +11,7 @@ import { P, texturaLetrero, texturaMadera, texturaMural, texturaYeso } from "./t
 const { ancho: A, fondo: F, alto: H, puerta: AP, altoPuerta: HP } = LOCAL;
 const GROSOR = 0.2;
 
-function Caja({ pos, tam, mat, sombra = true, ...props }) {
+function Caja({ pos, tam, mat, sombra = false, ...props }) {
   return (
     <mesh position={pos} castShadow={sombra} receiveShadow material={mat} {...props}>
       <boxGeometry args={tam} />
@@ -28,7 +28,8 @@ function useMateriales() {
     const fachada = new THREE.MeshStandardMaterial({ color: P.texto, roughness: 0.8 });
     const maderaOscura = new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#5e3f2a", tablas: 4, semilla: 11 }), roughness: 0.5 });
     const maderaClara = new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#b08560", tablas: 3, semilla: 5 }), roughness: 0.45 });
-    const vidrio = new THREE.MeshPhysicalMaterial({ color: "#dfe9e6", roughness: 0.05, transmission: 0.9, thickness: 0.02, transparent: true, opacity: 0.25 });
+    // Vidrio simple (transparente). El vidrio "real" con refracción obliga a dibujar la tienda dos veces por cuadro.
+    const vidrio = new THREE.MeshStandardMaterial({ color: "#e6efec", roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.18, depthWrite: false });
     const metal = new THREE.MeshStandardMaterial({ color: "#2f3533", roughness: 0.35, metalness: 0.8 });
     const acero = new THREE.MeshStandardMaterial({ color: "#c9cdc9", roughness: 0.25, metalness: 0.9 });
     const vereda = new THREE.MeshStandardMaterial({ color: "#c8c6bd", roughness: 0.95 });
@@ -86,10 +87,13 @@ function Fachada({ m, nombre, abierta }) {
 // Puerta de vidrio con marco de madera. Se abre hacia adentro al entrar.
 function Puerta({ m, abierta }) {
   const bisagra = useRef();
-  useFrame((_, dt) => {
+  useFrame(({ gl }, dt) => {
     if (!bisagra.current) return;
     const meta = abierta ? 1.65 : 0;
-    bisagra.current.rotation.y += (meta - bisagra.current.rotation.y) * Math.min(1, dt * 2.6);
+    const dif = meta - bisagra.current.rotation.y;
+    if (Math.abs(dif) < 0.001) return;
+    bisagra.current.rotation.y += dif * Math.min(1, dt * 2.6);
+    gl.shadowMap.needsUpdate = true; // las sombras se recalculan solo mientras la puerta se mueve
   });
   const w = AP - 0.04;
   return (
@@ -111,7 +115,7 @@ function Puerta({ m, abierta }) {
 }
 
 // Lámpara colgante con foco cálido.
-function Lampara({ pos, m, luz = true, sombra = false }) {
+function Lampara({ pos, m, luz = true }) {
   const [x, y, z] = pos;
   return (
     <group position={[x, y, z]}>
@@ -133,9 +137,6 @@ function Lampara({ pos, m, luz = true, sombra = false }) {
           intensity={3.6}
           distance={6.5}
           decay={1.7}
-          castShadow={sombra}
-          shadow-mapSize={[512, 512]}
-          shadow-bias={-0.002}
         />
       )}
     </group>
@@ -154,11 +155,11 @@ export function Planta({ pos, escala = 1, m }) {
   }, []);
   return (
     <group position={pos} scale={escala}>
-      <mesh position={[0, 0.16, 0]} castShadow receiveShadow material={m.maceta}>
+      <mesh position={[0, 0.16, 0]} receiveShadow material={m.maceta}>
         <cylinderGeometry args={[0.16, 0.12, 0.32, 24]} />
       </mesh>
       {hojas.map((h, i) => (
-        <mesh key={`h${i}`} position={[Math.cos(h.a) * 0.16, 0.3 + h.alto * 0.75, Math.sin(h.a) * 0.16]} rotation={[Math.sin(h.a) * h.inclin, h.a, -Math.cos(h.a) * h.inclin]} scale={[0.09, h.alto * 0.5, 0.02]} castShadow material={m.hoja}>
+        <mesh key={`h${i}`} position={[Math.cos(h.a) * 0.16, 0.3 + h.alto * 0.75, Math.sin(h.a) * 0.16]} rotation={[Math.sin(h.a) * h.inclin, h.a, -Math.cos(h.a) * h.inclin]} scale={[0.09, h.alto * 0.5, 0.02]} material={m.hoja}>
           <sphereGeometry args={[1, 12, 8]} />
         </mesh>
       ))}
@@ -170,10 +171,10 @@ export function Planta({ pos, escala = 1, m }) {
 export function Taza({ pos, m, rot = 0 }) {
   return (
     <group position={pos} rotation={[0, rot, 0]}>
-      <mesh position={[0, 0.006, 0]} material={m.ceramica} castShadow receiveShadow>
+      <mesh position={[0, 0.006, 0]} material={m.ceramica} receiveShadow>
         <cylinderGeometry args={[0.075, 0.07, 0.012, 32]} />
       </mesh>
-      <mesh position={[0, 0.05, 0]} material={m.ceramica} castShadow>
+      <mesh position={[0, 0.05, 0]} material={m.ceramica}>
         <cylinderGeometry args={[0.045, 0.035, 0.07, 32]} />
       </mesh>
       <mesh position={[0, 0.082, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -191,14 +192,14 @@ export function Taza({ pos, m, rot = 0 }) {
 export function Frasco({ pos, m, alto = 0.22 }) {
   return (
     <group position={pos}>
-      <mesh position={[0, alto * 0.42, 0]} castShadow>
+      <mesh position={[0, alto * 0.42, 0]}>
         <cylinderGeometry args={[0.062, 0.062, alto * 0.84, 24]} />
         <meshStandardMaterial color="#3b2416" roughness={0.6} />
       </mesh>
       <mesh position={[0, alto / 2, 0]} material={m.vidrio}>
         <cylinderGeometry args={[0.07, 0.07, alto, 24]} />
       </mesh>
-      <mesh position={[0, alto + 0.015, 0]} material={m.maderaClara} castShadow>
+      <mesh position={[0, alto + 0.015, 0]} material={m.maderaClara}>
         <cylinderGeometry args={[0.072, 0.072, 0.03, 24]} />
       </mesh>
     </group>
@@ -209,10 +210,10 @@ export function Frasco({ pos, m, alto = 0.22 }) {
 export function Gotero({ pos, m }) {
   return (
     <group position={pos}>
-      <mesh position={[0, 0.08, 0]} rotation={[Math.PI, 0, 0]} material={m.ceramica} castShadow>
+      <mesh position={[0, 0.08, 0]} rotation={[Math.PI, 0, 0]} material={m.ceramica}>
         <cylinderGeometry args={[0.03, 0.075, 0.1, 32, 1, true]} />
       </mesh>
-      <mesh position={[0, 0.025, 0]} material={m.ceramica} castShadow>
+      <mesh position={[0, 0.025, 0]} material={m.ceramica}>
         <cylinderGeometry args={[0.055, 0.055, 0.012, 32]} />
       </mesh>
       <mesh position={[0, 0.0, 0]} material={m.vidrio}>
@@ -226,7 +227,7 @@ export function Gotero({ pos, m }) {
 export function Saco({ pos, rot = 0, escala = 1 }) {
   return (
     <group position={pos} rotation={[0, rot, 0]} scale={escala}>
-      <mesh position={[0, 0.17, 0]} scale={[1, 1.15, 0.8]} castShadow receiveShadow>
+      <mesh position={[0, 0.17, 0]} scale={[1, 1.15, 0.8]} receiveShadow>
         <sphereGeometry args={[0.18, 20, 14]} />
         <meshStandardMaterial color="#b49a6c" roughness={1} />
       </mesh>
@@ -242,7 +243,7 @@ function Mesa({ m }) {
   const { x, z, ancho, prof, alto } = MESA;
   return (
     <group position={[x, 0, z]}>
-      <Caja pos={[0, alto - 0.03, 0]} tam={[ancho, 0.06, prof]} mat={m.maderaClara} />
+      <Caja pos={[0, alto - 0.03, 0]} tam={[ancho, 0.06, prof]} mat={m.maderaClara} sombra />
       {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => (
         <Caja key={i} pos={[sx * (ancho / 2 - 0.08), (alto - 0.06) / 2, sz * (prof / 2 - 0.08)]} tam={[0.06, alto - 0.06, 0.06]} mat={m.metal} />
       ))}
@@ -257,7 +258,7 @@ function Mostrador({ m }) {
   const { x, z, ancho, prof, alto } = MOSTRADOR;
   return (
     <group position={[x, 0, z]}>
-      <Caja pos={[0, alto / 2 - 0.02, 0]} tam={[ancho, alto - 0.04, prof]} mat={m.fachada} />
+      <Caja pos={[0, alto / 2 - 0.02, 0]} tam={[ancho, alto - 0.04, prof]} mat={m.fachada} sombra />
       {/* listones verticales del frente */}
       {Array.from({ length: 14 }, (_, i) => (
         <Caja key={i} pos={[-ancho / 2 + 0.12 + i * ((ancho - 0.24) / 13), alto / 2 - 0.02, prof / 2 + 0.012]} tam={[0.05, alto - 0.12, 0.025]} mat={m.verde} sombra={false} />
@@ -371,8 +372,8 @@ export default function Local({ nombre, abierta, movil }) {
         shadow-camera-far={30}
         shadow-bias={-0.0008}
       />
-      {[-2.6, -4.3, -6.0].map((zz, i) => (
-        <Lampara key={zz} pos={[0, 2.55, zz]} m={m} sombra={!movil && i === 1} />
+      {[-2.6, -4.3, -6.0].map((zz) => (
+        <Lampara key={zz} pos={[0, 2.55, zz]} m={m} />
       ))}
       <Lampara pos={[-0.3, 2.45, MOSTRADOR.z + 0.1]} m={m} />
       <Lampara pos={[1.5, 2.45, MOSTRADOR.z + 0.1]} m={m} luz={!movil} />

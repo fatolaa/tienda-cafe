@@ -17,7 +17,7 @@ function useMateriales() {
     () => ({
       madera: new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#7a5233", tablas: 3, semilla: 21 }), roughness: 0.5 }),
       fondo: new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#4f3524", tablas: 7, semilla: 4, vertical: true }), roughness: 0.7 }),
-      vidrio: new THREE.MeshPhysicalMaterial({ color: "#dfe9e6", roughness: 0.05, transmission: 0.9, transparent: true, opacity: 0.25 }),
+      vidrio: new THREE.MeshStandardMaterial({ color: "#e6efec", roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.18, depthWrite: false }),
       maderaClara: new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#b08560", tablas: 3, semilla: 5 }), roughness: 0.45 }),
       ceramica: new THREE.MeshStandardMaterial({ color: "#fbfaf5", roughness: 0.3 }),
       hoja: new THREE.MeshStandardMaterial({ color: "#46623a", roughness: 0.75 }),
@@ -64,7 +64,7 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
       </mesh>
       {niveles.map((y) => (
         <group key={y}>
-          <mesh position={[0, y - 0.015, 0]} material={m.madera} castShadow receiveShadow>
+          <mesh position={[0, y - 0.015, 0]} material={m.madera} receiveShadow>
             <boxGeometry args={[ancho - 0.08, 0.03, prof]} />
           </mesh>
           {/* tira de luz bajo cada repisa */}
