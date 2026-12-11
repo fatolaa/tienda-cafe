@@ -8,9 +8,8 @@ import { Bloom, EffectComposer, N8AO, SMAA, Vignette } from "@react-three/postpr
 import * as THREE from "three";
 import Local from "./Local";
 import Repisas from "./Repisas";
-import Jugador from "./Jugador";
+import Camara from "./Camara";
 import Bolsa, { BOLSA } from "./Bolsa";
-import { LOCAL } from "./plano";
 
 // Ajusta el ángulo de visión: en un celular parado se abre un poco más para ver las repisas.
 function Lente() {
@@ -77,23 +76,7 @@ function Iluminacion() {
   );
 }
 
-function PisoTocable({ alTocar }) {
-  return (
-    <mesh
-      rotation={[-Math.PI / 2, 0, 0]}
-      position={[0, 0.002, -LOCAL.fondo / 2]}
-      onClick={(e) => {
-        if (e.delta > 8) return; // fue un arrastre para mirar, no un toque
-        alTocar(e.point);
-      }}
-    >
-      <planeGeometry args={[LOCAL.ancho, LOCAL.fondo]} />
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-    </mesh>
-  );
-}
-
-export default function Escena({ nombre, secciones, destacados, abierta, seleccion, jugador, giro, alTocarBolsa, alTocarCaja, alMoverse, alEntrar, movil, alListo }) {
+export default function Escena({ nombre, secciones, destacados, abierta, seleccion, destino, alLlegar, giro, alTocarBolsa, alTocarCaja, movil, alListo }) {
   // Calidad automática: 2 alta, 1 media, 0 baja. Si la computadora no llega a dibujar fluido, baja sola.
   const maxima = movil ? 1 : 2;
   const [calidad, setCalidad] = useState(1);
@@ -145,8 +128,7 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
         <boxGeometry args={[3.5, 1.4, 0.85]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      <PisoTocable alTocar={(p) => !seleccion && jugador.current?.caminarAlPiso(p)} />
-      <Jugador ref={jugador} sosteniendo={!!seleccion} giroBolsa={giro} alMoverse={alMoverse} alEntrar={alEntrar} />
+      <Camara destino={destino} alLlegar={alLlegar} sosteniendo={!!seleccion} giroBolsa={giro} />
       {/* acabado de cine: sombras de contacto en rincones, brillo suave de las luces y bordes oscurecidos */}
       {/* (en calidad baja se apagan para que todo vaya fluido) */}
       {calidad > 0 && (
