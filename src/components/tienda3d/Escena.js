@@ -9,6 +9,7 @@ import * as THREE from "three";
 import Local from "./Local";
 import Repisas from "./Repisas";
 import Camara from "./Camara";
+import Carrito3D, { offsetMano } from "./Carrito3D";
 import Bolsa, { BOLSA } from "./Bolsa";
 
 // Ajusta el ángulo de visión: en un celular parado se abre un poco más para ver las repisas.
@@ -45,8 +46,7 @@ function BolsaEnMano({ seleccion, giro, movil }) {
     const k = 1 - Math.pow(1 - t.current, 3);
     const vertical = size.width / size.height < 0.9;
     // en celular parado la bolsa queda arriba (abajo va la ficha); en PC, a la izquierda (a la derecha va la ficha)
-    const offset = vertical ? [0, 0.2, -0.55] : movil ? [-0.13, 0.0, -0.5] : [-0.15, -0.005, -0.52];
-    meta.set(...offset);
+    meta.set(...offsetMano(vertical, movil));
     const flota = Math.sin(estado.clock.elapsedTime * 1.6) * 0.004;
     meta.y += flota;
     camera.localToWorld(meta);
@@ -76,7 +76,7 @@ function Iluminacion() {
   );
 }
 
-export default function Escena({ nombre, secciones, destacados, abierta, seleccion, destino, alLlegar, giro, alTocarBolsa, alTocarCaja, movil, alListo }) {
+export default function Escena({ nombre, secciones, destacados, abierta, seleccion, destino, alLlegar, giro, alTocarBolsa, alTocarCaja, movil, vertical, bolsas, volando, alAterrizar, alListo }) {
   // Calidad automática: 2 alta, 1 media, 0 baja. Si la computadora no llega a dibujar fluido, baja sola.
   const maxima = movil ? 1 : 2;
   const [calidad, setCalidad] = useState(1);
@@ -129,6 +129,8 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <Camara destino={destino} alLlegar={alLlegar} sosteniendo={!!seleccion} giroBolsa={giro} />
+      {/* va después de la cámara para seguirla en el mismo cuadro */}
+      <Carrito3D bolsas={bolsas} volando={volando} alAterrizar={alAterrizar} vertical={vertical} movil={movil} />
       {/* acabado de cine: sombras de contacto en rincones, brillo suave de las luces y bordes oscurecidos */}
       {/* (en calidad baja se apagan para que todo vaya fluido) */}
       {calidad > 0 && (
