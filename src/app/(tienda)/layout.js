@@ -3,6 +3,7 @@
 import Encabezado from "@/components/Encabezado";
 import PiePagina from "@/components/PiePagina";
 import BotonWhatsApp from "@/components/BotonWhatsApp";
+import VolverTienda3D from "@/components/VolverTienda3D";
 import { ProveedorCarrito } from "@/lib/carrito";
 import { marcasDe } from "@/lib/cafes";
 import { obtenerAjustes, obtenerCafes } from "@/lib/datos";
@@ -19,6 +20,7 @@ export default async function LayoutTienda({ children }) {
         <main className="flex-1">{children}</main>
         <PiePagina tienda={tienda} />
         <BotonWhatsApp tienda={tienda} />
+        <VolverTienda3D />
       </div>
     </ProveedorCarrito>
   );

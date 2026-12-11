@@ -11,6 +11,7 @@ import { Cumbre } from "@/components/Andino";
 import { useCarrito } from "@/lib/carrito";
 import { formatoBs } from "@/lib/formato";
 import { armarSecciones, estaciones } from "./plano";
+import { entroATienda3D, marcarEntrada3D } from "@/lib/tienda3d";
 
 const Escena = dynamic(() => import("./Escena"), { ssr: false });
 
@@ -203,6 +204,11 @@ export default function Tienda3D({ cafes, tienda }) {
     return () => window.removeEventListener("resize", medir);
   }, []);
 
+  // Si ya había entrado y vuelve desde la lista, pasa directo adentro (sin la bienvenida).
+  useEffect(() => {
+    if (entroATienda3D()) entrar();
+  }, []);
+
   const lista = useMemo(() => estaciones(secciones, vertical), [secciones, vertical]);
   const recorrido = lista.filter((e) => e.id !== "afuera"); // los botones de abajo
   const destino = lista.find((e) => e.id === actual) ?? lista[0];
@@ -214,6 +220,7 @@ export default function Tienda3D({ cafes, tienda }) {
   }, []);
 
   function entrar() {
+    marcarEntrada3D();
     setAbierta(true);
     setEntrando(true);
     alLlegar.current = () => setAdentro(true);
