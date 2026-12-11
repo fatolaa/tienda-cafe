@@ -2,10 +2,10 @@
 
 // Catálogo con búsqueda, filtros y orden. Los filtros se guardan en la dirección
 // (por ejemplo /cafes?marca=Valle+Alto&orden=precio-asc), así se pueden compartir.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import TarjetaCafe from "@/components/TarjetaCafe";
-import { IconoFiltros, IconoLupa } from "@/components/Iconos";
+import { IconoLupa } from "@/components/Iconos";
 import { departamento, marcasDe, precioDesde } from "@/lib/cafes";
 import { formatoBs } from "@/lib/formato";
 import { normalizar } from "@/lib/texto";
@@ -129,40 +129,13 @@ export default function Catalogo({ cafes }) {
     hasta && { nombre: "hasta", texto: `Hasta ${formatoBs(Number(hasta))}` },
   ].filter(Boolean);
 
-  // Botón flotante "Filtros": aparece cuando el panel de filtros sale de la pantalla.
-  const panel = useRef(null);
-  const buscador = useRef(null);
-  const final = useRef(null);
-  const [panelFuera, setPanelFuera] = useState(false);
-  const [alFinal, setAlFinal] = useState(false);
-  useEffect(() => {
-    // Se muestra cuando el panel quedó arriba y se esconde al llegar al final de la lista (para no tapar el pie).
-    const observador = new IntersectionObserver((entradas) => {
-      for (const e of entradas) {
-        if (e.target === panel.current) setPanelFuera(!e.isIntersecting && e.boundingClientRect.top < 0);
-        else setAlFinal(e.isIntersecting || e.boundingClientRect.top < 0);
-      }
-    });
-    observador.observe(panel.current);
-    observador.observe(final.current);
-    return () => observador.disconnect();
-  }, []);
-  const verFlotante = panelFuera && !alFinal;
-
-  function volverAFiltros() {
-    const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    panel.current.scrollIntoView({ behavior: movimiento, block: "center" });
-    buscador.current.focus({ preventScroll: true });
-  }
-
   return (
     <>
-      <div ref={panel} className="mt-8 rounded-3xl bg-texto p-5 text-fondo sm:p-8">
+      <div className="mt-8 rounded-3xl bg-texto p-5 text-fondo sm:p-8">
         <label className="relative block">
           <span className="sr-only">Buscar café</span>
           <IconoLupa className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-texto-suave" />
           <input
-            ref={buscador}
             type="search"
             value={q}
             onChange={(e) => cambiar("q", e.target.value)}
@@ -252,24 +225,6 @@ export default function Catalogo({ cafes }) {
         </div>
       )}
 
-      <div ref={final} aria-hidden="true" />
-
-      {/* Botón flotante para volver a los filtros sin subir a mano. */}
-      <button
-        type="button"
-        onClick={volverAFiltros}
-        tabIndex={verFlotante ? 0 : -1}
-        aria-hidden={!verFlotante}
-        className={`fixed bottom-4 left-4 z-30 inline-flex items-center sm:left-1/2 sm:-translate-x-1/2 gap-2 rounded-full bg-texto py-3 pl-4 pr-5 font-medium text-fondo shadow-lg ring-2 ring-acento transition-[opacity,translate] duration-300 motion-reduce:transition-none sm:bottom-7 ${
-          verFlotante ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
-        }`}
-      >
-        <IconoFiltros />
-        Filtros
-        {activos.length > 0 && (
-          <span className="grid size-6 place-items-center rounded-full bg-acento text-sm text-texto">{activos.length}</span>
-        )}
-      </button>
     </>
   );
 }

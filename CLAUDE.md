@@ -14,7 +14,7 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | Tarjeta de producto: foto, marca, nombre, notas, precio "desde" | Hecho |
 | Ficha con variantes (tamaño y molienda) y precio que cambia | Hecho |
 | Tabla de características (origen, altura, proceso, variedad, tueste, notas, puntaje) | Hecho |
-| Filtros del catálogo y orden | Hecho: marca, tueste, origen, precio máximo y orden, guardados en la URL. Diseño (2026-12-08, Fabian lo pidió más llamativo): panel verde oscuro con buscador grande y botones (píldoras) de marca y tueste, que se ponen lima al elegirlos; origen, precio y orden como listas en píldora; filtros activos como etiquetas con "x"; botón flotante "Filtros" al bajar por la lista. Molienda no aplica (todos los cafés se muelen a pedido) |
+| Filtros del catálogo y orden | Hecho: marca, tueste, origen, precio máximo y orden, guardados en la URL. Diseño (2026-12-08, Fabian lo pidió más llamativo): panel verde oscuro con buscador grande y botones (píldoras) de marca y tueste, que se ponen lima al elegirlos; origen, precio y orden como listas en píldora; filtros activos como etiquetas con "x". El botón flotante "Filtros" se quitó a pedido de Fabian (2026-12-11). Molienda no aplica (todos los cafés se muelen a pedido) |
 | Barra superior de anuncios | Quitada a pedido de Fabian (2026-11-24) |
 | Menú con marcas (desplegable y menú de celular) | Hecho. Categorías como accesorios o kits: cuando haya esos productos |
 | Búsqueda (encabezado y catálogo, sin importar tildes) | Hecho |
