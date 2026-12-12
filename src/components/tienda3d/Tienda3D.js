@@ -22,6 +22,15 @@ import { entroATienda3D, marcarEntrada3D } from "@/lib/tienda3d";
 
 const Escena = dynamic(() => import("./Escena"), { ssr: false });
 
+function IconoVolver(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true" {...props}>
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </svg>
+  );
+}
+
 function IconoLista(props) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-5" aria-hidden="true" {...props}>
@@ -113,6 +122,17 @@ function FichaEnMano({ cafe, tienda, resenas, resenasActivas, alSoltar, alAgrega
   const caracteristicas = caracteristicasDe(cafe);
   const { total, promedio } = resumenResenas(resenas);
   return (
+    <>
+    {/* Fijo junto a la bolsa, fuera del panel, para que no se pierda al deslizar la ficha (pedido de Fabian).
+        Celular: centrado justo encima del panel. PC: centrado en el espacio a la izquierda del panel, debajo de los botones de arriba. */}
+    <button
+      type="button"
+      onClick={alSoltar}
+      className={`pointer-events-auto absolute bottom-[calc(50svh+0.75rem)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full py-2.5 pl-3.5 pr-4 text-sm font-semibold shadow-lg transition-colors hover:bg-texto landscape:bottom-auto landscape:top-20 md:bottom-auto md:left-[calc((100%-476px)/2)] md:top-20 md:py-3 md:text-base lg:left-[calc((100%-536px)/2)] ${vidrio}`}
+    >
+      <IconoVolver />
+      Dejar en la repisa
+    </button>
     <section
       aria-label={`Ficha de ${cafe.nombre}`}
       className="pointer-events-auto absolute inset-x-0 bottom-0 max-h-[50svh] select-text overflow-y-auto overscroll-contain rounded-t-3xl bg-fondo/[0.97] px-5 pb-8 pt-3 text-texto shadow-[0_-20px_60px_rgba(0,0,0,0.25)] landscape:max-h-[100svh] md:bottom-4 md:left-auto md:right-4 md:top-20 md:max-h-none md:w-[460px] md:rounded-3xl md:p-7 lg:w-[520px]"
@@ -123,9 +143,6 @@ function FichaEnMano({ cafe, tienda, resenas, resenasActivas, alSoltar, alAgrega
           <p className="text-sm text-musgo">{cafe.marca}</p>
           <h2 className="font-titulo text-2xl leading-tight md:text-3xl">{cafe.nombre}</h2>
         </div>
-        <button type="button" onClick={alSoltar} className="shrink-0 rounded-full border border-borde px-3 py-1.5 text-sm hover:border-texto">
-          Dejar en la repisa
-        </button>
       </div>
       {total > 0 && (
         <a href="#resenas-3d" onClick={abrirResenas} className="mt-2 inline-flex items-center gap-2 text-sm text-texto-suave hover:text-texto">
@@ -185,6 +202,7 @@ function FichaEnMano({ cafe, tienda, resenas, resenasActivas, alSoltar, alAgrega
         <NotaEnvio tienda={tienda} angosta />
       </div>
     </section>
+    </>
   );
 }
 
