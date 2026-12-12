@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { IconoCamion, IconoMolino, IconoPago } from "@/components/Iconos";
 
-export default function NotaEnvio({ tienda }) {
+// `angosta`: en un panel estrecho (tienda 3D) va una debajo de otra, sin columnas.
+export default function NotaEnvio({ tienda, angosta = false }) {
   const filas = [
     { Icono: IconoCamion, titulo: `Entrega en ${tienda.ciudad}`, texto: `En ${tienda.envio.plazo}. Costo según tu zona.` },
     { Icono: IconoMolino, titulo: "Molido a pedido", texto: "Lo molemos al preparar tu pedido, para que llegue fresco." },
@@ -11,7 +12,7 @@ export default function NotaEnvio({ tienda }) {
 
   return (
     <div className="border-t border-borde pt-8">
-      <ul className="grid gap-6 sm:grid-cols-3 sm:gap-8">
+      <ul className={`grid gap-6 ${angosta ? "" : "sm:grid-cols-3 sm:gap-8"}`}>
         {filas.map(({ Icono, titulo, texto }) => (
           <li key={titulo} className="flex gap-3">
             <span className="mt-0.5 text-musgo"><Icono width={24} height={24} /></span>

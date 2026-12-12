@@ -6,7 +6,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import SelectorCompra from "@/components/SelectorCompra";
-import { IconoCarrito } from "@/components/Iconos";
+import NotaEnvio from "@/components/NotaEnvio";
+import Desplegable from "@/components/ficha/Desplegable";
+import Puntaje from "@/components/ficha/Puntaje";
+import Resenas from "@/components/ficha/Resenas";
+import Estrellas, { formatoEstrellas } from "@/components/ficha/Estrellas";
+import { caracteristicasDe, tienePuntaje } from "@/components/ficha/caracteristicas";
+import { IconoCarrito, IconoComentario, IconoGrano, IconoMedalla, IconoTexto } from "@/components/Iconos";
+import { resumenResenas } from "@/lib/resenas";
 import { Cumbre } from "@/components/Andino";
 import { useCarrito } from "@/lib/carrito";
 import { formatoBs } from "@/lib/formato";
@@ -100,46 +107,94 @@ function Recorrido({ lugares, actual, irA, paso, movil, ayuda }) {
   );
 }
 
-function FichaEnMano({ cafe, tienda, alSoltar, alAgregar }) {
-  const datos = [
-    ["Origen", cafe.origen],
-    ["Altura", cafe.altura],
-    ["Proceso", cafe.proceso],
-    ["Puntaje", cafe.puntaje ? `${cafe.puntaje} SCA` : null],
-  ].filter(([, v]) => v);
+// Ficha completa del café que se tiene en la mano: lo mismo que la página del café
+// (compra, descripción, características, puntaje de taza, reseñas y entrega), en un panel que se desliza.
+function FichaEnMano({ cafe, tienda, resenas, resenasActivas, alSoltar, alAgregar }) {
+  const caracteristicas = caracteristicasDe(cafe);
+  const { total, promedio } = resumenResenas(resenas);
   return (
     <section
       aria-label={`Ficha de ${cafe.nombre}`}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 max-h-[56svh] overflow-y-auto rounded-t-3xl bg-fondo/[0.97] px-5 pb-6 pt-3 text-texto shadow-[0_-20px_60px_rgba(0,0,0,0.25)] landscape:max-h-[100svh] md:bottom-4 md:top-20 md:left-auto md:right-4 md:max-h-none md:w-[400px] md:rounded-3xl md:p-7"
+      className="pointer-events-auto absolute inset-x-0 bottom-0 max-h-[60svh] select-text overflow-y-auto overscroll-contain rounded-t-3xl bg-fondo/[0.97] px-5 pb-8 pt-3 text-texto shadow-[0_-20px_60px_rgba(0,0,0,0.25)] landscape:max-h-[100svh] md:bottom-4 md:left-auto md:right-4 md:top-20 md:max-h-none md:w-[460px] md:rounded-3xl md:p-7 lg:w-[520px]"
     >
       <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-borde md:hidden" />
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm text-musgo">{cafe.marca}</p>
-          <h2 className="font-titulo text-2xl leading-tight">{cafe.nombre}</h2>
+          <h2 className="font-titulo text-2xl leading-tight md:text-3xl">{cafe.nombre}</h2>
         </div>
         <button type="button" onClick={alSoltar} className="shrink-0 rounded-full border border-borde px-3 py-1.5 text-sm hover:border-texto">
           Dejar en la repisa
         </button>
       </div>
-      {cafe.notas?.length > 0 && <p className="mt-2 text-texto-suave">{cafe.notas.join(" · ")}</p>}
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-y border-borde py-3 text-sm">
-        {datos.map(([k, v]) => (
-          <div key={k}>
-            <dt className="text-texto-suave">{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
+      {total > 0 && (
+        <a href="#resenas-3d" onClick={abrirResenas} className="mt-2 inline-flex items-center gap-2 text-sm text-texto-suave hover:text-texto">
+          <Estrellas valor={promedio} tamano={15} />
+          {formatoEstrellas(promedio)} ({total} {total === 1 ? "reseña" : "reseñas"})
+        </a>
+      )}
+      {cafe.notas?.length > 0 && <p className="mt-2 text-texto-suave">{cafe.notas.join(", ")}</p>}
       <p className="mt-2 text-xs text-texto-suave">Arrastra la bolsa para girarla.</p>
       <div className="mt-5">
         <SelectorCompra cafe={cafe} tienda={tienda} alAgregar={alAgregar} />
       </div>
-      <Link href={`/cafes/${cafe.slug}`} className="mt-5 block text-center text-sm font-semibold text-acento-fuerte hover:underline">
-        Ver ficha completa y reseñas
-      </Link>
+
+      <div className="mt-8 border-t-2 border-texto">
+        <Desplegable titulo="Descripción" Icono={IconoTexto} abierto>
+          <p className="leading-relaxed text-texto-suave">{cafe.descripcion}</p>
+        </Desplegable>
+        <Desplegable titulo="Características" Icono={IconoGrano} abierto>
+          <ul>
+            {caracteristicas.map(([nombre, valor, Icono]) => (
+              <li key={nombre} className="flex gap-3.5 border-b border-borde py-3 last:border-0">
+                <span className="mt-0.5 text-musgo"><Icono width={22} height={22} /></span>
+                <div>
+                  <p className="text-sm text-texto-suave">{nombre}</p>
+                  <p className="font-medium">{valor}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Desplegable>
+        {tienePuntaje(cafe) && (
+          <Desplegable titulo="Puntaje de taza" Icono={IconoMedalla} detalle={`${cafe.puntaje} de 100 puntos`} abierto>
+            <Puntaje puntaje={Number(cafe.puntaje)} />
+          </Desplegable>
+        )}
+        <Desplegable
+          id="resenas-3d"
+          titulo="Reseñas"
+          Icono={IconoComentario}
+          abierto
+          detalle={
+            total > 0 ? (
+              <>
+                <Estrellas valor={promedio} tamano={15} />
+                <span>
+                  {formatoEstrellas(promedio)} de 5 ({total})
+                </span>
+              </>
+            ) : null
+          }
+        >
+          <Resenas cafe={cafe} resenas={resenas} activas={resenasActivas} />
+        </Desplegable>
+      </div>
+      {/* Sin la línea de arriba de NotaEnvio: ya la pone la pestaña de reseñas. */}
+      <div className="[&>div]:border-t-0">
+        <NotaEnvio tienda={tienda} angosta />
+      </div>
     </section>
   );
+}
+
+// Abre la pestaña de reseñas (si estaba cerrada) y baja hasta ella dentro del panel.
+function abrirResenas(e) {
+  e.preventDefault();
+  const pestana = document.getElementById("resenas-3d");
+  if (!pestana) return;
+  pestana.open = true;
+  pestana.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function Caja({ alCerrar }) {
@@ -179,7 +234,7 @@ function Caja({ alCerrar }) {
   );
 }
 
-export default function Tienda3D({ cafes, tienda }) {
+export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas = false }) {
   const secciones = useMemo(() => armarSecciones(cafes), [cafes]);
   const destacados = useMemo(() => cafes.filter((c) => c.destacado), [cafes]);
   const { unidades, detalle } = useCarrito();
@@ -359,7 +414,13 @@ export default function Tienda3D({ cafes, tienda }) {
       {adentro && !seleccion && !caja && <Recorrido lugares={recorrido} actual={actual} irA={irA} paso={paso} movil={movil} ayuda={ayuda} />}
 
       {seleccion && (
-        <FichaEnMano key={seleccion.id} cafe={seleccion.cafe} tienda={tienda} alSoltar={() => setSeleccion(null)} alAgregar={(linea) => alAgregar(seleccion.cafe, linea)} />
+        <FichaEnMano
+          key={seleccion.id}
+          cafe={seleccion.cafe}
+          tienda={tienda}
+          resenas={resenas[seleccion.cafe.id] ?? []}
+          resenasActivas={resenasActivas}
+          alSoltar={() => setSeleccion(null)} alAgregar={(linea) => alAgregar(seleccion.cafe, linea)} />
       )}
       {aviso && !seleccion && !caja && (
         <div role="status" className="pointer-events-auto absolute inset-x-4 top-20 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-fondo p-3 pl-4 text-texto shadow-2xl ring-2 ring-acento sm:top-24">

@@ -2,7 +2,8 @@
 // Usa los mismos cafés, precios y carrito que la tienda normal; no reemplaza a ninguna página.
 import Tienda3D from "@/components/tienda3d/Tienda3D";
 import { ProveedorCarrito } from "@/lib/carrito";
-import { obtenerAjustes, obtenerCafes } from "@/lib/datos";
+import { supabaseConfigurado } from "@/lib/supabase/config";
+import { obtenerAjustes, obtenerCafes, obtenerResenasPorCafe } from "@/lib/datos";
 
 export const revalidate = 300;
 
@@ -15,10 +16,10 @@ export const metadata = {
 export const viewport = { themeColor: "#243331" };
 
 export default async function PaginaTienda3D() {
-  const [cafes, tienda] = await Promise.all([obtenerCafes(), obtenerAjustes()]);
+  const [cafes, tienda, resenas] = await Promise.all([obtenerCafes(), obtenerAjustes(), obtenerResenasPorCafe()]);
   return (
     <ProveedorCarrito cafes={cafes}>
-      <Tienda3D cafes={cafes} tienda={tienda} />
+      <Tienda3D cafes={cafes} tienda={tienda} resenas={resenas} resenasActivas={supabaseConfigurado} />
     </ProveedorCarrito>
   );
 }
