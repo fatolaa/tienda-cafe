@@ -115,7 +115,7 @@ function FichaEnMano({ cafe, tienda, resenas, resenasActivas, alSoltar, alAgrega
   return (
     <section
       aria-label={`Ficha de ${cafe.nombre}`}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 max-h-[60svh] select-text overflow-y-auto overscroll-contain rounded-t-3xl bg-fondo/[0.97] px-5 pb-8 pt-3 text-texto shadow-[0_-20px_60px_rgba(0,0,0,0.25)] landscape:max-h-[100svh] md:bottom-4 md:left-auto md:right-4 md:top-20 md:max-h-none md:w-[460px] md:rounded-3xl md:p-7 lg:w-[520px]"
+      className="pointer-events-auto absolute inset-x-0 bottom-0 max-h-[50svh] select-text overflow-y-auto overscroll-contain rounded-t-3xl bg-fondo/[0.97] px-5 pb-8 pt-3 text-texto shadow-[0_-20px_60px_rgba(0,0,0,0.25)] landscape:max-h-[100svh] md:bottom-4 md:left-auto md:right-4 md:top-20 md:max-h-none md:w-[460px] md:rounded-3xl md:p-7 lg:w-[520px]"
     >
       <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-borde md:hidden" />
       <div className="flex items-start justify-between gap-4">

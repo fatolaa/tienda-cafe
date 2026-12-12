@@ -11,7 +11,7 @@ import { P } from "./texturas";
 
 // Dónde queda la bolsa "en la mano", en coordenadas de la cámara (la usa también la escena).
 export function offsetMano(vertical, movil) {
-  return vertical ? [0, 0.2, -0.55] : movil ? [-0.13, 0.0, -0.5] : [-0.15, -0.005, -0.52];
+  return vertical ? [0, 0.25, -0.62] : movil ? [-0.13, 0.0, -0.5] : [-0.15, -0.005, -0.52];
 }
 
 const CANASTA = { ancho: 0.56, prof: 0.4, alto: 0.27 };
