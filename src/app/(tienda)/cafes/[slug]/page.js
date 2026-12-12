@@ -9,18 +9,8 @@ import Puntaje from "@/components/ficha/Puntaje";
 import Resenas from "@/components/ficha/Resenas";
 import Estrellas, { formatoEstrellas } from "@/components/ficha/Estrellas";
 import EnlaceResenas from "@/components/ficha/EnlaceResenas";
-import {
-  IconoComentario,
-  IconoMedalla,
-  IconoTexto,
-  IconoEtiqueta,
-  IconoGota,
-  IconoGrano,
-  IconoLlama,
-  IconoMontana,
-  IconoTaza,
-  IconoUbicacion,
-} from "@/components/Iconos";
+import { caracteristicasDe, tienePuntaje as conPuntaje } from "@/components/ficha/caracteristicas";
+import { IconoComentario, IconoMedalla, IconoTexto, IconoGrano } from "@/components/Iconos";
 import { obtenerAjustes, obtenerCafe, obtenerCafes, obtenerResenas, resumenResenas } from "@/lib/datos";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 
@@ -42,16 +32,8 @@ export default async function FichaCafe({ params }) {
   const resenas = await obtenerResenas(cafe.id);
   const { total, promedio } = resumenResenas(resenas);
 
-  const caracteristicas = [
-    ["Marca", cafe.marca, IconoEtiqueta],
-    ["Origen", cafe.origen, IconoUbicacion],
-    ["Tueste", cafe.tueste, IconoLlama],
-    ["Notas de cata", cafe.notas.join(", "), IconoTaza],
-    ["Altura", cafe.altura, IconoMontana],
-    ["Proceso", cafe.proceso, IconoGota],
-    ["Variedad", cafe.variedad, IconoGrano],
-  ].filter(([, valor]) => valor !== null && valor !== undefined && valor !== "");
-  const tienePuntaje = cafe.puntaje !== null && cafe.puntaje !== undefined && cafe.puntaje !== "";
+  const caracteristicas = caracteristicasDe(cafe);
+  const tienePuntaje = conPuntaje(cafe);
 
   return (
     <section className="mx-auto max-w-6xl px-5 py-8 sm:py-12">

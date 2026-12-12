@@ -1,7 +1,7 @@
 // Reseñas de un café: resumen (promedio y reparto por estrellas), formulario y lista.
 import Estrellas, { formatoEstrellas } from "./Estrellas";
 import FormularioResena from "./FormularioResena";
-import { resumenResenas } from "@/lib/datos";
+import { resumenResenas } from "@/lib/resenas";
 
 const fecha = (iso) =>
   new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "long", year: "numeric", timeZone: "America/La_Paz" });
