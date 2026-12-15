@@ -2,6 +2,7 @@
 // si el mensaje de WhatsApp dice otra cosa, vale lo que se ve aquí.
 import Link from "next/link";
 import { Aviso } from "@/components/admin/Campos";
+import BotonEliminarPedido from "@/components/pedidos/BotonEliminarPedido";
 import { cambiarEstadoPedido } from "@/app/pedidos/acciones";
 import { exigirEncargado } from "@/lib/admin";
 import { formatoBs } from "@/lib/formato";
@@ -33,7 +34,7 @@ const estiloEstado = {
   cancelado: "bg-borde text-texto-suave line-through",
 };
 
-function Pedido({ pedido }) {
+function Pedido({ pedido, esAdmin }) {
   return (
     <li className="space-y-4 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -72,7 +73,8 @@ function Pedido({ pedido }) {
         </dl>
       </div>
 
-      <form action={cambiarEstadoPedido} className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <form action={cambiarEstadoPedido} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="numero" value={pedido.numero} />
         <span className="text-sm text-texto-suave">Cambiar a:</span>
         {estadosPedido
@@ -88,13 +90,16 @@ function Pedido({ pedido }) {
               {e.nombre}
             </button>
           ))}
-      </form>
+        </form>
+        {/* Solo el administrador puede borrar (pedidos de prueba o falsos) */}
+        {esAdmin && <BotonEliminarPedido numero={pedido.numero} nombre={nombrePedido(pedido)} />}
+      </div>
     </li>
   );
 }
 
 export default async function PaginaPedidos({ searchParams }) {
-  const { supabase } = await exigirEncargado();
+  const { supabase, esAdmin } = await exigirEncargado();
   const { ver } = await searchParams;
   const vista = vistas.find((v) => v.valor === ver) ?? vistas[0];
 
@@ -146,7 +151,7 @@ export default async function PaginaPedidos({ searchParams }) {
       {pedidos.length ? (
         <ul className="divide-y divide-borde overflow-hidden rounded-2xl bg-fondo ring-1 ring-borde">
           {pedidos.map((p) => (
-            <Pedido key={p.numero} pedido={p} />
+            <Pedido key={p.numero} pedido={p} esAdmin={esAdmin} />
           ))}
         </ul>
       ) : (
