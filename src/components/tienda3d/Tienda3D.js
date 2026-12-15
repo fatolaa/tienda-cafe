@@ -125,9 +125,11 @@ function Recorrido({ lugares, actual, irA, paso, movil, ayuda, desviada, alCentr
         </nav>
         <Flecha direccion={1} onClick={() => paso(1)} />
       </div>
-      <p className="text-center text-xs text-fondo/80 [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">
-        {i + 1} de {lugares.length}
-      </p>
+      {i >= 0 && (
+        <p className="text-center text-xs text-fondo/80 [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">
+          {i + 1} de {lugares.length}
+        </p>
+      )}
     </div>
   );
 }
@@ -342,7 +344,9 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
   }, []);
 
   const lista = useMemo(() => estaciones(secciones, vertical), [secciones, vertical]);
-  const recorrido = lista.filter((e) => e.id !== "afuera"); // los botones de abajo
+  // Botones de abajo: solo las repisas y los destacados. A la caja se va con el botón de arriba,
+  // y la entrada es solo donde se aparece al entrar (pedido de Fabian, 2026-12-15).
+  const recorrido = lista.filter((e) => !["afuera", "entrada", "caja"].includes(e.id));
   const destino = lista.find((e) => e.id === actual) ?? lista[0];
 
   const llegar = useCallback(() => {
@@ -369,7 +373,8 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
 
   function paso(direccion) {
     const i = recorrido.findIndex((e) => e.id === actual);
-    const siguiente = recorrido[(i + direccion + recorrido.length) % recorrido.length];
+    // desde la entrada o la caja (que no están en los botones), la flecha lleva al primer o último lugar
+    const siguiente = i < 0 ? recorrido[direccion > 0 ? 0 : recorrido.length - 1] : recorrido[(i + direccion + recorrido.length) % recorrido.length];
     irA(siguiente.id);
   }
 
@@ -430,20 +435,26 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
 
       {/* barra de arriba */}
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-3 sm:p-5">
-        <Link href="/" className={`pointer-events-auto flex items-center gap-2 rounded-full px-4 py-2.5 ${vidrio}`}>
+        <Link href="/" aria-label={`${tienda.nombre}, ir a la portada`} className={`pointer-events-auto flex items-center gap-2 rounded-full px-4 py-2.5 ${vidrio}`}>
           <Cumbre className="size-5 text-acento" />
-          <span className="font-titulo text-[15px]">{tienda.nombre}</span>
+          <span className="hidden font-titulo text-[15px] min-[420px]:inline">{tienda.nombre}</span>
         </Link>
         <div className="pointer-events-auto flex items-center gap-2">
           <Link href="/cafes" aria-label="Ver como lista" className={`flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm ${vidrio}`}>
             <IconoLista />
             <span className="hidden sm:inline">Ver como lista</span>
           </Link>
-          <button type="button" onClick={() => adentro && irA("caja")} aria-label={`Carrito, ${unidades} productos`} className={`relative flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm ${vidrio}`}>
+          {/* lleva a la caja: ahí se ve el carrito y se envía el pedido */}
+          <button
+            type="button"
+            onClick={() => adentro && irA("caja")}
+            aria-label={`Ir a pagar en caja, ${unidades} productos en el carrito`}
+            className="relative flex items-center gap-2 rounded-full bg-acento px-4 py-2.5 text-sm font-semibold text-texto shadow-lg ring-1 ring-texto/10 transition hover:bg-acento-suave"
+          >
             <IconoCarrito className="size-5" />
-            <span className="hidden sm:inline">Mi bolsa</span>
+            <span>Pagar en caja</span>
             {unidades > 0 && (
-              <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-acento text-[11px] font-bold text-texto">{unidades}</span>
+              <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-texto text-[11px] font-bold text-fondo">{unidades}</span>
             )}
           </button>
         </div>
