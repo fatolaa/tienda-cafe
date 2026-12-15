@@ -76,7 +76,7 @@ function Iluminacion() {
   );
 }
 
-export default function Escena({ nombre, secciones, destacados, abierta, seleccion, destino, alLlegar, giro, alTocarBolsa, alTocarCaja, movil, vertical, bolsas, volando, alAterrizar, alListo }) {
+export default function Escena({ nombre, secciones, destacados, abierta, seleccion, destino, alLlegar, giro, alTocarBolsa, alTocarCaja, movil, vertical, bolsas, volando, alAterrizar, alListo, mirarLibre, centrar, alDesviar }) {
   // Calidad automática: 2 alta, 1 media, 0 baja. Si la computadora no llega a dibujar fluido, baja sola.
   const maxima = movil ? 1 : 2;
   const [calidad, setCalidad] = useState(1);
@@ -128,7 +128,7 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
         <boxGeometry args={[3.5, 1.4, 0.85]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      <Camara destino={destino} alLlegar={alLlegar} sosteniendo={!!seleccion} giroBolsa={giro} />
+      <Camara destino={destino} alLlegar={alLlegar} sosteniendo={!!seleccion} giroBolsa={giro} libre={mirarLibre} centrar={centrar} alDesviar={alDesviar} />
       {/* va después de la cámara para seguirla en el mismo cuadro */}
       <Carrito3D bolsas={bolsas} volando={volando} alAterrizar={alAterrizar} vertical={vertical} movil={movil} />
       {/* acabado de cine: sombras de contacto en rincones, brillo suave de las luces y bordes oscurecidos */}
