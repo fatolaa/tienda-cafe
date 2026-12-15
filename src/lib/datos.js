@@ -23,6 +23,9 @@ export function filaACafe(f) {
     tamanos: (f.tamanos ?? []).map((t) => ({ peso: String(t.peso), precio: Number(t.precio) })),
     descuento: f.descuento ?? 0,
     fotoUrl: f.foto_url,
+    // Fotos de la bolsa para la tienda 3D (frente y atrás); sin ellas se dibuja la etiqueta.
+    fotoFrenteUrl: f.foto_frente_url ?? null,
+    fotoAtrasUrl: f.foto_atras_url ?? null,
     color: f.color,
     destacado: f.destacado,
     agotado: f.agotado,
@@ -31,7 +34,7 @@ export function filaACafe(f) {
 }
 
 const respaldo = () =>
-  cafesRespaldo.map((c) => ({ ...c, id: c.slug, descuento: 0, fotoUrl: null, agotado: false, publicado: true }));
+  cafesRespaldo.map((c) => ({ ...c, id: c.slug, descuento: 0, fotoUrl: null, fotoFrenteUrl: null, fotoAtrasUrl: null, agotado: false, publicado: true }));
 
 export const obtenerCafes = cache(async () => {
   const supabase = clientePublico();

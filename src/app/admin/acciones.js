@@ -119,6 +119,14 @@ function leerFormularioCafe(datos) {
 
 const tiposFoto = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
+// Las tres fotos de un café: la principal (tienda normal) y la bolsa de frente y de atrás (tienda 3D).
+// campo del formulario, casilla para quitarla y columna de la base de datos.
+const fotosCafe = [
+  { campo: "foto", quitar: "quitar_foto", columna: "foto_url", sufijo: "" },
+  { campo: "foto_frente", quitar: "quitar_foto_frente", columna: "foto_frente_url", sufijo: "-frente" },
+  { campo: "foto_atras", quitar: "quitar_foto_atras", columna: "foto_atras_url", sufijo: "-atras" },
+];
+
 // Sube la foto elegida y devuelve su dirección pública (o null si no se eligió ninguna).
 async function subirFoto(supabase, archivo, slug) {
   if (!archivo || typeof archivo === "string" || archivo.size === 0) return { url: null };
@@ -143,27 +151,38 @@ export async function guardarCafe(_estado, datos) {
 
   let anterior = null;
   if (id) {
-    const { data } = await supabase.from("cafes").select("slug, foto_url").eq("id", id).maybeSingle();
+    const { data } = await supabase.from("cafes").select("*").eq("id", id).maybeSingle();
     if (!data) return { error: "Este café ya no existe." };
     anterior = data;
   }
   const slug = anterior?.slug ?? (await slugLibre(supabase, fila.nombre));
 
-  const foto = await subirFoto(supabase, datos.get("foto"), slug);
-  if (foto.error) return { error: foto.error };
-  if (foto.url) fila.foto_url = foto.url;
-  else if (datos.get("quitar_foto") === "on") fila.foto_url = null;
+  const subidas = [];
+  for (const f of fotosCafe) {
+    const foto = await subirFoto(supabase, datos.get(f.campo), `${slug}${f.sufijo}`);
+    if (foto.error) {
+      for (const url of subidas) await borrarFoto(supabase, url);
+      return { error: foto.error };
+    }
+    if (foto.url) {
+      fila[f.columna] = foto.url;
+      subidas.push(foto.url);
+    } else if (datos.get(f.quitar) === "on") fila[f.columna] = null;
+  }
 
   const consulta = id
     ? supabase.from("cafes").update(fila).eq("id", id)
     : supabase.from("cafes").insert({ ...fila, slug, orden: Date.now() % 1000000000 });
   const { error: errorGuardar } = await consulta;
   if (errorGuardar) {
-    if (foto.url) await borrarFoto(supabase, foto.url);
+    for (const url of subidas) await borrarFoto(supabase, url);
     return { error: "No se pudo guardar. Revisa los datos e intenta de nuevo." };
   }
-  if (anterior?.foto_url && "foto_url" in fila && fila.foto_url !== anterior.foto_url) {
-    await borrarFoto(supabase, anterior.foto_url);
+  // Las fotos reemplazadas o quitadas se borran del depósito.
+  for (const { columna } of fotosCafe) {
+    if (anterior?.[columna] && columna in fila && fila[columna] !== anterior[columna]) {
+      await borrarFoto(supabase, anterior[columna]);
+    }
   }
 
   actualizarTienda();
@@ -173,9 +192,9 @@ export async function guardarCafe(_estado, datos) {
 export async function borrarCafe(datos) {
   const { supabase } = await exigirAdmin();
   const id = texto(datos, "id");
-  const { data } = await supabase.from("cafes").select("foto_url").eq("id", id).maybeSingle();
+  const { data } = await supabase.from("cafes").select("*").eq("id", id).maybeSingle();
   await supabase.from("cafes").delete().eq("id", id);
-  if (data?.foto_url) await borrarFoto(supabase, data.foto_url);
+  for (const { columna } of fotosCafe) if (data?.[columna]) await borrarFoto(supabase, data[columna]);
   actualizarTienda();
   redirect("/admin?ok=borrado");
 }

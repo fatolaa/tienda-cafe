@@ -42,3 +42,6 @@ y créale el usuario en Authentication → Users.
    insert into public.encargados_pedidos (email) values ('encargado@ejemplo.com');
    ```
    Para quitarle el acceso: `delete from public.encargados_pedidos where email = 'encargado@ejemplo.com';`
+
+## Fotos de la bolsa para la tienda 3D
+En **SQL Editor**, corre `migrations/20261215200000_fotos_bolsa_3d.sql` (una sola vez). Después, en el panel, cada café tiene "Frente de la bolsa" y "Atrás de la bolsa".
