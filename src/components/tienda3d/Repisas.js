@@ -32,7 +32,7 @@ function Precio({ cafe, ...props }) {
   const mapa = useMemo(() => texturaPrecio(cafe), [cafe]);
   return (
     <mesh {...props}>
-      <planeGeometry args={[0.2, 0.075]} />
+      <planeGeometry args={[0.24, 0.09]} />
       <meshStandardMaterial map={mapa} roughness={0.7} />
     </mesh>
   );
@@ -112,7 +112,7 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
         })
       )}
       {seccion.ubicados.map((u) => (
-        <Precio key={`p${u.cafe.slug}`} cafe={u.cafe} position={[u.x, niveles[u.nivel] - 0.045, prof / 2 + 0.002]} />
+        <Precio key={`p${u.cafe.slug}`} cafe={u.cafe} position={[u.x, niveles[u.nivel] - 0.052, prof / 2 + 0.002]} />
       ))}
       {seccion.libres.map((l, i) => (
         <Adorno key={`a${i}`} tipo={(i + seccion.marca.length) % 3} m={m} x={l.x} y={niveles[l.nivel]} />
