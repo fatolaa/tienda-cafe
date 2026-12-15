@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TarjetaCafe from "@/components/TarjetaCafe";
+import { IconoCubo } from "@/components/Iconos";
 import RecorridoCafe from "@/components/portada/RecorridoCafe";
 import { marcasDe } from "@/lib/cafes";
 import { obtenerAjustes, obtenerCafes } from "@/lib/datos";
@@ -47,6 +48,29 @@ export default async function Inicio() {
         </div>
       </section>
 
+      {/* Tienda 3D: una sorpresa para quien baja hasta aquí. Va al final, no en la primera pantalla,
+          para que la portada la recorran primero (pedido de Fabian, 2026-12-15). */}
+      <section className="mx-auto max-w-6xl px-5 pb-16 sm:pb-20">
+        <div className="flex flex-col gap-6 rounded-3xl bg-texto px-6 py-8 text-fondo sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-10">
+          <div className="flex items-start gap-4 sm:items-center sm:gap-6">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full ring-1 ring-fondo/30 sm:size-16">
+              <IconoCubo width={26} height={26} />
+            </span>
+            <div>
+              <h2 className="font-titulo text-2xl sm:text-3xl">Recorre la tienda en 3D</h2>
+              <p className="mt-2 max-w-md leading-relaxed text-fondo/75">
+                Entra a nuestro local virtual y elige tus cafés de las repisas, como en una tienda de verdad.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/tienda-3d"
+            className="inline-block shrink-0 self-start rounded-full bg-fondo px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento sm:self-center"
+          >
+            Entrar a la tienda 3D
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

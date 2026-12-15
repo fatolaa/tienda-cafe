@@ -9,7 +9,6 @@
 // con la cereza y los granos verdes.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { IconoCubo } from "@/components/Iconos";
 
 const etapas = [
   { nombre: "Tueste", alt: "Granos de café tostado" },
@@ -250,24 +249,12 @@ export default function RecorridoCafe({ ciudad }) {
                 Elige tu café, el tamaño y la molienda. Te lo llevamos a casa en{" "}
                 {ciudad}.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-7">
+              <div className="mt-5 sm:mt-7">
                 <Link
                   href="/cafes"
                   className="inline-block rounded-full bg-acento px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento-suave"
                 >
                   Ver todos los cafés
-                </Link>
-                {/* La tienda normal es la principal; la 3D es una experiencia extra para quien quiera. */}
-                <Link
-                  href="/tienda-3d"
-                  className="group inline-flex items-center gap-2 rounded-full py-2 font-medium text-texto"
-                >
-                  <span className="grid size-9 place-items-center rounded-full ring-1 ring-texto/25 transition-colors group-hover:bg-texto group-hover:text-fondo">
-                    <IconoCubo width={18} height={18} />
-                  </span>
-                  <span className="underline decoration-texto/30 decoration-1 underline-offset-4 group-hover:decoration-texto">
-                    Recorrer la tienda en 3D
-                  </span>
                 </Link>
               </div>
             </div>
