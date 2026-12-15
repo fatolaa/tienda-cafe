@@ -31,3 +31,13 @@ Con Docker: `npx supabase start`, copia `.env.example` a `.env.local` con los da
 insert into public.administradores (email) values ('otra-persona@ejemplo.com');
 ```
 y créale el usuario en Authentication → Users.
+
+## Pedidos y encargados de pedidos
+1. En **SQL Editor**, corre todo el archivo `migrations/20261215120000_pedidos.sql` (una sola vez).
+2. Los pedidos se ven en `/pedidos` (los administradores también llegan desde el panel, enlace "Pedidos").
+3. Para que otra persona atienda pedidos SIN poder cambiar cafés, precios ni ajustes: créale el usuario en
+   **Authentication → Users** y corre:
+   ```sql
+   insert into public.encargados_pedidos (email) values ('encargado@ejemplo.com');
+   ```
+   Para quitarle el acceso: `delete from public.encargados_pedidos where email = 'encargado@ejemplo.com';`

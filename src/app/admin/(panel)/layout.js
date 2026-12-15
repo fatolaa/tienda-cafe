@@ -12,6 +12,11 @@ export default async function LayoutPanel({ children }) {
     .from("resenas")
     .select("id", { count: "exact", head: true })
     .eq("aprobada", false);
+  // Pedidos nuevos (el área de pedidos está aparte, en /pedidos).
+  const { count: pedidosNuevos } = await supabase
+    .from("pedidos")
+    .select("numero", { count: "exact", head: true })
+    .eq("estado", "nuevo");
   return (
     <div className="min-h-screen bg-superficie">
       <header className="sticky top-0 z-20 bg-texto text-fondo">
@@ -26,6 +31,12 @@ export default async function LayoutPanel({ children }) {
               )}
             </Link>
             <Link href="/admin/ajustes" className="hover:text-acento">Ajustes</Link>
+            <Link href="/pedidos" className="flex items-center gap-1.5 hover:text-acento">
+              Pedidos
+              {pedidosNuevos > 0 && (
+                <span className="rounded-full bg-acento px-1.5 text-xs font-bold leading-5 text-texto">{pedidosNuevos}</span>
+              )}
+            </Link>
             <a href="/" target="_blank" rel="noopener noreferrer" className="hover:text-acento">Ver tienda ↗</a>
           </nav>
           <form action={salir} className="ml-auto flex items-center gap-3 text-sm">

@@ -1,6 +1,8 @@
 "use client";
 
 // Lista del carrito: cambiar cantidades, quitar productos y enviar el pedido completo por WhatsApp.
+// Al enviar, el pedido se guarda primero en la base de datos (con precios calculados por la tienda)
+// y el mensaje de WhatsApp lleva su número: así el pedido real no depende del texto del mensaje.
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -8,6 +10,8 @@ import { IconoWhatsApp } from "@/components/Iconos";
 import FotoCafe from "@/components/FotoCafe";
 import { useCarrito } from "@/lib/carrito";
 import { formatoBs, enlaceWhatsApp } from "@/lib/formato";
+import { mensajePedido, numeroPedido } from "@/lib/pedidos";
+import { crearPedido } from "@/app/(tienda)/acciones";
 
 // El mapa solo se carga en el navegador (y recién cuando se abre el carrito).
 const MapaUbicacion = dynamic(() => import("@/components/MapaUbicacion"), {
@@ -17,26 +21,6 @@ const MapaUbicacion = dynamic(() => import("@/components/MapaUbicacion"), {
 
 // Los datos de entrega se recuerdan en este navegador para el próximo pedido.
 const CLAVE_ENTREGA = "entrega-v1";
-
-const enlaceMapa = ([lat, lng]) => `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
-
-// Arma el texto que llega al WhatsApp de la tienda.
-function armarMensaje(detalle, total, { nombre, entrega, ubicacion, referencia }) {
-  const lineas = detalle.map(
-    (l) => `• ${l.cantidad} x ${l.cafe.nombre} (${l.cafe.marca}), ${l.peso}, ${l.molienda.toLowerCase()}: ${formatoBs(l.subtotal)}`
-  );
-  return [
-    "Hola, quiero hacer este pedido:",
-    ...lineas,
-    `Total: ${formatoBs(total)}`,
-    nombre.trim() && `Nombre: ${nombre.trim()}`,
-    entrega.trim() && `Entrega en: ${entrega.trim()}`,
-    ubicacion && `Ubicación en el mapa: ${enlaceMapa(ubicacion)}`,
-    referencia.trim() && `Referencia: ${referencia.trim()}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
 
 function Cantidad({ valor, cambiar, nombre }) {
   return (
@@ -52,6 +36,9 @@ export default function VistaCarrito({ tienda }) {
   const { detalle, total, unidades, listo, cambiarCantidad, quitar, vaciar } = useCarrito();
   const [datos, setDatos] = useState({ nombre: "", entrega: "", referencia: "", ubicacion: null });
   const [recordados, setRecordados] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  // Pedido ya enviado: { numero, enlace } (número null si no se pudo guardar).
+  const [enviado, setEnviado] = useState(null);
   const cambiar = (campo, valor) => setDatos((d) => ({ ...d, [campo]: valor }));
 
   // Recupera los datos del último pedido y los guarda cuando cambian.
@@ -68,6 +55,8 @@ export default function VistaCarrito({ tienda }) {
 
   if (!listo) return <p className="mt-6 text-texto-suave">Cargando tu carrito…</p>;
 
+  if (enviado) return <PedidoEnviado {...enviado} />;
+
   if (detalle.length === 0) {
     return (
       <div className="mt-8 border-y border-borde py-12 text-center">
@@ -79,7 +68,36 @@ export default function VistaCarrito({ tienda }) {
     );
   }
 
-  const mensaje = armarMensaje(detalle, total, datos);
+  async function enviar() {
+    setEnviando(true);
+    // La pestaña de WhatsApp se abre ya (al tocar), si no el navegador la bloquea por llegar tarde.
+    const ventana = window.open("", "_blank");
+    const lineas = detalle.map(({ slug, peso, molienda, cantidad }) => ({ slug, peso, molienda, cantidad }));
+    let pedido = null;
+    try {
+      ({ pedido } = await crearPedido(lineas, datos));
+    } catch {
+      // Sin conexión con el servidor: se manda el mensaje sin número.
+    }
+    // Si no se pudo guardar, el mensaje se arma igual con los datos del carrito (sin número).
+    const [lat, lng] = datos.ubicacion ?? [null, null];
+    const texto = mensajePedido(
+      pedido ?? {
+        productos: detalle.map((l) => ({ ...l, nombre: l.cafe.nombre, marca: l.cafe.marca })),
+        total,
+        ...datos,
+        lat,
+        lng,
+      }
+    );
+    const enlace = enlaceWhatsApp(tienda.whatsapp, texto);
+    if (ventana) ventana.location.href = enlace;
+    else window.location.href = enlace;
+    setEnviado({ numero: pedido?.numero ?? null, enlace });
+    setEnviando(false);
+    vaciar();
+    window.scrollTo({ top: 0 });
+  }
 
   return (
     <div className="mt-8 grid gap-8 md:grid-cols-[1fr_360px]">
@@ -150,20 +168,51 @@ export default function VistaCarrito({ tienda }) {
           </label>
         </div>
 
-        <a
-          href={enlaceWhatsApp(tienda.whatsapp, mensaje)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-full bg-texto px-5 py-4 text-center font-semibold text-fondo transition hover:bg-salvia"
+        <button
+          type="button"
+          onClick={enviar}
+          disabled={enviando}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-texto px-5 py-4 text-center font-semibold text-fondo transition hover:bg-salvia disabled:opacity-60"
         >
           <IconoWhatsApp />
-          Enviar por WhatsApp
-        </a>
+          {enviando ? "Registrando tu pedido…" : "Enviar pedido por WhatsApp"}
+        </button>
         <div className="flex justify-between text-sm">
           <Link href="/cafes" className="font-semibold text-acento-fuerte hover:underline">Seguir comprando</Link>
           <button type="button" onClick={vaciar} className="text-texto-suave hover:underline">Vaciar carrito</button>
         </div>
       </aside>
+    </div>
+  );
+}
+
+// Después de enviar: número del pedido y un enlace por si WhatsApp no se abrió.
+function PedidoEnviado({ numero, enlace }) {
+  return (
+    <div className="mx-auto mt-8 max-w-lg border-y border-borde py-12 text-center">
+      {numero ? (
+        <>
+          <p className="text-texto-suave">Tu pedido quedó registrado con el número</p>
+          <p className="mt-1 font-titulo text-5xl">{numeroPedido(numero)}</p>
+        </>
+      ) : (
+        <p className="font-titulo text-3xl">¡Gracias por tu pedido!</p>
+      )}
+      <p className="mt-4">
+        Solo falta que toques <strong>Enviar</strong> en WhatsApp. Te confirmaremos el pedido y el costo de envío por ahí.
+      </p>
+      <a
+        href={enlace}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-6 inline-flex items-center gap-2 rounded-full bg-texto px-6 py-3 font-semibold text-fondo hover:bg-salvia"
+      >
+        <IconoWhatsApp />
+        Abrir WhatsApp de nuevo
+      </a>
+      <Link href="/cafes" className="mt-4 block text-sm font-semibold text-acento-fuerte hover:underline">
+        Seguir viendo cafés
+      </Link>
     </div>
   );
 }
