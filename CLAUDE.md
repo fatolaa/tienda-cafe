@@ -12,7 +12,7 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | --- | --- |
 | Portada: hero, destacados, cómo comprar | Hero y destacados hechos. "Cómo comprar" quitado del menú, pie y portada a pedido de Fabian (2026-12-08) |
 | Tarjeta de producto: foto, marca, nombre, notas, precio "desde" | Hecho |
-| Ficha con variantes (tamaño y molienda) y precio que cambia | Hecho |
+| Ficha con variantes (tamaño y molienda) y precio que cambia | Hecho. Solo botón "Agregar al carrito": el de "Pedir por WhatsApp" se quitó para que todo pedido pase por el carrito y deje nombre y ubicación (pedido de Fabian, 2026-12-15). En cafés agotados queda "Avísenme cuando vuelva" por WhatsApp |
 | Tabla de características (origen, altura, proceso, variedad, tueste, notas, puntaje) | Hecho |
 | Filtros del catálogo y orden | Hecho: marca, tueste, origen, precio máximo y orden, guardados en la URL. Diseño (2026-12-08, Fabian lo pidió más llamativo): panel verde oscuro con buscador grande y botones (píldoras) de marca y tueste, que se ponen lima al elegirlos; origen, precio y orden como listas en píldora; filtros activos como etiquetas con "x". El botón flotante "Filtros" se quitó a pedido de Fabian (2026-12-11). Molienda no aplica (todos los cafés se muelen a pedido) |
 | Barra superior de anuncios | Quitada a pedido de Fabian (2026-11-24) |

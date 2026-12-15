@@ -42,7 +42,6 @@ export default function SelectorCompra({ cafe, tienda, alAgregar }) {
   const precioLista = cafe.tamanos.find((t) => t.peso === peso)?.precio ?? 0;
   const precio = precioFinal(cafe, precioLista);
   const total = precio * cantidad;
-  const mensaje = `Hola, quiero pedir ${cantidad} x ${cafe.nombre} (${cafe.marca}), ${peso}, ${molienda.toLowerCase()}. Total: ${formatoBs(total)}.`;
 
   function agregarAlCarrito() {
     const linea = { slug: cafe.slug, peso, molienda, cantidad };
@@ -94,26 +93,15 @@ export default function SelectorCompra({ cafe, tienda, alAgregar }) {
         <span className="text-texto-suave">Total</span>
         <span className="text-xl font-semibold tabular-nums">{formatoBs(total)}</span>
       </div>
-      {/* Dos formas de comprar, con el mismo tamaño y peso visual. */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <button
-          type="button"
-          onClick={agregarAlCarrito}
-          className="flex items-center justify-center gap-2 rounded-full bg-acento px-5 py-4 font-semibold text-texto transition hover:bg-acento-suave"
-        >
-          <IconoCarrito />
-          Agregar al carrito
-        </button>
-        <a
-          href={enlaceWhatsApp(tienda.whatsapp, mensaje)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-full bg-texto px-5 py-4 font-semibold text-fondo transition hover:bg-salvia"
-        >
-          <IconoWhatsApp />
-          Pedir por WhatsApp
-        </a>
-      </div>
+      {/* Una sola forma de comprar: todo pasa por el carrito, donde se piden el nombre y la ubicación de entrega. */}
+      <button
+        type="button"
+        onClick={agregarAlCarrito}
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-acento px-5 py-4 font-semibold text-texto transition hover:bg-acento-suave"
+      >
+        <IconoCarrito />
+        Agregar al carrito
+      </button>
       {agregado && (
         <p role="status" className="flex flex-wrap items-center justify-between gap-2 bg-superficie px-4 py-3">
           <span>Agregado al carrito.</span>

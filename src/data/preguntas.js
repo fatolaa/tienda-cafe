@@ -7,7 +7,7 @@ export const armarPreguntas = (tienda) => [
     items: [
       {
         pregunta: "¿Cómo hago un pedido?",
-        respuesta: `Elige tu café, el tamaño y la molienda, y agrégalo al carrito. Desde el carrito envías el pedido completo por WhatsApp y te respondemos para confirmar. También puedes pedir un solo café con el botón "Pedir por WhatsApp" de cada ficha.`,
+        respuesta: `Elige tu café, el tamaño y la molienda, y agrégalo al carrito. Desde el carrito envías el pedido completo por WhatsApp y te respondemos para confirmar. Aunque pidas un solo café, el pedido pasa por el carrito para que nos dejes tu nombre y dónde entregarlo.`,
       },
       {
         pregunta: "¿Necesito crear una cuenta?",
