@@ -4,7 +4,7 @@
 // cuando el pedido tiene varios productos, para que se lea como un solo pedido.
 import ExcelJS from "exceljs";
 import { exigirEncargado } from "@/lib/admin";
-import { enlaceMapa, nombreEstado, numeroPedido } from "@/lib/pedidos";
+import { enlaceMapa, nombreEstado, nombrePedido } from "@/lib/pedidos";
 
 export const runtime = "nodejs";
 
@@ -55,7 +55,7 @@ export async function GET() {
     const primera = hoja.rowCount + 1;
     for (const l of p.productos) {
       hoja.addRow([
-        numeroPedido(p.numero),
+        nombrePedido(p),
         fecha(p.creado_en),
         nombreEstado(p.estado),
         p.nombre,
