@@ -38,3 +38,12 @@ export async function cambiarEstadoPedido(datos) {
   await supabase.from("pedidos").update({ estado }).eq("numero", Number(texto(datos, "numero")));
   revalidatePath("/pedidos");
 }
+
+// Borrar un pedido: solo administradores (para pedidos de prueba o falsos). La base de datos
+// también lo impide a los encargados: su regla de borrado exige es_admin().
+export async function eliminarPedido(datos) {
+  const { supabase, esAdmin } = await exigirEncargado();
+  if (!esAdmin) return;
+  await supabase.from("pedidos").delete().eq("numero", Number(texto(datos, "numero")));
+  revalidatePath("/pedidos");
+}
