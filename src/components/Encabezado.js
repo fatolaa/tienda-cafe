@@ -52,7 +52,7 @@ export default function Encabezado({ nombre, marcas, tienda }) {
           {nombre}
         </Link>
 
-        <nav className="hidden items-center gap-7 text-[15px] md:flex">
+        <nav className="hidden items-center gap-7 whitespace-nowrap text-[15px] md:flex">
           <Link href="/cafes" className="hover:text-acento-fuerte">Todos los cafés</Link>
           <div className="group relative">
             <button type="button" className="hover:text-acento-fuerte" aria-haspopup="true">
@@ -72,6 +72,7 @@ export default function Encabezado({ nombre, marcas, tienda }) {
             </ul>
           </div>
           <Link href="/preguntas-frecuentes" className="hover:text-acento-fuerte">Preguntas</Link>
+          <Link href="/tienda-3d" className="hidden hover:text-acento-fuerte lg:inline">Tienda 3D</Link>
         </nav>
 
         <Busqueda className="ml-auto hidden w-64 md:block" />
@@ -110,6 +111,7 @@ export default function Encabezado({ nombre, marcas, tienda }) {
               </Link>
             ))}
             <Link href="/preguntas-frecuentes" onClick={cerrar} className="py-2">Preguntas frecuentes</Link>
+            <Link href="/tienda-3d" onClick={cerrar} className="py-2">Tienda 3D</Link>
           </nav>
           <RedesSociales tienda={tienda} className="mt-5" claseBoton="ring-1 ring-borde hover:bg-superficie" />
         </div>
