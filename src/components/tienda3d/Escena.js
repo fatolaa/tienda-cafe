@@ -64,14 +64,12 @@ function BolsaEnMano({ seleccion, giro, movil }) {
 }
 
 function Iluminacion() {
-  // Reflejos suaves (como ventanas y lámparas), sin descargar imágenes de afuera.
+  // Luz de ambiente tomada de una foto 360° de un interior real (Poly Haven, libre de uso, 380 KB):
+  // da reflejos y sombras suaves como en una foto. Encima, las ventanas y lámparas del local.
   return (
-    <Environment resolution={128} frames={1}>
-      <color attach="background" args={["#6b5a4a"]} />
-      <Lightformer intensity={2.2} color="#fff4e2" position={[0, 5, -5]} rotation-x={Math.PI / 2} scale={[8, 10, 1]} />
-      <Lightformer intensity={1.2} color="#e9f0ff" position={[0, 2, 6]} scale={[6, 3, 1]} />
-      <Lightformer intensity={0.6} color="#ffe1b8" position={[-5, 2, -5]} rotation-y={Math.PI / 2} scale={[10, 2, 1]} />
-      <Lightformer intensity={0.6} color="#ffe1b8" position={[5, 2, -5]} rotation-y={-Math.PI / 2} scale={[10, 2, 1]} />
+    <Environment files="/tienda3d/interior.hdr" resolution={256} frames={1} environmentIntensity={0.6}>
+      <Lightformer intensity={1.1} color="#fff4e2" position={[0, 5, -5]} rotation-x={Math.PI / 2} scale={[8, 10, 1]} />
+      <Lightformer intensity={0.9} color="#eef3ff" position={[0, 2, 6]} scale={[6, 3, 1]} />
     </Environment>
   );
 }
@@ -91,8 +89,9 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
         // La tienda no se mueve: las sombras se calculan una vez (y mientras se abre la puerta), no en cada cuadro.
         gl.shadowMap.autoUpdate = false;
         gl.shadowMap.needsUpdate = true;
-        gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
+        // Tono de cámara de fotos (AgX): colores naturales, sin el aspecto saturado de dibujo animado.
+        gl.toneMapping = THREE.AgXToneMapping;
+        gl.toneMappingExposure = 0.95;
         requestAnimationFrame(() => alListo?.());
       }}
       style={{ touchAction: "none" }}
@@ -135,7 +134,8 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
       {/* (en calidad baja se apagan para que todo vaya fluido) */}
       {calidad > 0 && (
         <EffectComposer multisampling={0} enableNormalPass={false}>
-          {calidad === 2 ? <N8AO aoRadius={0.6} distanceFalloff={0.6} intensity={2.2} quality="performance" halfRes /> : <></>}
+          {/* sombra en rincones y bajo los objetos: en PC desde calidad media (si va lento, se apaga sola) */}
+          {calidad === 2 || (calidad === 1 && !movil) ? <N8AO aoRadius={0.6} distanceFalloff={0.6} intensity={2.2} quality="performance" halfRes /> : <></>}
           <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.95} levels={5} />
           <Vignette offset={0.3} darkness={0.55} />
           <SMAA />

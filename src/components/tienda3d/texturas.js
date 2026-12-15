@@ -45,58 +45,167 @@ function azar(semilla) {
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
 
-// Tablas de madera: vetas finas y tablas de tonos un poco distintos.
-export function texturaMadera({ base = "#8a6243", tablas = 6, semilla = 7, repetir = [1, 1], vertical = false } = {}) {
-  const [c, x] = lienzo(512, 512);
-  const r = azar(semilla);
-  const alto = 512 / tablas;
-  for (let i = 0; i < tablas; i++) {
-    const tono = new THREE.Color(base).offsetHSL(0, (r() - 0.5) * 0.06, (r() - 0.5) * 0.08);
-    x.fillStyle = `#${tono.getHexString()}`;
-    x.fillRect(0, i * alto, 512, alto);
-    // vetas
-    for (let v = 0; v < 26; v++) {
-      const y = i * alto + r() * alto;
-      x.strokeStyle = `rgba(40,22,10,${0.05 + r() * 0.12})`;
-      x.lineWidth = 0.6 + r() * 1.6;
-      x.beginPath();
-      x.moveTo(0, y);
-      for (let px = 0; px <= 512; px += 32) x.lineTo(px, y + Math.sin(px / (40 + r() * 60) + v) * (1 + r() * 3));
-      x.stroke();
+// Relieve (normal map) a partir de un lienzo: lo oscuro se hunde (juntas, vetas, poros).
+// Así la luz marca las juntas y la veta como en una madera o un yeso de verdad, sin descargar imágenes.
+function relieveDe(c, fuerza = 2, repetir) {
+  const w = c.width, h = c.height;
+  const datos = c.getContext("2d").getImageData(0, 0, w, h).data;
+  const alto = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) alto[i] = (datos[i * 4] * 0.3 + datos[i * 4 + 1] * 0.59 + datos[i * 4 + 2] * 0.11) / 255;
+  const [n, x] = lienzo(w, h);
+  const img = x.createImageData(w, h);
+  const a = (px, py) => alto[((py + h) % h) * w + ((px + w) % w)];
+  for (let py = 0; py < h; py++) {
+    for (let px = 0; px < w; px++) {
+      const dx = (a(px + 1, py) - a(px - 1, py)) * fuerza;
+      const dy = (a(px, py + 1) - a(px, py - 1)) * fuerza;
+      const largo = Math.hypot(dx, dy, 1);
+      const i = (py * w + px) * 4;
+      img.data[i] = ((-dx / largo) * 0.5 + 0.5) * 255;
+      img.data[i + 1] = ((dy / largo) * 0.5 + 0.5) * 255;
+      img.data[i + 2] = ((1 / largo) * 0.5 + 0.5) * 255;
+      img.data[i + 3] = 255;
     }
-    // nudo ocasional
-    if (r() > 0.6) {
-      x.fillStyle = "rgba(50,28,12,0.35)";
-      x.beginPath();
-      x.ellipse(r() * 512, i * alto + alto / 2, 9 + r() * 8, 4 + r() * 3, 0, 0, Math.PI * 2);
-      x.fill();
-    }
-    // junta entre tablas y cortes a lo largo
-    x.fillStyle = "rgba(25,14,6,0.55)";
-    x.fillRect(0, i * alto, 512, 2);
-    x.fillRect(((i * 211) % 400) + 40, i * alto, 2, alto);
   }
-  if (vertical) {
-    const [c2, x2] = lienzo(512, 512);
-    x2.translate(256, 256);
-    x2.rotate(Math.PI / 2);
-    x2.drawImage(c, -256, -256);
-    return textura(c2, { repetir });
-  }
-  return textura(c, { repetir });
+  x.putImageData(img, 0, 0);
+  const t = textura(n, { repetir });
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
 }
 
-// Pared de yeso blanco con textura muy leve (no un blanco plano de computadora).
-export function texturaYeso({ base = "#f3f1ea", repetir = [2, 1] } = {}) {
-  const [c, x] = lienzo(256, 256);
-  x.fillStyle = base;
-  x.fillRect(0, 0, 256, 256);
-  const r = azar(3);
-  for (let i = 0; i < 2600; i++) {
-    x.fillStyle = r() > 0.5 ? "rgba(0,0,0,0.035)" : "rgba(255,255,255,0.06)";
-    x.fillRect(r() * 256, r() * 256, 1 + r() * 3, 1 + r() * 3);
+// Aspereza: lo oscuro (juntas, poros) brilla menos que la superficie lustrada.
+function asperezaDe(c, { base = 0.5, variacion = 0.25 } = {}, repetir) {
+  const w = c.width, h = c.height;
+  const datos = c.getContext("2d").getImageData(0, 0, w, h).data;
+  const [r, x] = lienzo(w, h);
+  const img = x.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) {
+    const l = (datos[i * 4] + datos[i * 4 + 1] + datos[i * 4 + 2]) / 765;
+    const v = Math.min(1, Math.max(0, base + (0.5 - l) * variacion * 2)) * 255;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
   }
-  return textura(c, { repetir });
+  x.putImageData(img, 0, 0);
+  const t = textura(r, { repetir });
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
+
+// Tablas de madera: veta fina y continua (muchas líneas suaves, no rayas dibujadas),
+// tonos que cambian un poco entre tablas, poros y juntas hundidas.
+function lienzoMadera({ base, tablas, semilla, T = 512 }) {
+  const [c, x] = lienzo(T, T);
+  const k1 = T / 1024;
+  const r = azar(semilla);
+  const alto = T / tablas;
+  for (let i = 0; i < tablas; i++) {
+    const y0 = i * alto;
+    const tono = new THREE.Color(base).offsetHSL((r() - 0.5) * 0.01, (r() - 0.5) * 0.05, (r() - 0.5) * 0.07);
+    x.fillStyle = `#${tono.getHexString()}`;
+    x.fillRect(0, y0, T, alto);
+    // bandas anchas y suaves (anillos de crecimiento vistos de costado)
+    const fase = r() * 100;
+    for (let v = 0; v < 70; v++) {
+      const y = y0 + r() * alto;
+      const claro = r() > 0.5;
+      x.strokeStyle = claro ? `rgba(255,236,210,${0.025 + r() * 0.04})` : `rgba(45,25,12,${0.03 + r() * 0.07})`;
+      x.lineWidth = 1 + r() * (r() > 0.85 ? 7 : 2.5);
+      x.beginPath();
+      const amp = 0.5 + r() * 2.2;
+      const largo = 120 + r() * 260;
+      for (let px = -8; px <= T + 8; px += 16) {
+        const yy = y + Math.sin((px + fase * 10) / largo) * amp + Math.sin(px / 37 + v) * 0.4;
+        px < 0 ? x.moveTo(px, yy) : x.lineTo(px, yy);
+      }
+      x.stroke();
+    }
+    // poros: trazos cortitos a lo largo de la veta
+    for (let k = 0; k < 900 * k1; k++) {
+      x.fillStyle = `rgba(35,18,8,${0.06 + r() * 0.1})`;
+      x.fillRect(r() * T, y0 + r() * alto, (2 + r() * 9) * k1, 0.8 + r() * 0.8);
+    }
+    // nudo ocasional, chico y con aureola
+    if (r() > 0.75) {
+      const nx = r() * T, ny = y0 + alto * (0.3 + r() * 0.4);
+      for (let k = 6; k > 0; k--) {
+        x.strokeStyle = `rgba(55,30,14,${0.05 + (6 - k) * 0.025})`;
+        x.lineWidth = 1.4;
+        x.beginPath();
+        x.ellipse(nx, ny, (4 + k * 5) * k1, (2 + k * 1.6) * k1, 0, 0, Math.PI * 2);
+        x.stroke();
+      }
+    }
+    // junta entre tablas (hundida) y corte a lo largo
+    x.fillStyle = "rgba(20,11,5,0.45)";
+    x.fillRect(0, y0, T, 2);
+    x.fillStyle = "rgba(255,240,220,0.08)";
+    x.fillRect(0, y0 + 3, T, 2);
+    x.fillStyle = "rgba(20,11,5,0.4)";
+    x.fillRect((((i * 397) % 820) + 80) * k1, y0, 3, alto);
+  }
+  return c;
+}
+
+function girar(c) {
+  const [c2, x2] = lienzo(c.height, c.width);
+  x2.translate(c.height / 2, c.width / 2);
+  x2.rotate(Math.PI / 2);
+  x2.drawImage(c, -c.width / 2, -c.height / 2);
+  return c2;
+}
+
+const cacheMadera = new Map();
+// Material de madera completo: color, relieve y brillo. "brillo" 0 = mate, 1 = barnizada.
+export function materialMadera({ base = "#8a6243", tablas = 6, semilla = 7, repetir = [1, 1], vertical = false, brillo = 0.5, T = 512 } = {}) {
+  const clave = [base, tablas, semilla, repetir, vertical, brillo, T].join("|");
+  if (cacheMadera.has(clave)) return cacheMadera.get(clave);
+  let c = lienzoMadera({ base, tablas, semilla, T });
+  if (vertical) c = girar(c);
+  const mat = new THREE.MeshStandardMaterial({
+    map: textura(c, { repetir }),
+    normalMap: relieveDe(c, 3.2, repetir),
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    roughnessMap: asperezaDe(c, { base: 0.62 - brillo * 0.3, variacion: 0.3 }, repetir),
+    roughness: 1,
+  });
+  cacheMadera.set(clave, mat);
+  return mat;
+}
+
+// Solo el color de la madera (para quien necesite la textura sola).
+export function texturaMadera({ base = "#8a6243", tablas = 6, semilla = 7, repetir = [1, 1], vertical = false } = {}) {
+  return materialMadera({ base, tablas, semilla, repetir, vertical }).map;
+}
+
+// Pared de yeso pintado: manchas muy suaves y granito fino, con un relieve apenas visible.
+export function materialYeso({ base = "#efede6", repetir = [2, 1] } = {}) {
+  const [c, x] = lienzo(512, 512);
+  x.fillStyle = base;
+  x.fillRect(0, 0, 512, 512);
+  const r = azar(3);
+  // nubes suaves (pintura con rodillo)
+  for (let i = 0; i < 90; i++) {
+    const g = x.createRadialGradient(r() * 512, r() * 512, 0, r() * 512, r() * 512, 40 + r() * 120);
+    const oscuro = r() > 0.5;
+    g.addColorStop(0, oscuro ? "rgba(90,80,60,0.035)" : "rgba(255,255,255,0.05)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 512, 512);
+  }
+  for (let i = 0; i < 16000; i++) {
+    x.fillStyle = r() > 0.5 ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.07)";
+    x.fillRect(r() * 512, r() * 512, 1 + r() * 2, 1 + r() * 2);
+  }
+  return new THREE.MeshStandardMaterial({
+    map: textura(c, { repetir }),
+    normalMap: relieveDe(c, 4, repetir),
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    roughness: 0.92,
+  });
+}
+
+export function texturaYeso(opciones) {
+  return materialYeso(opciones).map;
 }
 
 // Ajusta un texto a un ancho máximo, partiéndolo en líneas.

@@ -49,8 +49,9 @@ export function materialesBolsa(cafe) {
   const clave = `${cafe.slug}|${cafe.color}|${cafe.nombre}|${cafe.marca}`;
   if (cacheMateriales.has(clave)) return cacheMateriales.get(clave);
   const color = new THREE.Color(cafe.color || "#354441");
-  const lado = new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.05 });
-  const frente = new THREE.MeshStandardMaterial({ map: texturaBolsa(cafe), roughness: 0.55, metalness: 0.04 });
+  // Papel mate con un leve brillo (como una bolsa de café real), no plástico.
+  const lado = new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0 });
+  const frente = new THREE.MeshStandardMaterial({ map: texturaBolsa(cafe), roughness: 0.66, metalness: 0 });
   const mats = [lado, frente];
   cacheMateriales.set(clave, mats);
   return mats;
