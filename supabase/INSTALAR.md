@@ -34,6 +34,7 @@ y créale el usuario en Authentication → Users.
 
 ## Pedidos y encargados de pedidos
 1. En **SQL Editor**, corre todo el archivo `migrations/20261215120000_pedidos.sql` (una sola vez).
+   Después corre también `migrations/20261215180000_codigo_pedido.sql`: cada pedido recibe un código al azar (por ejemplo `K7Q3MZ`) que es lo que ve el cliente, en lugar del número correlativo.
 2. Los pedidos se ven en `/pedidos` (los administradores también llegan desde el panel, enlace "Pedidos").
 3. Para que otra persona atienda pedidos SIN poder cambiar cafés, precios ni ajustes: créale el usuario en
    **Authentication → Users** y corre:

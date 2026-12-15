@@ -10,7 +10,7 @@ import { IconoWhatsApp } from "@/components/Iconos";
 import FotoCafe from "@/components/FotoCafe";
 import { useCarrito } from "@/lib/carrito";
 import { formatoBs, enlaceWhatsApp } from "@/lib/formato";
-import { mensajePedido, numeroPedido } from "@/lib/pedidos";
+import { mensajePedido } from "@/lib/pedidos";
 import { crearPedido } from "@/app/(tienda)/acciones";
 
 // El mapa solo se carga en el navegador (y recién cuando se abre el carrito).
@@ -37,7 +37,7 @@ export default function VistaCarrito({ tienda }) {
   const [datos, setDatos] = useState({ nombre: "", entrega: "", referencia: "", ubicacion: null });
   const [recordados, setRecordados] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  // Pedido ya enviado: { numero, enlace } (número null si no se pudo guardar).
+  // Pedido ya enviado: { codigo, enlace } (código null si no se pudo guardar).
   const [enviado, setEnviado] = useState(null);
   const cambiar = (campo, valor) => setDatos((d) => ({ ...d, [campo]: valor }));
 
@@ -93,7 +93,7 @@ export default function VistaCarrito({ tienda }) {
     const enlace = enlaceWhatsApp(tienda.whatsapp, texto);
     if (ventana) ventana.location.href = enlace;
     else window.location.href = enlace;
-    setEnviado({ numero: pedido?.numero ?? null, enlace });
+    setEnviado({ codigo: pedido?.codigo ?? null, enlace });
     setEnviando(false);
     vaciar();
     window.scrollTo({ top: 0 });
@@ -186,14 +186,14 @@ export default function VistaCarrito({ tienda }) {
   );
 }
 
-// Después de enviar: número del pedido y un enlace por si WhatsApp no se abrió.
-function PedidoEnviado({ numero, enlace }) {
+// Después de enviar: código del pedido y un enlace por si WhatsApp no se abrió.
+function PedidoEnviado({ codigo, enlace }) {
   return (
     <div className="mx-auto mt-8 max-w-lg border-y border-borde py-12 text-center">
-      {numero ? (
+      {codigo ? (
         <>
-          <p className="text-texto-suave">Tu pedido quedó registrado con el número</p>
-          <p className="mt-1 font-titulo text-5xl">{numeroPedido(numero)}</p>
+          <p className="text-texto-suave">Tu pedido quedó registrado con el código</p>
+          <p className="mt-1 font-titulo text-5xl tracking-wider">{codigo}</p>
         </>
       ) : (
         <p className="font-titulo text-3xl">¡Gracias por tu pedido!</p>

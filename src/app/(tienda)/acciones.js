@@ -42,7 +42,7 @@ export async function enviarResena(_estado, datos) {
 
 // Guarda el pedido del carrito. El cliente solo manda qué quiere; los precios y el total
 // los calcula la base de datos (función crear_pedido), así nadie puede cambiarlos.
-// Devuelve el pedido guardado, con su número, para armar el mensaje de WhatsApp.
+// Devuelve el pedido guardado, con su código, para armar el mensaje de WhatsApp.
 export async function crearPedido(lineas, datos) {
   const supabase = clientePublico();
   if (!supabase) return { sinGuardar: true };
@@ -66,5 +66,8 @@ export async function crearPedido(lineas, datos) {
     console.error("No se pudo guardar el pedido:", error.message);
     return { sinGuardar: true };
   }
-  return { pedido: data };
+  // El número correlativo se queda en el servidor: el navegador del cliente nunca lo ve
+  // (dejaría ver cuántos pedidos tiene la tienda).
+  const { numero, id, ...pedido } = data;
+  return { pedido };
 }

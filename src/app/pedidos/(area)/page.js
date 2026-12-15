@@ -5,7 +5,7 @@ import { Aviso } from "@/components/admin/Campos";
 import { cambiarEstadoPedido } from "@/app/pedidos/acciones";
 import { exigirEncargado } from "@/lib/admin";
 import { formatoBs } from "@/lib/formato";
-import { enlaceMapa, estadosPedido, nombreEstado, numeroPedido } from "@/lib/pedidos";
+import { enlaceMapa, estadosPedido, nombreEstado, nombrePedido } from "@/lib/pedidos";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +37,7 @@ function Pedido({ pedido }) {
   return (
     <li className="space-y-4 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-titulo text-2xl">{numeroPedido(pedido.numero)}</span>
+        <span className="font-titulo text-2xl">{nombrePedido(pedido)}</span>
         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${estiloEstado[pedido.estado]}`}>
           {nombreEstado(pedido.estado)}
         </span>
