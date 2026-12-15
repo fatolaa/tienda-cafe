@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import * as THREE from "three";
 import Bolsa, { BOLSA } from "./Bolsa";
 import { ESTANTE, MESA, aMundo } from "./plano";
-import { P, texturaLetrero, texturaMadera, texturaPrecio } from "./texturas";
+import { P, materialMadera, texturaLetrero, texturaPrecio } from "./texturas";
 import { Frasco, Gotero, Planta, Saco, Taza } from "./Local";
 
 const BOLSAS_POR_CAFE = 4;
@@ -15,10 +15,10 @@ const SEPARACION = 0.21;
 function useMateriales() {
   return useMemo(
     () => ({
-      madera: new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#7a5233", tablas: 3, semilla: 21 }), roughness: 0.5 }),
-      fondo: new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#4f3524", tablas: 7, semilla: 4, vertical: true }), roughness: 0.7 }),
+      madera: materialMadera({ base: "#76583f", tablas: 3, semilla: 21, brillo: 0.5 }),
+      fondo: materialMadera({ base: "#4e3a2c", tablas: 7, semilla: 4, vertical: true, brillo: 0.25 }),
       vidrio: new THREE.MeshStandardMaterial({ color: "#e6efec", roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.18, depthWrite: false }),
-      maderaClara: new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#b08560", tablas: 3, semilla: 5 }), roughness: 0.45 }),
+      maderaClara: materialMadera({ base: "#b0916f", tablas: 3, semilla: 5, brillo: 0.5 }),
       ceramica: new THREE.MeshStandardMaterial({ color: "#fbfaf5", roughness: 0.3 }),
       hoja: new THREE.MeshStandardMaterial({ color: "#46623a", roughness: 0.75 }),
       maceta: new THREE.MeshStandardMaterial({ color: "#b9a58a", roughness: 0.9 }),

@@ -6,7 +6,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { LOCAL, MESA, MOSTRADOR } from "./plano";
-import { P, texturaLetrero, texturaMadera, texturaMural, texturaYeso } from "./texturas";
+import { P, materialMadera, materialYeso, texturaLetrero, texturaMural } from "./texturas";
 
 const { ancho: A, fondo: F, alto: H, puerta: AP, altoPuerta: HP } = LOCAL;
 const GROSOR = 0.2;
@@ -21,13 +21,14 @@ function Caja({ pos, tam, mat, sombra = false, ...props }) {
 
 function useMateriales() {
   return useMemo(() => {
-    const piso = new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#7d5a3e", tablas: 8, repetir: [4.5, 4], vertical: true }), roughness: 0.42, metalness: 0 });
-    const yeso = new THREE.MeshStandardMaterial({ map: texturaYeso({ repetir: [4, 2] }), roughness: 0.95 });
-    const techo = new THREE.MeshStandardMaterial({ color: "#e4e1d8", roughness: 1 });
+    // Maderas en tonos naturales (roble y nogal), con veta, relieve y brillo de barniz.
+    const piso = materialMadera({ base: "#8f7257", tablas: 8, repetir: [4.5, 4], vertical: true, brillo: 0.6, T: 1024 });
+    const yeso = materialYeso({ repetir: [4, 2] });
+    const techo = new THREE.MeshStandardMaterial({ color: "#d9d5cb", roughness: 1 });
     const zocalo = new THREE.MeshStandardMaterial({ color: P.texto, roughness: 0.7 });
     const fachada = new THREE.MeshStandardMaterial({ color: P.texto, roughness: 0.8 });
-    const maderaOscura = new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#5e3f2a", tablas: 4, semilla: 11 }), roughness: 0.5 });
-    const maderaClara = new THREE.MeshStandardMaterial({ map: texturaMadera({ base: "#b08560", tablas: 3, semilla: 5 }), roughness: 0.45 });
+    const maderaOscura = materialMadera({ base: "#5a4232", tablas: 4, semilla: 11, brillo: 0.45 });
+    const maderaClara = materialMadera({ base: "#b0916f", tablas: 3, semilla: 5, brillo: 0.5 });
     // Vidrio simple (transparente). El vidrio "real" con refracción obliga a dibujar la tienda dos veces por cuadro.
     const vidrio = new THREE.MeshStandardMaterial({ color: "#e6efec", roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.18, depthWrite: false });
     const metal = new THREE.MeshStandardMaterial({ color: "#2f3533", roughness: 0.35, metalness: 0.8 });
@@ -357,14 +358,14 @@ export default function Local({ nombre, abierta, movil }) {
       <Saco pos={[-1.25, 0, 0.6]} rot={1.2} escala={0.85} />
 
       {/* luces: cálidas, como un café de barrio a la tarde */}
-      <hemisphereLight args={["#fff8ec", "#8a6a4f", 0.55]} />
-      <ambientLight intensity={0.15} />
+      <hemisphereLight args={["#fff8ec", "#8a6a4f", 0.25]} />
       <directionalLight
         position={[3, 6, 6]}
         intensity={1.4}
         color="#fff1dc"
         castShadow={!movil}
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
+        shadow-radius={4}
         shadow-camera-left={-6}
         shadow-camera-right={6}
         shadow-camera-top={6}
