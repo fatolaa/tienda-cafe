@@ -79,9 +79,18 @@ function Flecha({ direccion, ...props }) {
   );
 }
 
+function IconoCentrar() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-4" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+    </svg>
+  );
+}
+
 // Controles de abajo: anterior / siguiente y un botón por cada lugar de la tienda.
 // El lugar donde está la cámara se marca en lima.
-function Recorrido({ lugares, actual, irA, paso, movil, ayuda }) {
+function Recorrido({ lugares, actual, irA, paso, movil, ayuda, desviada, alCentrar }) {
   const fila = useRef(null);
   useEffect(() => {
     fila.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
@@ -89,9 +98,16 @@ function Recorrido({ lugares, actual, irA, paso, movil, ayuda }) {
   const i = lugares.findIndex((l) => l.id === actual);
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 space-y-3 pb-4 sm:pb-6">
-      <p className={`mx-auto w-fit rounded-full px-4 py-2 text-center text-sm transition-opacity duration-700 ${vidrio} ${ayuda ? "" : "opacity-0"}`}>
-        {movil ? "Toca un café para tomarlo" : "Haz clic en un café para tomarlo · flechas ← → para recorrer"}
-      </p>
+      {desviada ? (
+        <button type="button" onClick={alCentrar} className={`pointer-events-auto mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm ${vidrio} hover:bg-texto`}>
+          <IconoCentrar />
+          Mirar al frente
+        </button>
+      ) : (
+        <p className={`mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full px-4 py-2 text-center text-sm transition-opacity duration-700 ${vidrio} ${ayuda ? "" : "opacity-0"}`}>
+          {movil ? "Desliza para mirar · toca un café para tomarlo" : "Arrastra para mirar alrededor · haz clic en un café para tomarlo"}
+        </p>
+      )}
       <div className="pointer-events-auto mx-auto flex max-w-5xl items-center gap-2 px-3">
         <Flecha direccion={-1} onClick={() => paso(-1)} />
         <nav aria-label="Lugares de la tienda" ref={fila} className="flex flex-1 gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:justify-center">
@@ -274,6 +290,9 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
   const [aviso, setAviso] = useState(null);
   // la ayuda de abajo se va sola a los pocos segundos de entrar, para que no tape el carrito
   const [ayuda, setAyuda] = useState(true);
+  // mirar alrededor: si la vista está girada se ofrece "Mirar al frente"
+  const [desviada, setDesviada] = useState(false);
+  const [centrar, setCentrar] = useState(0);
   useEffect(() => {
     if (!adentro) return;
     const t = setTimeout(() => setAyuda(false), 7000);
@@ -344,6 +363,7 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
     setSeleccion(null);
     setCaja(false);
     alLlegar.current = despues ?? (id === "caja" ? () => setCaja(true) : null);
+    if (id === actual) setCentrar((c) => c + 1); // tocar el lugar donde ya se está vuelve a mirar al frente
     setActual(id);
   }
 
@@ -403,6 +423,9 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
         volando={volando}
         alAterrizar={alAterrizar}
         alListo={() => setListo(true)}
+        mirarLibre={adentro && !seleccion}
+        centrar={centrar}
+        alDesviar={setDesviada}
       />
 
       {/* barra de arriba */}
@@ -429,7 +452,7 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
       {!entrando && <Bienvenida nombre={tienda.nombre} lema={tienda.lema} listo={listo} alEntrar={entrar} />}
 
       {/* abajo: botones para recorrer la tienda */}
-      {adentro && !seleccion && !caja && <Recorrido lugares={recorrido} actual={actual} irA={irA} paso={paso} movil={movil} ayuda={ayuda} />}
+      {adentro && !seleccion && !caja && <Recorrido lugares={recorrido} actual={actual} irA={irA} paso={paso} movil={movil} ayuda={ayuda} desviada={desviada} alCentrar={() => setCentrar((c) => c + 1)} />}
 
       {seleccion && (
         <FichaEnMano
