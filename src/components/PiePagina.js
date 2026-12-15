@@ -23,6 +23,7 @@ export default function PiePagina({ tienda }) {
         <nav className="flex flex-col gap-2 text-[15px]">
           <Link href="/cafes" className="hover:underline">Todos los cafés</Link>
           <Link href="/preguntas-frecuentes" className="hover:underline">Preguntas frecuentes</Link>
+          <Link href="/tienda-3d" className="hover:underline">Tienda 3D</Link>
           <Link href="/carrito" className="hover:underline">Carrito</Link>
         </nav>
         <div className="text-[15px] text-fondo/70">

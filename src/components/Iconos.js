@@ -214,3 +214,13 @@ export function IconoFiltros(props) {
     </svg>
   );
 }
+
+export function IconoCubo(props) {
+  // Cubo en perspectiva: la experiencia 3D.
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z" />
+      <path d="M4 7.4l8 4.6 8-4.6M12 12v9.2" />
+    </svg>
+  );
+}
