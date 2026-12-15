@@ -2,11 +2,12 @@
 
 // El local: piso de madera, paredes de yeso con zócalo verde, techo con vigas, fachada con puerta de vidrio,
 // lámparas colgantes, mesa de destacados y mostrador (la caja).
-import { useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { LOCAL, MESA, MOSTRADOR } from "./plano";
-import { P, materialMadera, materialYeso, texturaLetrero, texturaMural } from "./texturas";
+import { P, materialMadera, materialYeso, texturaMural } from "./texturas";
+import Texto, { FUENTE_NEGRITA } from "./Texto";
 
 const { ancho: A, fondo: F, alto: H, puerta: AP, altoPuerta: HP } = LOCAL;
 const GROSOR = 0.2;
@@ -46,7 +47,6 @@ function useMateriales() {
 
 // Pared del frente (fachada) con la puerta al centro y dos vitrinas.
 function Fachada({ m, nombre, abierta }) {
-  const letrero = useMemo(() => texturaLetrero(nombre, { subtitulo: "Café boliviano de especialidad" }), [nombre]);
   const vit = { x1: 1.4, x2: 3.3, y1: 0.75, y2: 2.35 }; // vitrina (a cada lado, en x positivo y negativo)
   const lado = (s) => (
     <group key={s} scale={[s, 1, 1]}>
@@ -71,10 +71,16 @@ function Fachada({ m, nombre, abierta }) {
       {/* sobre la puerta */}
       <Caja pos={[0, (HP + H) / 2, 0]} tam={[AP, H - HP, GROSOR]} mat={m.fachada} />
       {/* letrero */}
-      <mesh position={[0, 2.95, GROSOR / 2 + 0.03]}>
-        <planeGeometry args={[3.2, 0.8]} />
-        <meshStandardMaterial map={letrero} roughness={0.6} />
-      </mesh>
+      <Suspense fallback={null}>
+        <group position={[0, 2.95, GROSOR / 2 + 0.03]}>
+          <Texto fuente={FUENTE_NEGRITA} tam={0.27} color={P.fondo} position={[0, 0.12, 0]}>
+            {nombre}
+          </Texto>
+          <Texto tam={0.085} color={P.oliva} position={[0, -0.1, 0]}>
+            Café boliviano de especialidad
+          </Texto>
+        </group>
+      </Suspense>
       {/* toldo */}
       <mesh position={[0, 2.58, 0.55]} rotation={[0.32, 0, 0]} castShadow>
         <boxGeometry args={[2.3, 0.03, 1.0]} />
@@ -301,7 +307,6 @@ function Mostrador({ m }) {
 export default function Local({ nombre, abierta, movil }) {
   const m = useMateriales();
   const mural = useMemo(() => texturaMural(), []);
-  const letreroFondo = useMemo(() => texturaLetrero(nombre, { fondo: "#f3f1ea", texto: P.texto, alto: 200 }), [nombre]);
   return (
     <group>
       {/* exterior: vereda y calle */}
@@ -341,10 +346,11 @@ export default function Local({ nombre, abierta, movil }) {
         <planeGeometry args={[6.4, 2.4]} />
         <meshStandardMaterial map={mural} roughness={0.9} />
       </mesh>
-      <mesh position={[0, 2.85, -F + 0.05]}>
-        <planeGeometry args={[2.6, 0.52]} />
-        <meshStandardMaterial map={letreroFondo} transparent roughness={0.9} />
-      </mesh>
+      <Suspense fallback={null}>
+        <Texto fuente={FUENTE_NEGRITA} tam={0.19} position={[0, 2.85, -F + 0.05]}>
+          {nombre}
+        </Texto>
+      </Suspense>
 
       <Fachada m={m} nombre={nombre} abierta={abierta} />
       <Mesa m={m} />

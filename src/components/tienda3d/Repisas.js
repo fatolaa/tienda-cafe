@@ -2,11 +2,14 @@
 
 // Repisas de madera, una por marca, con las bolsas de cada café, su precio y el letrero de la marca.
 // También la mesa de destacados. Al tocar una bolsa se avisa a la escena para "tomarla".
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import * as THREE from "three";
 import Bolsa, { BOLSA } from "./Bolsa";
 import { ESTANTE, MESA, aMundo } from "./plano";
-import { P, materialMadera, texturaLetrero, texturaPrecio } from "./texturas";
+import { P, materialMadera } from "./texturas";
+import Texto, { FUENTE_NEGRITA, FUENTE_SEMI } from "./Texto";
+import { formatoBs } from "@/lib/formato";
+import { precioDesde } from "@/lib/cafes";
 import { Frasco, Gotero, Planta, Saco, Taza } from "./Local";
 
 const BOLSAS_POR_CAFE = 4;
@@ -28,13 +31,31 @@ function useMateriales() {
   );
 }
 
+// Etiqueta de precio al borde de la repisa. Las letras son vectoriales (no una imagen):
+// se ven nítidas a cualquier distancia y en cualquier pantalla.
 function Precio({ cafe, ...props }) {
-  const mapa = useMemo(() => texturaPrecio(cafe), [cafe]);
+  const fondo = cafe.agotado ? P.borde : cafe.descuento > 0 ? P.acento : "#fbfaf5";
+  const nombre = cafe.nombre.length > 24 ? `${cafe.nombre.slice(0, 23).trim()}…` : cafe.nombre;
   return (
-    <mesh {...props}>
-      <planeGeometry args={[0.24, 0.09]} />
-      <meshStandardMaterial map={mapa} roughness={0.7} />
-    </mesh>
+    <group {...props}>
+      <mesh>
+        <planeGeometry args={[0.24, 0.09]} />
+        <meshStandardMaterial color={fondo} roughness={0.7} />
+      </mesh>
+      <Suspense fallback={null}>
+        <Texto fuente={FUENTE_SEMI} tam={0.0175} position={[-0.108, 0.022, 0.001]} anchorX="left" color={P.textoSuave}>
+          {nombre}
+        </Texto>
+        <Texto fuente={FUENTE_NEGRITA} tam={0.036} position={[-0.108, -0.016, 0.001]} anchorX="left">
+          {cafe.agotado ? "Agotado" : formatoBs(precioDesde(cafe))}
+        </Texto>
+        {cafe.descuento > 0 && !cafe.agotado && (
+          <Texto fuente={FUENTE_NEGRITA} tam={0.022} position={[0.108, -0.016, 0.001]} anchorX="right">
+            {`-${cafe.descuento}%`}
+          </Texto>
+        )}
+      </Suspense>
+    </group>
   );
 }
 
@@ -47,7 +68,6 @@ function Adorno({ tipo, m, x, y }) {
 
 function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
   const { ancho, alto, prof, niveles } = ESTANTE;
-  const letrero = useMemo(() => texturaLetrero(seccion.marca, { fondo: P.texto, texto: P.fondo, alto: 160, ancho: 1024 }), [seccion.marca]);
   return (
     <group position={[seccion.x, 0, seccion.z]} rotation={[0, seccion.rot, 0]}>
       {/* mueble */}
@@ -74,10 +94,17 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
         </group>
       ))}
       {/* letrero de la marca arriba del mueble */}
-      <mesh position={[0, alto + 0.22, 0.02]}>
-        <planeGeometry args={[1.5, 0.234]} />
-        <meshStandardMaterial map={letrero} roughness={0.7} />
-      </mesh>
+      <group position={[0, alto + 0.22, 0.02]}>
+        <mesh>
+          <planeGeometry args={[1.5, 0.234]} />
+          <meshStandardMaterial color={P.texto} roughness={0.7} />
+        </mesh>
+        <Suspense fallback={null}>
+          <Texto fuente={FUENTE_NEGRITA} tam={0.1} position={[0, 0, 0.002]} color={P.fondo} maxWidth={1.4}>
+            {seccion.marca}
+          </Texto>
+        </Suspense>
+      </group>
 
       {/* cafés: varias bolsas iguales, una al lado de otra, y su precio al borde */}
       {seccion.ubicados.map((u, j) =>
@@ -126,7 +153,6 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
 }
 
 function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado }) {
-  const letrero = useMemo(() => texturaLetrero("Destacados", { fondo: P.acento, texto: P.texto, alto: 200, ancho: 800 }), []);
   const lista = cafes.slice(0, 4);
   const y = MESA.alto;
   return (
@@ -168,8 +194,13 @@ function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado 
         </mesh>
         <mesh position={[0, 0.13, 0.006]}>
           <planeGeometry args={[0.46, 0.115]} />
-          <meshStandardMaterial map={letrero} roughness={0.6} />
+          <meshStandardMaterial color={P.acento} roughness={0.6} />
         </mesh>
+        <Suspense fallback={null}>
+          <Texto fuente={FUENTE_NEGRITA} tam={0.05} position={[0, 0.13, 0.008]}>
+            Destacados
+          </Texto>
+        </Suspense>
         <mesh position={[0, 0.01, 0]} material={m.maderaClara}>
           <boxGeometry args={[0.52, 0.02, 0.08]} />
         </mesh>

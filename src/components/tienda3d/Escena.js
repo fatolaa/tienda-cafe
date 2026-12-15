@@ -80,7 +80,7 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
   const [calidad, setCalidad] = useState(1);
   // Pixeles por punto de pantalla. Los celulares tienen pantallas muy densas: con menos de 2 los
   // letreros y etiquetas se ven borrosos. Si el equipo no llega a dibujar fluido, baja solo.
-  const resolucion = calidad === 2 ? 2 : calidad === 1 ? (movil ? 2 : 1.5) : movil ? 1.5 : 1.25;
+  const resolucion = calidad === 2 ? 2 : calidad === 1 ? (movil ? 2.5 : 1.75) : movil ? 1.75 : 1.25;
   return (
     <Canvas
       shadows={!movil}
