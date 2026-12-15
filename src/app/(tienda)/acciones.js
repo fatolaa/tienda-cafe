@@ -39,3 +39,32 @@ export async function enviarResena(_estado, datos) {
   }
   return { ok: true };
 }
+
+// Guarda el pedido del carrito. El cliente solo manda qué quiere; los precios y el total
+// los calcula la base de datos (función crear_pedido), así nadie puede cambiarlos.
+// Devuelve el pedido guardado, con su número, para armar el mensaje de WhatsApp.
+export async function crearPedido(lineas, datos) {
+  const supabase = clientePublico();
+  if (!supabase) return { sinGuardar: true };
+
+  const numeroValido = (n) => (typeof n === "number" && Number.isFinite(n) ? n : null);
+  const [lat, lng] = Array.isArray(datos?.ubicacion) ? datos.ubicacion.map(numeroValido) : [null, null];
+  const { data, error } = await supabase.rpc("crear_pedido", {
+    p_lineas: (Array.isArray(lineas) ? lineas : []).map((l) => ({
+      slug: String(l.slug ?? ""),
+      peso: String(l.peso ?? ""),
+      molienda: String(l.molienda ?? ""),
+      cantidad: Number(l.cantidad),
+    })),
+    p_nombre: String(datos?.nombre ?? ""),
+    p_entrega: String(datos?.entrega ?? ""),
+    p_referencia: String(datos?.referencia ?? ""),
+    p_lat: lat,
+    p_lng: lng,
+  });
+  if (error) {
+    console.error("No se pudo guardar el pedido:", error.message);
+    return { sinGuardar: true };
+  }
+  return { pedido: data };
+}

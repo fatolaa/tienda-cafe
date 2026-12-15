@@ -4,8 +4,9 @@ import { Aviso, Campo, Entrada } from "@/components/admin/Campos";
 import BotonGuardar from "@/components/admin/BotonGuardar";
 import { useFormulario } from "@/components/admin/useFormulario";
 
-export default function FormularioEntrar({ errorInicial }) {
-  const { estado, ocupado, alEnviar } = useFormulario(entrar, { error: errorInicial });
+// "accion": entrar al panel (por defecto) o al área de pedidos.
+export default function FormularioEntrar({ errorInicial, accion = entrar }) {
+  const { estado, ocupado, alEnviar } = useFormulario(accion, { error: errorInicial });
   return (
     <form onSubmit={alEnviar} className="space-y-4">
       {estado?.error && <Aviso>{estado.error}</Aviso>}

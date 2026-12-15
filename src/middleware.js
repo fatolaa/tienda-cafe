@@ -21,4 +21,4 @@ export async function middleware(request) {
   return respuesta;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/pedidos/:path*"] };
