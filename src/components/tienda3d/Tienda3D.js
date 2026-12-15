@@ -277,6 +277,7 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
 
   const giro = useRef({ x: 0, y: 0 });
   const alLlegar = useRef(null); // qué hacer cuando la cámara termine de llegar (tomar una bolsa, abrir la caja)
+  const enCamino = useRef(false); // la cámara todavía está viajando hacia `actual`
   const [listo, setListo] = useState(false);
   const [abierta, setAbierta] = useState(false);
   const [adentro, setAdentro] = useState(false);
@@ -350,6 +351,7 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
   const destino = lista.find((e) => e.id === actual) ?? lista[0];
 
   const llegar = useCallback(() => {
+    enCamino.current = false;
     const accion = alLlegar.current;
     alLlegar.current = null;
     accion?.();
@@ -366,8 +368,17 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
   function irA(id, despues) {
     setSeleccion(null);
     setCaja(false);
-    alLlegar.current = despues ?? (id === "caja" ? () => setCaja(true) : null);
-    if (id === actual) setCentrar((c) => c + 1); // tocar el lugar donde ya se está vuelve a mirar al frente
+    const accion = despues ?? (id === "caja" ? () => setCaja(true) : null);
+    if (id === actual && !enCamino.current) {
+      // ya se está ahí: la cámara no viaja, así que lo que había que hacer al llegar se hace ahora
+      // (por ejemplo, volver a abrir la caja después de "Seguir mirando")
+      alLlegar.current = null;
+      setCentrar((c) => c + 1); // tocar el lugar donde ya se está vuelve a mirar al frente
+      accion?.();
+      return;
+    }
+    alLlegar.current = accion;
+    if (id !== actual) enCamino.current = true;
     setActual(id);
   }
 
