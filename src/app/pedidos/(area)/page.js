@@ -118,7 +118,7 @@ export default async function PaginaPedidos({ searchParams }) {
           href="/pedidos/descargar"
           className="rounded-full bg-acento px-5 py-2.5 text-sm font-bold text-texto hover:bg-acento-suave"
         >
-          Descargar para Sheets o Excel
+          Descargar en Excel
         </a>
       </div>
 
