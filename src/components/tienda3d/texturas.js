@@ -21,11 +21,14 @@ export const P = {
 const fuente = () =>
   (typeof document !== "undefined" && getComputedStyle(document.body).fontFamily) || "system-ui, sans-serif";
 
-function lienzo(ancho, alto) {
+// "escala" dibuja con más pixeles sin cambiar las medidas del dibujo: textos más nítidos de cerca.
+function lienzo(ancho, alto, escala = 1) {
   const c = document.createElement("canvas");
-  c.width = ancho;
-  c.height = alto;
-  return [c, c.getContext("2d")];
+  c.width = Math.round(ancho * escala);
+  c.height = Math.round(alto * escala);
+  const x = c.getContext("2d");
+  if (escala !== 1) x.scale(escala, escala);
+  return [c, x];
 }
 
 function textura(c, { repetir, anisotropia = 8 } = {}) {
@@ -227,7 +230,7 @@ function lineas(x, texto, ancho) {
 // Frente de la bolsa: el color de la bolsa, una etiqueta clara con la marca, el nombre y el tueste,
 // y la cordillera como sello. Si el café tiene foto subida desde el panel, esa foto se usa aparte.
 export function texturaBolsa(cafe) {
-  const [c, x] = lienzo(512, 768);
+  const [c, x] = lienzo(512, 768, 1.75);
   const f = fuente();
   const color = new THREE.Color(cafe.color || P.salvia);
   const claro = color.getHSL({}).l > 0.55;
@@ -283,13 +286,13 @@ export function texturaBolsa(cafe) {
 
   // nombre
   x.fillStyle = P.texto;
-  x.font = `700 46px ${f}`;
+  x.font = `700 52px ${f}`;
   const ls = lineas(x, cafe.nombre, ew - 70).slice(0, 3);
-  ls.forEach((l, i) => x.fillText(l, 256, ey + 212 + i * 52));
+  ls.forEach((l, i) => x.fillText(l, 256, ey + 212 + i * 56));
 
   // tueste y origen
-  const y2 = ey + 212 + ls.length * 52 + 18;
-  x.font = `500 26px ${f}`;
+  const y2 = ey + 212 + ls.length * 56 + 14;
+  x.font = `500 30px ${f}`;
   x.fillStyle = P.musgo;
   x.fillText(`Tueste ${String(cafe.tueste || "").toLowerCase()}`, 256, y2);
   x.fillStyle = P.textoSuave;
@@ -305,12 +308,12 @@ export function texturaBolsa(cafe) {
   x.font = `500 28px ${f}`;
   x.fillText(cafe.tamanos?.[0]?.peso ? `desde ${cafe.tamanos[0].peso}` : "", 256, 712);
 
-  return textura(c);
+  return textura(c, { anisotropia: 16 });
 }
 
 // Cartelito de precio en el borde de la repisa, como en un almacén.
 export function texturaPrecio(cafe) {
-  const [c, x] = lienzo(256, 96);
+  const [c, x] = lienzo(256, 96, 4);
   const f = fuente();
   x.fillStyle = cafe.agotado ? P.borde : cafe.descuento > 0 ? P.acento : "#fbfaf5";
   x.fillRect(0, 0, 256, 96);
@@ -326,12 +329,12 @@ export function texturaPrecio(cafe) {
     x.font = `700 24px ${f}`;
     x.fillText(`-${cafe.descuento}%`, 244, 78);
   }
-  return textura(c, { anisotropia: 4 });
+  return textura(c, { anisotropia: 16 });
 }
 
 // Letrero con el nombre de la tienda (fachada y pared del fondo).
 export function texturaLetrero(nombre, { fondo = P.texto, texto = P.fondo, ancho = 1024, alto = 256, subtitulo } = {}) {
-  const [c, x] = lienzo(ancho, alto);
+  const [c, x] = lienzo(ancho, alto, 2);
   const f = fuente();
   x.fillStyle = fondo;
   x.fillRect(0, 0, ancho, alto);
@@ -345,7 +348,7 @@ export function texturaLetrero(nombre, { fondo = P.texto, texto = P.fondo, ancho
     x.globalAlpha = 0.75;
     x.fillText(subtitulo, ancho / 2, alto * 0.76);
   }
-  return textura(c, { anisotropia: 8 });
+  return textura(c, { anisotropia: 16 });
 }
 
 // Mural de la pared del fondo: la cordillera de la tienda, en grande.
