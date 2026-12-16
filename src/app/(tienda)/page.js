@@ -2,6 +2,7 @@ import Link from "next/link";
 import TarjetaCafe from "@/components/TarjetaCafe";
 import { IconoCubo } from "@/components/Iconos";
 import RecorridoCafe from "@/components/portada/RecorridoCafe";
+import SiguenosRedes from "@/components/portada/SiguenosRedes";
 import { marcasDe } from "@/lib/cafes";
 import { obtenerAjustes, obtenerCafes } from "@/lib/datos";
 
@@ -47,6 +48,8 @@ export default async function Inicio() {
           ))}
         </div>
       </section>
+
+      <SiguenosRedes tienda={tienda} />
 
       {/* Tienda 3D: una sorpresa para quien baja hasta aquí. Va al final, no en la primera pantalla,
           para que la portada la recorran primero (pedido de Fabian, 2026-12-15). */}
