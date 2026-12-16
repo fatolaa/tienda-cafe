@@ -210,7 +210,7 @@ export default function RecorridoCafe({ ciudad }) {
   return (
     <section
       ref={seccion}
-      className="relative h-[210svh]"
+      className="relative h-[160svh]"
       aria-label="Del grano a tu taza"
     >
       {/* Un solo color de fondo, suave, que cubre toda la pantalla. Mientras se baja no hay
