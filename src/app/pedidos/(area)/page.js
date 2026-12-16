@@ -2,6 +2,7 @@
 // si el mensaje de WhatsApp dice otra cosa, vale lo que se ve aquí.
 import Link from "next/link";
 import { Aviso } from "@/components/admin/Campos";
+import ActualizarPedidos from "@/components/pedidos/ActualizarPedidos";
 import BotonEliminarPedido from "@/components/pedidos/BotonEliminarPedido";
 import { cambiarEstadoPedido } from "@/app/pedidos/acciones";
 import { exigirEncargado } from "@/lib/admin";
@@ -103,9 +104,11 @@ export default async function PaginaPedidos({ searchParams }) {
   const { ver } = await searchParams;
   const vista = vistas.find((v) => v.valor === ver) ?? vistas[0];
 
-  const [{ data, error }, { count: nuevos }] = await Promise.all([
+  const [{ data, error }, { count: nuevos }, { data: masNuevo }] = await Promise.all([
     supabase.from("pedidos").select("*").in("estado", vista.estados).order("numero", { ascending: false }).limit(200),
     supabase.from("pedidos").select("numero", { count: "exact", head: true }).eq("estado", "nuevo"),
+    // Los últimos pedidos que entraron (en cualquier estado), para avisar cuando llega otro
+    supabase.from("pedidos").select("numero").order("numero", { ascending: false }).limit(50),
   ]);
   const pedidos = data ?? [];
 
@@ -118,6 +121,9 @@ export default async function PaginaPedidos({ searchParams }) {
             {nuevos > 0 ? `Tienes ${nuevos === 1 ? "1 pedido nuevo" : `${nuevos} pedidos nuevos`}. ` : ""}
             Los precios los calcula la tienda: si el mensaje de WhatsApp no coincide, vale lo de aquí.
           </p>
+          <div className="mt-2">
+            <ActualizarPedidos recientes={(masNuevo ?? []).map((p) => p.numero)} nuevos={nuevos ?? 0} />
+          </div>
         </div>
         <a
           href="/pedidos/descargar"
