@@ -78,6 +78,10 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
   // Calidad automática: 2 alta, 1 media, 0 baja. Si la computadora no llega a dibujar fluido, baja sola.
   const maxima = movil ? 1 : 2;
   const [calidad, setCalidad] = useState(1);
+  // Sombras de rincones (N8AO): se deciden una sola vez y no se prenden y apagan con la calidad,
+  // porque cambiaban la luz de golpe y la tienda se veía más opaca o más brillante "de la nada"
+  // (lo notó Fabian, 2026-12-15). Solo se apagan para siempre si el equipo de verdad no puede.
+  const [sombrasRincones, setSombrasRincones] = useState(!movil);
   // Pixeles por punto de pantalla. Los celulares tienen pantallas muy densas: con menos de 2 los
   // letreros y etiquetas se ven borrosos. Si el equipo no llega a dibujar fluido, baja solo.
   const resolucion = calidad === 2 ? 2 : calidad === 1 ? (movil ? 2.5 : 1.75) : movil ? 1.75 : 1.25;
@@ -102,7 +106,10 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
         flipflops={4}
         onIncline={() => setCalidad((c) => Math.min(maxima, c + 1))}
         onDecline={() => setCalidad((c) => Math.max(0, c - 1))}
-        onFallback={() => setCalidad(0)}
+        onFallback={() => {
+          setCalidad(0);
+          setSombrasRincones(false);
+        }}
       />
       <color attach="background" args={["#dfe7e5"]} />
       <fog attach="fog" args={["#dfe7e5", 18, 45]} />
@@ -133,16 +140,15 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
       {/* va después de la cámara para seguirla en el mismo cuadro */}
       <Carrito3D bolsas={bolsas} volando={volando} alAterrizar={alAterrizar} vertical={vertical} movil={movil} />
       {/* acabado de cine: sombras de contacto en rincones, brillo suave de las luces y bordes oscurecidos */}
-      {/* (en calidad baja se apagan para que todo vaya fluido) */}
-      {calidad > 0 && (
-        <EffectComposer multisampling={0} enableNormalPass={false}>
-          {/* sombra en rincones y bajo los objetos: en PC desde calidad media (si va lento, se apaga sola) */}
-          {calidad === 2 || (calidad === 1 && !movil) ? <N8AO aoRadius={0.6} distanceFalloff={0.6} intensity={2.2} quality="performance" halfRes /> : <></>}
-          <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.95} levels={5} />
-          <Vignette offset={0.3} darkness={0.55} />
-          <SMAA />
-        </EffectComposer>
-      )}
+      {/* Siempre los mismos efectos, para que la luz no cambie sola: la calidad automática
+          solo sube o baja la resolución (los pixeles), que no cambia el brillo. */}
+      <EffectComposer multisampling={0} enableNormalPass={false}>
+        {/* sombra en rincones y bajo los objetos: en PC (en celular sería muy pesada) */}
+        {sombrasRincones ? <N8AO aoRadius={0.6} distanceFalloff={0.6} intensity={2.2} quality="performance" halfRes /> : <></>}
+        <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.95} levels={5} />
+        <Vignette offset={0.3} darkness={0.55} />
+        <SMAA />
+      </EffectComposer>
       {seleccion && <BolsaEnMano key={seleccion.id} seleccion={seleccion} giro={giro} movil={movil} />}
     </Canvas>
   );
