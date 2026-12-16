@@ -8,6 +8,7 @@
 // así no se ve el borde de la imagen. Se acortó a pedido de Fabian (2026-12-08): antes empezaba
 // con la cereza y los granos verdes.
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 const etapas = [
@@ -58,6 +59,7 @@ export default function RecorridoCafe({ ciudad }) {
   const lienzo = useRef(null);
   const escena = useRef(null);
   const intro = useRef(null);
+  const adorno = useRef(null);
   const [etapa, setEtapa] = useState(0);
 
   useEffect(() => {
@@ -131,6 +133,11 @@ export default function RecorridoCafe({ ciudad }) {
         intro.current.style.opacity = (1 - k).toFixed(3);
         intro.current.style.transform = `translateY(${(-24 * k).toFixed(1)}px)`;
         intro.current.style.visibility = k < 0.999 ? "visible" : "hidden";
+      }
+      // Adorno de fondo (tazas y granos): acompaña a la bienvenida y se va con ella
+      if (adorno.current) {
+        adorno.current.style.opacity = (1 - k).toFixed(3);
+        adorno.current.style.transform = `translateY(${(-40 * k).toFixed(1)}px)`;
       }
       if (escena.current) {
         const ancho = window.matchMedia("(min-width: 768px)").matches;
@@ -233,6 +240,42 @@ export default function RecorridoCafe({ ciudad }) {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Adorno de fondo: tazas y granos vistos desde arriba en el borde superior. Solo en
+            la bienvenida; al bajar se desvanece para que el recorrido quede limpio. */}
+        <div
+          ref={adorno}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 mix-blend-multiply will-change-[opacity,transform]"
+        >
+          {/* Celular: la imagen entera arriba, de borde a borde */}
+          <Image
+            src="/portada/fondo-cafe.webp"
+            alt=""
+            width={1470}
+            height={880}
+            priority
+            sizes="100vw"
+            className="absolute inset-x-0 top-0 w-full md:hidden"
+          />
+          {/* PC: la misma imagen partida en dos esquinas, para no tapar el título */}
+          <Image
+            src="/portada/fondo-cafe-izq.webp"
+            alt=""
+            width={615}
+            height={485}
+            sizes="260px"
+            className="absolute left-0 top-0 hidden w-[min(16vw,245px)] md:block [@media(max-height:720px)]:!hidden"
+          />
+          <Image
+            src="/portada/fondo-cafe-der.webp"
+            alt=""
+            width={625}
+            height={475}
+            sizes="440px"
+            className="absolute right-0 top-0 hidden w-[min(29vw,425px)] md:block"
+          />
         </div>
 
         {/* Bienvenida: se ve al llegar y se va apenas se empieza a bajar */}
