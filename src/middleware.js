@@ -17,7 +17,9 @@ export async function middleware(request) {
       },
     },
   });
-  await supabase.auth.getUser();
+  // Renueva la sesión si venció. getClaims() la revisa aquí mismo (sin ir a Supabase en cada
+  // clic) cuando el proyecto firma las sesiones con claves nuevas; si no, consulta como antes.
+  await supabase.auth.getClaims();
   return respuesta;
 }
 

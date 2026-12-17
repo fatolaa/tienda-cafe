@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Aviso } from "@/components/admin/Campos";
 import ActualizarPedidos from "@/components/pedidos/ActualizarPedidos";
+import BotonEnvio from "@/components/admin/BotonEnvio";
 import BotonEliminarPedido from "@/components/pedidos/BotonEliminarPedido";
 import { cambiarEstadoPedido } from "@/app/pedidos/acciones";
 import { exigirEncargado } from "@/lib/admin";
@@ -81,15 +82,14 @@ function Pedido({ pedido, esAdmin }) {
         {estadosPedido
           .filter((e) => e.valor !== pedido.estado)
           .map((e) => (
-            <button
+            <BotonEnvio
               key={e.valor}
-              type="submit"
               name="estado"
               value={e.valor}
               className="rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ring-borde hover:bg-fondo hover:ring-texto-suave"
             >
               {e.nombre}
-            </button>
+            </BotonEnvio>
           ))}
         </form>
         {/* Solo el administrador puede borrar (pedidos de prueba o falsos) */}

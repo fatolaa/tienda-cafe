@@ -1,4 +1,5 @@
 "use client";
+import BotonEnvio from "@/components/admin/BotonEnvio";
 import { borrarCafe } from "@/app/admin/acciones";
 
 // Pide confirmación antes de borrar, para evitar accidentes.
@@ -13,9 +14,9 @@ export default function BotonBorrar({ id, nombre }) {
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="text-sm font-semibold text-musgo hover:underline">
+      <BotonEnvio className="text-sm font-semibold text-musgo hover:underline">
         Borrar este café
-      </button>
+      </BotonEnvio>
     </form>
   );
 }

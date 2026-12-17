@@ -4,6 +4,7 @@ import { Aviso } from "@/components/admin/Campos";
 import BotonBorrarResena from "@/components/admin/BotonBorrarResena";
 import Estrellas from "@/components/ficha/Estrellas";
 import { aprobarResena } from "@/app/admin/acciones";
+import BotonEnvio from "@/components/admin/BotonEnvio";
 import { exigirAdmin } from "@/lib/admin";
 import { filaAResena } from "@/lib/datos";
 
@@ -33,13 +34,13 @@ function Resena({ resena, cafe }) {
           <input type="hidden" name="id" value={resena.id} />
           <input type="hidden" name="valor" value={String(!resena.aprobada)} />
           {resena.aprobada ? (
-            <button type="submit" className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-borde hover:ring-texto-suave">
+            <BotonEnvio className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-borde hover:ring-texto-suave">
               Ocultar de la tienda
-            </button>
+            </BotonEnvio>
           ) : (
-            <button type="submit" className="rounded-full bg-texto px-4 py-2 text-sm font-semibold text-fondo hover:bg-salvia">
+            <BotonEnvio className="rounded-full bg-texto px-4 py-2 text-sm font-semibold text-fondo hover:bg-salvia">
               Aprobar y publicar
-            </button>
+            </BotonEnvio>
           )}
         </form>
         <BotonBorrarResena id={resena.id} nombre={resena.nombre} />
