@@ -1,4 +1,5 @@
 // Marco del panel de administrador. Solo se ve con una sesión de administrador.
+import BotonEnvio from "@/components/admin/BotonEnvio";
 import Link from "next/link";
 import { exigirAdmin } from "@/lib/admin";
 import { salir } from "@/app/admin/acciones";
@@ -41,7 +42,7 @@ export default async function LayoutPanel({ children }) {
           </nav>
           <form action={salir} className="ml-auto flex items-center gap-3 text-sm">
             <span className="hidden text-fondo/70 sm:inline">{usuario.email}</span>
-            <button type="submit" className="rounded-full px-3 py-1 ring-1 ring-fondo/40 hover:bg-fondo/10">Salir</button>
+            <BotonEnvio className="rounded-full px-3 py-1 ring-1 ring-fondo/40 hover:bg-fondo/10">Salir</BotonEnvio>
           </form>
         </div>
       </header>

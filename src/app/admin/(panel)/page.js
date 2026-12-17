@@ -6,6 +6,7 @@ import { cambiarEstado } from "@/app/admin/acciones";
 import { exigirAdmin } from "@/lib/admin";
 import { filaACafe } from "@/lib/datos";
 import { precioDesde } from "@/lib/cafes";
+import BotonEnvio from "@/components/admin/BotonEnvio";
 import { formatoBs } from "@/lib/formato";
 
 const mensajes = {
@@ -20,15 +21,14 @@ function BotonEstado({ cafe, campo, activo, textoSi, textoNo }) {
       <input type="hidden" name="id" value={cafe.id} />
       <input type="hidden" name="campo" value={campo} />
       <input type="hidden" name="valor" value={String(!activo)} />
-      <button
-        type="submit"
+      <BotonEnvio
         className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition ${
           activo ? "bg-texto text-fondo ring-texto" : "bg-fondo text-texto-suave ring-borde hover:ring-texto-suave"
         }`}
         title="Tocar para cambiar"
       >
         {activo ? textoSi : textoNo}
-      </button>
+      </BotonEnvio>
     </form>
   );
 }

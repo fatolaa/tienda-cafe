@@ -1,4 +1,5 @@
 "use client";
+import BotonEnvio from "@/components/admin/BotonEnvio";
 import { borrarResena } from "@/app/admin/acciones";
 
 // Pide confirmación antes de borrar una reseña para siempre.
@@ -11,9 +12,9 @@ export default function BotonBorrarResena({ id, nombre }) {
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="text-sm font-semibold text-musgo hover:underline">
+      <BotonEnvio className="text-sm font-semibold text-musgo hover:underline">
         Borrar
-      </button>
+      </BotonEnvio>
     </form>
   );
 }
