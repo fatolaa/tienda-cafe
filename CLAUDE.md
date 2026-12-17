@@ -36,7 +36,7 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 
 ## Stack
 - Next.js 15 (App Router, JavaScript, carpeta `src/`) + Tailwind CSS v4.
-- Publicación: Vercel (https://tienda-cafe-alpha.vercel.app). Si no despliega solo al unir, Deployments → ⋯ → Create Deployment → `main`.
+- Publicación: Vercel (https://tienda-cafe-alpha.vercel.app). Las funciones corren en São Paulo (`vercel.json`, `"regions": ["gru1"]`), junto a la base de Supabase (`sa-east-1`): antes estaban en Washington y cada consulta cruzaba el continente (2026-12-17). Si no despliega solo al unir, Deployments → ⋯ → Create Deployment → `main`.
 - Base de datos: Supabase (PostgreSQL, Auth y Storage). Esquema en `supabase/migrations/`, instalación en `supabase/INSTALAR.md`. Variables: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Sin ellas, la tienda usa los datos de respaldo de `src/data/` y el panel avisa que no está conectado.
 - Seguridad: reglas RLS en la base de datos. Todos leen cafés publicados y ajustes; solo los correos de la tabla `administradores` (función `es_admin()`) escriben. Nunca usar la clave secreta en el código.
 - Pruebas locales: `npx supabase start` (Docker; en la nube usar `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`) y `.env.local`.
