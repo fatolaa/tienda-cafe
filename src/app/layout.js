@@ -13,6 +13,9 @@ export async function generateMetadata() {
   };
 }
 
+// Color de la barra del navegador en celular: el crema del logo de Kantu
+export const viewport = { themeColor: "#fef5ea" };
+
 export default function RootLayout({ children }) {
   return (
     <html lang="es">

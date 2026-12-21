@@ -4,7 +4,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCarrito } from "@/lib/carrito";
-import { Cumbre } from "@/components/Andino";
 import { IconoCarrito } from "@/components/Iconos";
 import RedesSociales from "@/components/RedesSociales";
 
@@ -47,9 +46,10 @@ export default function Encabezado({ nombre, marcas, tienda }) {
     <header className="sticky top-0 z-20 border-b border-borde bg-fondo/95 backdrop-blur">
       <div className="h-1.5 bg-oliva" aria-hidden="true" />
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-4 md:gap-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-titulo text-lg text-texto sm:text-2xl" onClick={cerrar}>
-          <Cumbre className="h-5 w-7 text-musgo sm:h-6 sm:w-8" />
-          {nombre}
+        {/* Logo de Kantu (versión corta, sin subtítulo: en el encabezado no se leería) */}
+        <Link href="/" className="flex shrink-0 items-center" onClick={cerrar}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/kantu-horizontal-corto.svg" alt={nombre} width={645} height={156} className="h-9 w-auto sm:h-11" />
         </Link>
 
         <nav className="hidden items-center gap-7 whitespace-nowrap text-[15px] md:flex">

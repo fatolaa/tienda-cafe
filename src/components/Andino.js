@@ -36,12 +36,13 @@ export function Cordillera({ className = "" }) {
   );
 }
 
-// Cumbre: la marca pequeña, dos picos con nieve. Toma el color del texto.
+// Cumbre: la marca pequeña. Desde 2026-12-21 es el dibujo del logo de Kantu (filtro de café,
+// gota y taza), en lugar de los dos picos con nieve. Toma el color del texto; las estrías del
+// filtro van del color del fondo.
 export function Cumbre({ className = "size-6" }) {
   return (
-    <svg viewBox="0 0 28 20" aria-hidden="true" className={`shrink-0 ${className}`}>
-      <path d="M0 20 L10 4 L15 11 L19 6 L28 20 Z" fill="currentColor" />
-      <path d="M10 4 L13.4 9.4 L11.6 8.6 L10 10 L8.4 8.4 L6.9 9 Z" className="fill-fondo" />
+    <svg viewBox="0 0 100 124" aria-hidden="true" className={`shrink-0 ${className}`}>
+      <ellipse cx="50" cy="14" rx="41" ry="9" fill="none" stroke="currentColor" strokeWidth="5.5"/><path d="M11.5 17 C24 25 76 25 88.5 17 L60 60 C56 65 44 65 40 60 Z" fill="currentColor"/><path d="M31 28 C35 38 39 47 44 56 M50 30 C50 40 50 48 50 58 M69 28 C65 38 61 47 56 56" fill="none" className="stroke-fondo" strokeWidth="3.6" strokeLinecap="round"/><path d="M50 68 C46 74 42.5 78.5 42.5 82.5 A7.5 7.5 0 0 0 57.5 82.5 C57.5 78.5 54 74 50 68 Z" fill="currentColor"/><path d="M14 96 H80 C79 112 67 122 47 122 C27 122 15 112 14 96 Z" fill="currentColor"/><path d="M79 100 C92 99 94 112 77 113" fill="none" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round"/>
     </svg>
   );
 }

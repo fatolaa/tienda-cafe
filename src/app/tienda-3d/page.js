@@ -13,7 +13,7 @@ export const metadata = {
   robots: { index: false },
 };
 
-export const viewport = { themeColor: "#243331" };
+export const viewport = { themeColor: "#502103" };
 
 export default async function PaginaTienda3D() {
   const [cafes, tienda, resenas] = await Promise.all([obtenerCafes(), obtenerAjustes(), obtenerResenasPorCafe()]);

@@ -1,20 +1,23 @@
 @import "tailwindcss";
 
-/* Paleta de ChatGPT elegida por Fabian (2026-11-24), con blanco en lugar del crema.
-   Sin rojos ni naranjas (pedido de Fabian, 2026-12-08): solo verdes, lima y blanco, como el pie.
-   Proporción sugerida: 60% blanco, 25% verde oscuro, 10% amarillo lima, 5% complementarios. */
+/* Paleta de Kantu (2026-12-21): sale del logo final, café #502103 sobre crema claro #FEF5EA.
+   Fabian y su papá decidieron que la tienda siga los colores del logo (antes: blanco, verde
+   bosque y lima). Los nombres de los tokens se mantienen para no tocar cada componente:
+   "texto" es el café del logo, "fondo" el crema, y "acento" un miel dorado para los botones
+   de compra (con letra café), que resalta sin salir de la familia del café.
+   Proporción sugerida: 60% crema, 25% café, 10% miel, 5% complementarios. */
 @theme {
-  --color-fondo: #ffffff; /* blanco: fondo de la página (reemplaza al crema #F8F7EB) */
-  --color-superficie: #f4f6f1; /* derivado: tarjetas, campos y secciones claras */
-  --color-borde: #dde3d6; /* derivado: bordes y divisores */
-  --color-texto: #243331; /* verde bosque oscuro: texto, pie y secciones oscuras */
-  --color-texto-suave: #52615d; /* derivado: texto secundario */
-  --color-acento: #eaf63b; /* amarillo lima: botones de compra (con texto verde) */
-  --color-acento-suave: #e5ef75; /* amarillo suave: botones al pasar el mouse */
-  --color-acento-fuerte: #4f5e3d; /* verde musgo: enlaces y números, legible sobre blanco (7:1) */
-  --color-musgo: #4f5e3d; /* verde musgo (oliva oscuro): detalles, íconos, estrellas, avisos */
-  --color-salvia: #354441; /* verde salvia profundo: fondo de las fotos de producto */
-  --color-oliva: #a5b58a; /* verde oliva claro: complementario */
+  --color-fondo: #fef5ea; /* crema claro del logo: fondo de la página */
+  --color-superficie: #f8eadb; /* crema un poco más oscuro: tarjetas, campos y secciones claras */
+  --color-borde: #ead6c0; /* bordes y divisores */
+  --color-texto: #502103; /* café del logo: texto, pie y secciones oscuras */
+  --color-texto-suave: #7a5238; /* café suave: texto secundario */
+  --color-acento: #f0c46c; /* miel: botones de compra (con texto café) y detalles sobre fondo oscuro */
+  --color-acento-suave: #f6d697; /* miel claro: botones al pasar el mouse */
+  --color-acento-fuerte: #8a4415; /* café caramelo: enlaces y números, legible sobre crema */
+  --color-musgo: #8a4415; /* café caramelo: detalles, íconos, estrellas, avisos (nombre heredado) */
+  --color-salvia: #6b3312; /* café medio: fondos oscuros secundarios y botones oscuros al pasar el mouse */
+  --color-oliva: #d4b08a; /* canela claro: línea del encabezado y montañas de atrás */
   --color-tostado: #5b3a29; /* café tostado: granos y taza de las ilustraciones */
   --color-tostado-claro: #8a5a3c; /* café tostado claro: brillos de los granos */
 }
