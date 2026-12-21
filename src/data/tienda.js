@@ -1,7 +1,7 @@
 // Datos generales de RESPALDO. Los datos reales se cambian desde /admin/ajustes (base de datos).
 // Esta copia solo se usa si la base de datos no está configurada o no responde.
 export const tienda = {
-  nombre: "Grano Andino",
+  nombre: "Kantu",
   lema: "Café boliviano de varias marcas, entregado en Cochabamba",
   ciudad: "Cochabamba",
   // Número de WhatsApp en formato internacional, sin "+" ni espacios (591 = Bolivia).

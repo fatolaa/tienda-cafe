@@ -11,7 +11,7 @@ const CENTRO = [-17.3935, -66.157];
 
 // Pin dibujado en SVG con el verde musgo de la tienda (sin imágenes externas).
 const pinSvg = `<svg width="34" height="44" viewBox="0 0 34 44" xmlns="http://www.w3.org/2000/svg">
-  <path d="M17 43s15-14.2 15-26A15 15 0 0 0 2 17c0 11.8 15 26 15 26z" fill="#4F5E3D" stroke="#fff" stroke-width="2"/>
+  <path d="M17 43s15-14.2 15-26A15 15 0 0 0 2 17c0 11.8 15 26 15 26z" fill="#502103" stroke="#fff" stroke-width="2"/>
   <circle cx="17" cy="17" r="5.5" fill="#fff"/>
 </svg>`;
 

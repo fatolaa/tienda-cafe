@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Cordillera, Cumbre } from "@/components/Andino";
+import { Cordillera } from "@/components/Andino";
 import RedesSociales from "@/components/RedesSociales";
 
 export default function PiePagina({ tienda }) {
@@ -9,10 +9,9 @@ export default function PiePagina({ tienda }) {
       <div className="bg-texto">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-28 pt-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:pb-14">
         <div>
-          <p className="flex items-center gap-2.5 font-titulo text-2xl">
-            <Cumbre className="h-6 w-8 text-acento" />
-            {tienda.nombre}
-          </p>
+          {/* Logo completo con el subtítulo, en crema sobre el café del pie */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/kantu-horizontal-claro.svg" alt={tienda.nombre} width={655} height={196} className="h-16 w-auto sm:h-20" loading="lazy" />
           <p className="mt-3 max-w-xs text-fondo/70">{tienda.lema}</p>
           <RedesSociales
             tienda={tienda}
