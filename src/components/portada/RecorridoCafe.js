@@ -243,11 +243,12 @@ export default function RecorridoCafe({ ciudad }) {
 
         {/* Ramas de cafeto con cerezas maduras colgando del borde de arriba (foto hecha con
             IA por Fabian, fondo blanco: se mezcla con el crema). Más livianas sobre el título
-            (izquierda) y más cargadas sobre los granos (derecha), que están más abajo. */}
+            (izquierda) y más cargadas sobre los granos (derecha), que están más abajo. En celular
+            se dibujan más anchas que la pantalla (se ve la parte derecha) para que no queden chicas. */}
         <div
           ref={rama}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[5] mix-blend-multiply will-change-[opacity,transform]"
+          className="pointer-events-none absolute right-0 top-0 z-[5] w-[165vw] mix-blend-multiply will-change-[opacity,transform] md:left-0 md:w-auto"
         >
           <img src="/portada/rama-cafe.webp" alt="" width="2172" height="380" className="h-auto w-full" />
         </div>
