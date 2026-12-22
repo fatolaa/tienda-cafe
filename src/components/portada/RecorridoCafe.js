@@ -8,6 +8,7 @@
 // así no se ve el borde de la imagen. Se acortó a pedido de Fabian (2026-12-08): antes empezaba
 // con la cereza y los granos verdes.
 import { useEffect, useRef, useState } from "react";
+import RamaCafe from "./RamaCafe";
 import Link from "next/link";
 
 const etapas = [
@@ -58,6 +59,7 @@ export default function RecorridoCafe({ ciudad }) {
   const lienzo = useRef(null);
   const escena = useRef(null);
   const intro = useRef(null);
+  const rama = useRef(null);
   const [etapa, setEtapa] = useState(0);
 
   useEffect(() => {
@@ -131,6 +133,11 @@ export default function RecorridoCafe({ ciudad }) {
         intro.current.style.opacity = (1 - k).toFixed(3);
         intro.current.style.transform = `translateY(${(-24 * k).toFixed(1)}px)`;
         intro.current.style.visibility = k < 0.999 ? "visible" : "hidden";
+      }
+      // Rama con cerezas: acompaña a la bienvenida y se va con ella
+      if (rama.current) {
+        rama.current.style.opacity = (1 - k).toFixed(3);
+        rama.current.style.transform = `translateY(${(-30 * k).toFixed(1)}px)`;
       }
       if (escena.current) {
         const ancho = window.matchMedia("(min-width: 768px)").matches;
@@ -219,7 +226,16 @@ export default function RecorridoCafe({ ciudad }) {
           className="absolute inset-0 -translate-y-[17%] scale-80 overflow-hidden bg-superficie md:translate-x-[26%] md:translate-y-0 md:scale-[0.74]"
         >
           <div className="relative mx-auto h-full w-full max-w-5xl px-5 py-6 md:max-w-xl md:py-[10svh] lg:max-w-2xl">
-            <div className="relative h-full w-full">
+            <div className="relative h-full w-full [container-type:size]">
+              {/* Rama de cafeto sobre los granos: medida como el primer cuadro del video
+                  (object-contain), para quedar siempre justo encima del montón */}
+              <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+                <div className="relative aspect-[900/629] w-[min(100cqw,calc(100cqh*900/629))]">
+                  <div ref={rama} className="absolute left-[12%] top-[-24%] w-[78%] will-change-[opacity,transform]">
+                    <RamaCafe className="h-auto w-full" />
+                  </div>
+                </div>
+              </div>
               <div
                 ref={capaVideo}
                 className="pointer-events-none absolute inset-0 mix-blend-multiply"
