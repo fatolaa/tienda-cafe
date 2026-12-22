@@ -58,6 +58,7 @@ export default function RecorridoCafe({ ciudad }) {
   const lienzo = useRef(null);
   const escena = useRef(null);
   const intro = useRef(null);
+  const rama = useRef(null);
   const [etapa, setEtapa] = useState(0);
 
   useEffect(() => {
@@ -131,6 +132,11 @@ export default function RecorridoCafe({ ciudad }) {
         intro.current.style.opacity = (1 - k).toFixed(3);
         intro.current.style.transform = `translateY(${(-24 * k).toFixed(1)}px)`;
         intro.current.style.visibility = k < 0.999 ? "visible" : "hidden";
+      }
+      // Ramas de cafeto del borde de arriba: acompañan a la bienvenida y se van con ella
+      if (rama.current) {
+        rama.current.style.opacity = (1 - k).toFixed(3);
+        rama.current.style.transform = `translateY(${(-40 * k).toFixed(1)}px)`;
       }
       if (escena.current) {
         const ancho = window.matchMedia("(min-width: 768px)").matches;
@@ -233,6 +239,18 @@ export default function RecorridoCafe({ ciudad }) {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Ramas de cafeto con cerezas maduras colgando del borde de arriba (foto hecha con
+            IA por Fabian, fondo blanco: se mezcla con el crema). Más livianas sobre el título
+            (izquierda) y más cargadas sobre los granos (derecha), que están más abajo. En celular
+            se dibujan más anchas que la pantalla (se ve la parte derecha) para que no queden chicas. */}
+        <div
+          ref={rama}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 top-0 z-[5] w-[165vw] mix-blend-multiply will-change-[opacity,transform] md:left-0 md:w-auto"
+        >
+          <img src="/portada/rama-cafe.webp" alt="" width="2172" height="380" className="h-auto w-full" />
         </div>
 
         {/* Bienvenida: se ve al llegar y se va apenas se empieza a bajar */}
