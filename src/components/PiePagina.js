@@ -16,7 +16,7 @@ export default function PiePagina({ tienda }) {
           <RedesSociales
             tienda={tienda}
             className="mt-6"
-            claseBoton="ring-1 ring-fondo/30 hover:bg-acento hover:text-texto hover:ring-acento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento"
+            claseBoton="ring-1 ring-fondo/30 hover:bg-acento hover:text-fondo hover:ring-acento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento"
           />
         </div>
         <nav className="flex flex-col gap-2 text-[15px]">

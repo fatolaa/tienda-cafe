@@ -252,7 +252,7 @@ export default function RecorridoCafe({ ciudad }) {
               <div className="mt-5 sm:mt-7">
                 <Link
                   href="/cafes"
-                  className="inline-block rounded-full bg-acento px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento-suave"
+                  className="inline-block rounded-full bg-acento px-7 py-3.5 font-semibold text-fondo transition-colors hover:bg-acento-suave"
                 >
                   Ver todos los cafés
                 </Link>

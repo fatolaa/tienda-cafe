@@ -47,7 +47,7 @@ function Bienvenida({ nombre, lema, listo, alEntrar }) {
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-texto/85 via-texto/25 to-transparent">
       <div className="pointer-events-auto mx-auto w-full max-w-xl px-6 pb-10 text-fondo sm:pb-16">
         <p className="flex items-center gap-2 text-sm text-fondo/80">
-          <Cumbre className="size-5 text-acento" /> Tienda en primera persona
+          <Cumbre className="size-5 text-oliva" /> Tienda en primera persona
         </p>
         <h1 className="mt-3 font-titulo text-4xl leading-[1.05] sm:text-5xl">Pasa, esta es {nombre}</h1>
         <p className="mt-3 text-fondo/85 sm:text-lg">{lema}. Recorre las repisas, toma una bolsa y mírala de cerca, como en una tienda de verdad.</p>
@@ -56,7 +56,7 @@ function Bienvenida({ nombre, lema, listo, alEntrar }) {
             type="button"
             onClick={alEntrar}
             disabled={!listo}
-            className="rounded-full bg-acento px-7 py-4 font-semibold text-texto transition hover:bg-acento-suave disabled:opacity-60"
+            className="rounded-full bg-acento px-7 py-4 font-semibold text-fondo transition hover:bg-acento-suave disabled:opacity-60"
           >
             {listo ? "Entrar a la tienda" : "Preparando la tienda…"}
           </button>
@@ -117,7 +117,7 @@ function Recorrido({ lugares, actual, irA, paso, movil, ayuda, desviada, alCentr
               type="button"
               aria-current={l.id === actual}
               onClick={() => irA(l.id)}
-              className={`shrink-0 rounded-full px-4 py-3 text-sm transition ${l.id === actual ? "bg-acento font-semibold text-texto" : `${vidrio} hover:bg-texto`}`}
+              className={`shrink-0 rounded-full px-4 py-3 text-sm transition ${l.id === actual ? "bg-acento font-semibold text-fondo" : `${vidrio} hover:bg-texto`}`}
             >
               {l.nombre}
             </button>
@@ -261,7 +261,7 @@ function Caja({ alCerrar }) {
             <span>Total</span>
             <span className="tabular-nums">{formatoBs(total)}</span>
           </p>
-          <Link href="/carrito" className="mt-4 block rounded-full bg-acento px-5 py-4 text-center font-semibold text-texto hover:bg-acento-suave">
+          <Link href="/carrito" className="mt-4 block rounded-full bg-acento px-5 py-4 text-center font-semibold text-fondo hover:bg-acento-suave">
             Pagar y enviar pedido
           </Link>
         </>
@@ -447,7 +447,7 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
       {/* barra de arriba */}
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-3 sm:p-5">
         <Link href="/" aria-label={`${tienda.nombre}, ir a la portada`} className={`pointer-events-auto flex items-center gap-2 rounded-full px-4 py-2.5 ${vidrio}`}>
-          <Cumbre className="size-5 text-acento" />
+          <Cumbre className="size-5 text-oliva" />
           <span className="hidden font-titulo text-[15px] min-[420px]:inline">{tienda.nombre}</span>
         </Link>
         <div className="pointer-events-auto flex items-center gap-2">
@@ -460,7 +460,7 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
             type="button"
             onClick={() => adentro && irA("caja")}
             aria-label={`Ir a pagar en caja, ${unidades} productos en el carrito`}
-            className="relative flex items-center gap-2 rounded-full bg-acento px-4 py-2.5 text-sm font-semibold text-texto shadow-lg ring-1 ring-texto/10 transition hover:bg-acento-suave"
+            className="relative flex items-center gap-2 rounded-full bg-acento px-4 py-2.5 text-sm font-semibold text-fondo shadow-lg ring-1 ring-texto/10 transition hover:bg-acento-suave"
           >
             <IconoCarrito className="size-5" />
             <span>Pagar en caja</span>
@@ -487,7 +487,7 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
       )}
       {aviso && !seleccion && !caja && (
         <div role="status" className="pointer-events-auto absolute inset-x-4 top-20 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-fondo p-3 pl-4 text-texto shadow-2xl ring-2 ring-acento sm:top-24">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-acento font-bold">✓</span>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-acento font-bold text-fondo">✓</span>
           <p className="flex-1 text-sm leading-snug">
             <strong>{aviso.cafe.nombre}</strong> está en tu carrito
           </p>

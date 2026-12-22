@@ -48,7 +48,7 @@ export default async function PanelCafes({ searchParams }) {
             {cafes.length} {cafes.length === 1 ? "café" : "cafés"}. Toca uno para editarlo.
           </p>
         </div>
-        <Link href="/admin/cafes/nuevo" className="rounded-full bg-acento px-6 py-3 font-bold text-texto hover:bg-acento-suave">
+        <Link href="/admin/cafes/nuevo" className="rounded-full bg-acento px-6 py-3 font-bold text-fondo hover:bg-acento-suave">
           + Agregar café
         </Link>
       </div>

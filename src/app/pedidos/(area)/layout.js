@@ -15,8 +15,8 @@ export default async function LayoutPedidos({ children }) {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/pedidos" className="font-titulo text-xl">Pedidos</Link>
           <nav className="flex gap-4 text-sm font-medium">
-            {esAdmin && <Link href="/admin" className="hover:text-acento">Panel de la tienda</Link>}
-            <a href="/" target="_blank" rel="noopener noreferrer" className="hover:text-acento">Ver tienda ↗</a>
+            {esAdmin && <Link href="/admin" className="hover:text-oliva">Panel de la tienda</Link>}
+            <a href="/" target="_blank" rel="noopener noreferrer" className="hover:text-oliva">Ver tienda ↗</a>
           </nav>
           <form action={salirPedidos} className="ml-auto flex items-center gap-3 text-sm">
             <span className="hidden text-fondo/70 sm:inline">{usuario.email}</span>

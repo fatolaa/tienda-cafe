@@ -61,7 +61,7 @@ export default function VistaCarrito({ tienda }) {
     return (
       <div className="mt-8 border-y border-borde py-12 text-center">
         <p className="text-lg">Tu carrito está vacío.</p>
-        <Link href="/cafes" className="mt-4 inline-block rounded-full bg-acento px-6 py-3 font-bold text-texto hover:bg-acento-suave">
+        <Link href="/cafes" className="mt-4 inline-block rounded-full bg-acento px-6 py-3 font-bold text-fondo hover:bg-acento-suave">
           Ver cafés
         </Link>
       </div>

@@ -40,7 +40,7 @@ export default function SiguenosRedes({ tienda }) {
                   rel="noopener noreferrer"
                   className="group flex items-center gap-3 rounded-full py-2 pl-2 pr-6 ring-1 ring-borde transition-colors hover:bg-texto hover:text-fondo hover:ring-texto"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-texto text-fondo transition-colors group-hover:bg-acento group-hover:text-texto">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-texto text-fondo transition-colors group-hover:bg-acento group-hover:text-fondo">
                     <Icono />
                   </span>
                   <span className="leading-tight">

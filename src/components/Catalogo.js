@@ -29,7 +29,7 @@ function Chip({ activo, onClick, children, className = "" }) {
       onClick={onClick}
       aria-pressed={activo}
       className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento ${
-        activo ? "bg-acento font-medium text-texto" : "text-fondo ring-1 ring-fondo/30 hover:bg-fondo/10 hover:ring-fondo/60"
+        activo ? "bg-acento font-medium text-fondo" : "text-fondo ring-1 ring-fondo/30 hover:bg-fondo/10 hover:ring-fondo/60"
       } ${className}`}
     >
       {children}

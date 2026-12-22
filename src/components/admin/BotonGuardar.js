@@ -6,7 +6,7 @@ export default function BotonGuardar({ ocupado, children = "Guardar cambios", cl
     <button
       type="submit"
       disabled={ocupado}
-      className={`rounded-full bg-acento px-6 py-3 font-bold text-texto transition hover:bg-acento-suave disabled:opacity-60 ${className}`}
+      className={`rounded-full bg-acento px-6 py-3 font-bold text-fondo transition hover:bg-acento-suave disabled:opacity-60 ${className}`}
     >
       {ocupado ? "Guardando…" : children}
     </button>
