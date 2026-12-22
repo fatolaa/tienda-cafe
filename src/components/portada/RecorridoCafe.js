@@ -58,6 +58,7 @@ export default function RecorridoCafe({ ciudad }) {
   const lienzo = useRef(null);
   const escena = useRef(null);
   const intro = useRef(null);
+  const rama = useRef(null);
   const [etapa, setEtapa] = useState(0);
 
   useEffect(() => {
@@ -131,6 +132,11 @@ export default function RecorridoCafe({ ciudad }) {
         intro.current.style.opacity = (1 - k).toFixed(3);
         intro.current.style.transform = `translateY(${(-24 * k).toFixed(1)}px)`;
         intro.current.style.visibility = k < 0.999 ? "visible" : "hidden";
+      }
+      // Rama de cafeto de la esquina: acompaña a la bienvenida y se va con ella
+      if (rama.current) {
+        rama.current.style.opacity = (1 - k).toFixed(3);
+        rama.current.style.transform = `translateY(${(-40 * k).toFixed(1)}px)`;
       }
       if (escena.current) {
         const ancho = window.matchMedia("(min-width: 768px)").matches;
@@ -233,6 +239,16 @@ export default function RecorridoCafe({ ciudad }) {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Rama de cafeto con cerezas maduras que entra desde la esquina de arriba a la
+            derecha (foto hecha con IA por Fabian, fondo blanco: se mezcla con el crema) */}
+        <div
+          ref={rama}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 top-0 z-[5] w-[58vw] max-w-[540px] mix-blend-multiply will-change-[opacity,transform] md:w-[36vw] [@media(min-width:768px)_and_(max-height:720px)]:w-[28vw]"
+        >
+          <img src="/portada/rama-cafe.webp" alt="" width="981" height="655" className="h-auto w-full" />
         </div>
 
         {/* Bienvenida: se ve al llegar y se va apenas se empieza a bajar */}
