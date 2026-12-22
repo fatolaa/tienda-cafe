@@ -30,7 +30,7 @@ const vistas = [
 ];
 
 const estiloEstado = {
-  nuevo: "bg-acento text-texto",
+  nuevo: "bg-acento text-fondo",
   confirmado: "bg-oliva/40 text-texto",
   entregado: "bg-texto text-fondo",
   cancelado: "bg-borde text-texto-suave line-through",
@@ -127,7 +127,7 @@ export default async function PaginaPedidos({ searchParams }) {
         </div>
         <a
           href="/pedidos/descargar"
-          className="rounded-full bg-acento px-5 py-2.5 text-sm font-bold text-texto hover:bg-acento-suave"
+          className="rounded-full bg-acento px-5 py-2.5 text-sm font-bold text-fondo hover:bg-acento-suave"
         >
           Descargar en Excel
         </a>

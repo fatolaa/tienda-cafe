@@ -3,17 +3,17 @@
 /* Paleta de Kantu (2026-12-21): sale del logo final, café #502103 sobre crema claro #FEF5EA.
    Fabian y su papá decidieron que la tienda siga los colores del logo (antes: blanco, verde
    bosque y lima). Los nombres de los tokens se mantienen para no tocar cada componente:
-   "texto" es el café del logo, "fondo" el crema, y "acento" un miel dorado para los botones
-   de compra (con letra café), que resalta sin salir de la familia del café.
-   Proporción sugerida: 60% crema, 25% café, 10% miel, 5% complementarios. */
+   "texto" es el café del logo, "fondo" el crema, y "acento" un rojo cereza de café para los botones
+   de compra y ofertas (con letra crema): el color del fruto maduro del cafeto (2026-12-22).
+   Regla 60-30-10: 60% crema, 30% café, 10% rojo cereza (solo botones, ofertas y lo elegido). */
 @theme {
   --color-fondo: #fef5ea; /* crema claro del logo: fondo de la página */
   --color-superficie: #f8eadb; /* crema un poco más oscuro: tarjetas, campos y secciones claras */
   --color-borde: #ead6c0; /* bordes y divisores */
   --color-texto: #502103; /* café del logo: texto, pie y secciones oscuras */
   --color-texto-suave: #7a5238; /* café suave: texto secundario */
-  --color-acento: #f0c46c; /* miel: botones de compra (con texto café) y detalles sobre fondo oscuro */
-  --color-acento-suave: #f6d697; /* miel claro: botones al pasar el mouse */
+  --color-acento: #b02a3c; /* rojo cereza de café: botones de compra y ofertas (con texto crema), el 10 % */
+  --color-acento-suave: #c23a4c; /* cereza más clara: botones al pasar el mouse */
   --color-acento-fuerte: #8a4415; /* café caramelo: enlaces y números, legible sobre crema */
   --color-musgo: #8a4415; /* café caramelo: detalles, íconos, estrellas, avisos (nombre heredado) */
   --color-salvia: #6b3312; /* café medio: fondos oscuros secundarios y botones oscuros al pasar el mouse */

@@ -68,7 +68,7 @@ export default async function Inicio() {
           </div>
           <Link
             href="/tienda-3d"
-            className="inline-block shrink-0 self-start rounded-full bg-fondo px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento sm:self-center"
+            className="inline-block shrink-0 self-start rounded-full bg-fondo px-7 py-3.5 font-semibold text-texto transition-colors hover:bg-acento hover:text-fondo sm:self-center"
           >
             Entrar a la tienda 3D
           </Link>

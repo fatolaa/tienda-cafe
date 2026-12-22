@@ -97,7 +97,7 @@ export default function SelectorCompra({ cafe, tienda, alAgregar }) {
       <button
         type="button"
         onClick={agregarAlCarrito}
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-acento px-5 py-4 font-semibold text-texto transition hover:bg-acento-suave"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-acento px-5 py-4 font-semibold text-fondo transition hover:bg-acento-suave"
       >
         <IconoCarrito />
         Agregar al carrito

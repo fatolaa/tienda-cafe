@@ -36,7 +36,7 @@ export default function VolverTienda3D() {
         oculto ? "pointer-events-none translate-y-4 opacity-0" : ""
       }`}
     >
-      <Cumbre className="size-5 text-acento" />
+      <Cumbre className="size-5 text-oliva" />
       Volver a la tienda 3D
     </Link>
   );

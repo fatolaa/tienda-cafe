@@ -14,7 +14,7 @@ function BotonCarrito({ onClick }) {
     <Link href="/carrito" onClick={onClick} aria-label={etiqueta} className="relative inline-flex rounded-full p-2 hover:bg-superficie">
       <IconoCarrito width={24} height={24} />
       {listo && unidades > 0 && (
-        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-acento px-1 text-xs font-bold text-texto ring-2 ring-texto">
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-acento px-1 text-xs font-bold text-fondo ring-2 ring-fondo">
           {unidades}
         </span>
       )}

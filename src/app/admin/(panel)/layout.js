@@ -24,21 +24,21 @@ export default async function LayoutPanel({ children }) {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/admin" className="font-titulo text-xl">Panel de la tienda</Link>
           <nav className="flex gap-4 text-sm font-medium">
-            <Link href="/admin" className="hover:text-acento">Cafés</Link>
-            <Link href="/admin/resenas" className="flex items-center gap-1.5 hover:text-acento">
+            <Link href="/admin" className="hover:text-oliva">Cafés</Link>
+            <Link href="/admin/resenas" className="flex items-center gap-1.5 hover:text-oliva">
               Reseñas
               {porRevisar > 0 && (
-                <span className="rounded-full bg-acento px-1.5 text-xs font-bold leading-5 text-texto">{porRevisar}</span>
+                <span className="rounded-full bg-acento px-1.5 text-xs font-bold leading-5 text-fondo">{porRevisar}</span>
               )}
             </Link>
-            <Link href="/admin/ajustes" className="hover:text-acento">Ajustes</Link>
-            <Link href="/pedidos" className="flex items-center gap-1.5 hover:text-acento">
+            <Link href="/admin/ajustes" className="hover:text-oliva">Ajustes</Link>
+            <Link href="/pedidos" className="flex items-center gap-1.5 hover:text-oliva">
               Pedidos
               {pedidosNuevos > 0 && (
-                <span className="rounded-full bg-acento px-1.5 text-xs font-bold leading-5 text-texto">{pedidosNuevos}</span>
+                <span className="rounded-full bg-acento px-1.5 text-xs font-bold leading-5 text-fondo">{pedidosNuevos}</span>
               )}
             </Link>
-            <a href="/" target="_blank" rel="noopener noreferrer" className="hover:text-acento">Ver tienda ↗</a>
+            <a href="/" target="_blank" rel="noopener noreferrer" className="hover:text-oliva">Ver tienda ↗</a>
           </nav>
           <form action={salir} className="ml-auto flex items-center gap-3 text-sm">
             <span className="hidden text-fondo/70 sm:inline">{usuario.email}</span>
