@@ -7,8 +7,8 @@
 // puro) y se dibuja en un <canvas>. Todo se mezcla con el color de fondo (mix-blend-multiply),
 // así no se ve el borde de la imagen. Se acortó a pedido de Fabian (2026-12-08): antes empezaba
 // con la cereza y los granos verdes.
-// Al entrar (una vez por pestaña) primero se ve una entrada corta: una bolsa de café entra por la
-// derecha, vierte los granos en un chorro y estos forman el montoncito con el que empieza el
+// Al entrar (una vez por pestaña) primero se ve una entrada corta: una bolsa de café (ya parada en
+// su lugar) se inclina, vierte los granos en un chorro y estos forman el montoncito con el que empieza el
 // recorrido (video hecho con IA en Canva por Fabian, puesto al revés; public/portada/caida/,
 // 2026-12-23). La bolsa es genérica a propósito: Kantu es la tienda, no una marca de café.
 import { useEffect, useRef, useState } from "react";
@@ -33,14 +33,12 @@ const marcas = [
   [2, 64],
 ];
 // Entrada: la bolsa vierte los granos y forman el montón. Su último cuadro coincide con el primero del video.
-const CUADROS_CAIDA = 67;
+const CUADROS_CAIDA = 51;
 const cuadroCaida = (i) => `/portada/caida/${String(i).padStart(3, "0")}.webp`;
 const CAIDA_FPS = 20;
 // Si la entrada no termina de cargar en este tiempo, se salta y se muestra el montón
 const CAIDA_ESPERA_MAX = 2500;
 const CLAVE_CAIDA = "kantu-caida-vista";
-// Parte de la entrada en la que la imagen llega desde el borde derecho de la pantalla hasta su lugar
-const CAIDA_LLEGADA = 0.3;
 
 // Con movimiento reducido: un cuadro fijo por etapa
 const cuadrosFijos = [0, 64];
@@ -236,10 +234,8 @@ export default function RecorridoCafe({ ciudad }) {
       dibujado = -1;
       dibujar();
     }
-    // La entrada se dibuja en un lienzo que cubre todo el panel: al principio la imagen está
-    // corrida hasta el borde derecho de la pantalla (así la bolsa entra desde el borde, no
-    // aparece de la nada) y se desliza suavemente hasta quedar justo donde está el video.
-    function pintarCaida(img, u) {
+    // La entrada se dibuja en un lienzo que cubre todo el panel, justo donde está el video
+    function pintarCaida(img) {
       const c = lienzoCaida.current;
       const base = lienzo.current;
       const fijo = panel.current;
@@ -258,13 +254,10 @@ export default function RecorridoCafe({ ciudad }) {
       const h = img.naturalHeight * esc;
       const x = r.left - p.left + (r.width - w) / 2;
       const y = r.top - p.top + (r.height - h) / 2;
-      // Cuánto hay que correr la imagen para que su borde derecho quede en el borde de la pantalla
-      const corrida = Math.max(0, fijo.clientWidth - (x + w));
-      const dx = corrida * (1 - suave(u / CAIDA_LLEGADA));
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, W, H);
-      ctx.drawImage(img, (x + dx) * dpr, y * dpr, w * dpr, h * dpr);
+      ctx.drawImage(img, x * dpr, y * dpr, w * dpr, h * dpr);
     }
     let esperaCaida = 0;
     if (enCaida) {
@@ -280,7 +273,7 @@ export default function RecorridoCafe({ ciudad }) {
           // (el reloj de requestAnimationFrame puede ir un poco detrás de performance.now)
           const i = Math.max(0, Math.floor(((ahora - inicio) / 1000) * CAIDA_FPS));
           if (i >= CUADROS_CAIDA) return terminarCaida();
-          pintarCaida(caida[i], i / (CUADROS_CAIDA - 1));
+          pintarCaida(caida[i]);
           animacion = requestAnimationFrame(paso);
         };
         animacion = requestAnimationFrame(paso);
@@ -348,7 +341,7 @@ export default function RecorridoCafe({ ciudad }) {
           </div>
         </div>
 
-        {/* Entrada: la bolsa entra por la derecha y vierte los granos (se oculta al terminar) */}
+        {/* Entrada: la bolsa vierte los granos que forman el montón (se oculta al terminar) */}
         <canvas
           ref={lienzoCaida}
           aria-hidden="true"
