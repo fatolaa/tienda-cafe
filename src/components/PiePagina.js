@@ -19,15 +19,22 @@ export default function PiePagina({ tienda }) {
             claseBoton="ring-1 ring-fondo/30 hover:bg-acento hover:text-fondo hover:ring-acento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento"
           />
         </div>
-        <nav className="flex flex-col gap-2 text-[15px]">
-          <Link href="/cafes" className="hover:underline">Todos los cafés</Link>
-          <Link href="/tienda-3d" className="hover:underline">Tienda 3D</Link>
-          <Link href="/carrito" className="hover:underline">Carrito</Link>
+        {/* En celular cada bloque lleva una línea fina arriba; en PC son columnas con su título */}
+        <nav className="border-t border-fondo/15 pt-8 text-[15px] sm:border-0 sm:pt-0">
+          <p className="text-sm text-fondo/50">La tienda</p>
+          <ul className="mt-3 flex flex-col gap-2.5">
+            <li><Link href="/cafes" className="hover:underline">Todos los cafés</Link></li>
+            <li><Link href="/tienda-3d" className="hover:underline">Tienda 3D</Link></li>
+            <li><Link href="/carrito" className="hover:underline">Carrito</Link></li>
+          </ul>
         </nav>
-        <div className="text-[15px] text-fondo/70">
-          <p>Entregas en {tienda.ciudad}, Bolivia</p>
-          <p className="mt-2">Pedidos por WhatsApp</p>
-          <p className="mt-2">{tienda.envio.horario}</p>
+        <div className="border-t border-fondo/15 pt-8 text-[15px] sm:border-0 sm:pt-0">
+          <p className="text-sm text-fondo/50">Entregas</p>
+          <ul className="mt-3 flex flex-col gap-2.5 text-fondo/80">
+            <li>{tienda.ciudad}, Bolivia</li>
+            <li>Pedidos por WhatsApp</li>
+            <li>{tienda.envio.horario}</li>
+          </ul>
         </div>
       </div>
       </div>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCarrito } from "@/lib/carrito";
 import { IconoCarrito } from "@/components/Iconos";
 import RedesSociales from "@/components/RedesSociales";
+import { redesDe } from "@/lib/redes";
 
 function BotonCarrito({ onClick }) {
   const { unidades, listo } = useCarrito();
@@ -96,24 +97,48 @@ export default function Encabezado({ nombre, marcas, tienda }) {
       {abierto && (
         <div className="border-t border-borde px-5 pb-6 pt-4 md:hidden">
           <Busqueda />
-          <nav className="mt-4 flex flex-col gap-1 text-lg">
-            <Link href="/cafes" onClick={cerrar} className="py-2">Todos los cafés</Link>
-            <p className="pt-3 text-sm text-texto-suave">Marcas</p>
-            {marcas.map((marca) => (
-              <Link
-                key={marca}
-                href={`/cafes?marca=${encodeURIComponent(marca)}`}
-                onClick={cerrar}
-                className="py-2 pl-3"
-              >
-                {marca}
-              </Link>
-            ))}
-            <Link href="/tienda-3d" onClick={cerrar} className="py-2">Tienda 3D</Link>
+          {/* Menú de celular en bloques con títulos y líneas finas, para que no se mezcle todo */}
+          <nav className="mt-6">
+            <p className="text-sm text-texto-suave">Comprar</p>
+            <ul className="mt-1 text-lg">
+              <li className="border-b border-borde">
+                <FilaMenu href="/cafes" onClick={cerrar}>Todos los cafés</FilaMenu>
+              </li>
+              <li className="border-b border-borde">
+                <FilaMenu href="/tienda-3d" onClick={cerrar}>Tienda 3D</FilaMenu>
+              </li>
+            </ul>
+            <p className="mt-7 text-sm text-texto-suave">Marcas</p>
+            <ul className="mt-1 text-lg">
+              {marcas.map((marca) => (
+                <li key={marca} className="border-b border-borde">
+                  <FilaMenu href={`/cafes?marca=${encodeURIComponent(marca)}`} onClick={cerrar}>
+                    {marca}
+                  </FilaMenu>
+                </li>
+              ))}
+            </ul>
           </nav>
-          <RedesSociales tienda={tienda} className="mt-5" claseBoton="ring-1 ring-borde hover:bg-superficie" />
+          {redesDe(tienda).length > 0 && (
+            <>
+              <p className="mt-7 text-sm text-texto-suave">Síguenos</p>
+              <RedesSociales tienda={tienda} className="mt-3" claseBoton="ring-1 ring-borde hover:bg-superficie" />
+            </>
+          )}
         </div>
       )}
     </header>
+  );
+}
+
+// Una fila del menú de celular: el texto a la izquierda y una flechita a la derecha.
+function FilaMenu({ href, onClick, children }) {
+  return (
+    <Link href={href} onClick={onClick} className="flex items-center justify-between py-3.5">
+      {children}
+      <svg viewBox="0 0 24 24" className="size-5 text-texto-suave" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </Link>
   );
 }
