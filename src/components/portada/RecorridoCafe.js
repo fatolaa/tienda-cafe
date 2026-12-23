@@ -38,6 +38,10 @@ const CAIDA_FPS = 24;
 // Si la entrada no termina de cargar en este tiempo, se salta y se muestra el montón
 const CAIDA_ESPERA_MAX = 2500;
 const CLAVE_CAIDA = "kantu-caida-vista";
+// Alto (en pixeles del cuadro, de 629) de la franja de arriba que se desvanece a blanco
+const CAIDA_NEBLINA = 125;
+// Parte de la entrada en la que la imagen baja desde el borde de la pantalla hasta su lugar
+const CAIDA_BAJADA = 0.8;
 
 // Con movimiento reducido: un cuadro fijo por etapa
 const cuadrosFijos = [0, 64];
@@ -70,6 +74,7 @@ export default function RecorridoCafe({ ciudad }) {
   const escena = useRef(null);
   const intro = useRef(null);
   const rama = useRef(null);
+  const lienzoCaida = useRef(null);
   const [etapa, setEtapa] = useState(0);
 
   useEffect(() => {
@@ -225,11 +230,42 @@ export default function RecorridoCafe({ ciudad }) {
       enCaida = false;
       cancelAnimationFrame(animacion);
       clearTimeout(esperaCaida);
+      if (lienzoCaida.current) lienzoCaida.current.style.display = "none";
       try {
         sessionStorage.setItem(CLAVE_CAIDA, "1");
       } catch {}
       dibujado = -1;
       dibujar();
+    }
+    // La entrada se dibuja en un lienzo que cubre todo el panel: al principio la imagen está
+    // subida hasta el borde de arriba de la pantalla (así los granos entran desde el borde, no
+    // aparecen de la nada) y baja suavemente hasta quedar justo donde está el video.
+    function pintarCaida(img, u) {
+      const c = lienzoCaida.current;
+      const base = lienzo.current;
+      const fijo = panel.current;
+      if (!c || !base || !fijo) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = Math.round(fijo.clientWidth * dpr);
+      const H = Math.round(fijo.clientHeight * dpr);
+      if (c.width !== W || c.height !== H) {
+        c.width = W;
+        c.height = H;
+      }
+      const p = fijo.getBoundingClientRect();
+      const r = base.getBoundingClientRect();
+      const esc = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+      const w = img.naturalWidth * esc;
+      const h = img.naturalHeight * esc;
+      const x = r.left - p.left + (r.width - w) / 2;
+      const y = r.top - p.top + (r.height - h) / 2;
+      // Cuánto hay que subir la imagen para que su parte visible empiece en el borde de arriba
+      const subida = y + (CAIDA_NEBLINA / img.naturalHeight) * h;
+      const dy = -subida * (1 - suave(u / CAIDA_BAJADA));
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(img, x * dpr, (y + dy) * dpr, w * dpr, h * dpr);
     }
     let esperaCaida = 0;
     if (enCaida) {
@@ -242,9 +278,10 @@ export default function RecorridoCafe({ ciudad }) {
         const inicio = performance.now();
         const paso = (ahora) => {
           if (!enCaida) return;
-          const i = Math.floor(((ahora - inicio) / 1000) * CAIDA_FPS);
+          // (el reloj de requestAnimationFrame puede ir un poco detrás de performance.now)
+          const i = Math.max(0, Math.floor(((ahora - inicio) / 1000) * CAIDA_FPS));
           if (i >= CUADROS_CAIDA) return terminarCaida();
-          if (lienzo.current?.width) pintar(caida[i]);
+          pintarCaida(caida[i], i / (CUADROS_CAIDA - 1));
           animacion = requestAnimationFrame(paso);
         };
         animacion = requestAnimationFrame(paso);
@@ -311,6 +348,13 @@ export default function RecorridoCafe({ ciudad }) {
             </div>
           </div>
         </div>
+
+        {/* Entrada: granos que caen desde el borde de arriba (se oculta al terminar) */}
+        <canvas
+          ref={lienzoCaida}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[4] h-full w-full mix-blend-multiply"
+        />
 
         {/* Ramas de cafeto con cerezas maduras colgando del borde de arriba (foto hecha con
             IA por Fabian, fondo blanco: se mezcla con el crema). Más livianas sobre el título
