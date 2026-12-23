@@ -119,7 +119,7 @@ export default async function FichaCafe({ params }) {
         </div>
       </div>
 
-      {/* Entrega, molienda, pago y preguntas: al final */}
+      {/* Entrega, molienda y pago: al final */}
       <div className="mt-16 sm:mt-20">
         <NotaEnvio tienda={tienda} />
       </div>

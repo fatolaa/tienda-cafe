@@ -25,7 +25,7 @@ Tienda colombiana multimarca (parece Shopify). Se toma su **estructura y experie
 | Carrito | Hecho: guardado en el navegador (`src/lib/carrito.js`), página `/carrito`, pedido completo por WhatsApp. Al enviar, el pedido se guarda (`crearPedido` → función SQL `crear_pedido`, que calcula precios y total con el catálogo: el cliente no puede cambiarlos) y el mensaje lleva su código al azar de 6 caracteres (columna `codigo`, p. ej. "K7Q3MZ"). El número correlativo (`numero`) queda solo por dentro y nunca llega al navegador del cliente, para no dejar ver cuántos pedidos hay (pedido de Fabian, 2026-12-15); el personal también ve el código en `/pedidos` y el Excel. WhatsApp no permite enviar el mensaje solo: el cliente siempre toca Enviar; por eso vale lo guardado, no el texto (decisión de Fabian, 2026-12-15). Si no se puede guardar, se manda el mensaje sin número. Datos de entrega opcionales: nombre, mapa para marcar la ubicación (`components/MapaUbicacion.js`, Leaflet + OpenStreetMap, sin clave; el mensaje lleva un enlace de Google Maps), zona y referencias; se recuerdan en el navegador (`entrega-v1`). Pasará a Supabase en la etapa 3 |
 | Vista rápida | Pendiente |
 | Botón flotante de WhatsApp | Hecho (`components/BotonWhatsApp.js`, en todas las páginas): solo el logo; el mensaje se despliega al pasar el cursor |
-| Nota de envío en la ficha y preguntas frecuentes | Hecho: `components/NotaEnvio.js` y `/preguntas-frecuentes`. Textos provisionales en `tienda.envio` y `data/preguntas.js`. Términos y política de cambios completa: pendiente (etapa 4) |
+| Nota de envío en la ficha y preguntas frecuentes | Nota de envío hecha (`components/NotaEnvio.js`, textos provisionales en `tienda.envio`). La página de preguntas frecuentes se quitó a pedido de Fabian (2026-12-23: no la ve necesaria). Términos y política de cambios completa: pendiente (etapa 4) |
 | Ficha con pestañas desplegables (descripción, características con íconos, puntaje, reseñas) | Hecho (`components/ficha/`, `<details>`). Puntaje con escala SCA 80-100, sin gráfico de radar (no hay datos por atributo) |
 | Reseñas de clientes | Hecho: tabla `resenas`; cualquiera escribe sin cuenta, entran ocultas y el admin las aprueba en `/admin/resenas`. "Compra verificada": pendiente (cuando haya pedidos guardados) |
 | Botones de redes sociales (Instagram, TikTok, Facebook) | Hecho: sección "Síguenos" en la portada con botones grandes y el @usuario (`components/portada/SiguenosRedes.js`, después de los destacados: en el pie quedaban escondidos, pedido de Fabian 2026-12-15), en el pie y en el menú de celular (`components/RedesSociales.js`, `lib/redes.js`). El admin pone, cambia o quita cada enlace en `/admin/ajustes` (enlace completo o solo el usuario; vacío = sin botón). Columnas `instagram`, `tiktok`, `facebook` en `ajustes` |
@@ -52,14 +52,12 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 | `src/app/admin/` | Panel: `entrar/`, `(panel)/` (lista de cafés, `cafes/nuevo`, `cafes/[id]`, `resenas`, `ajustes`) y `acciones.js` (acciones del servidor) |
 | `src/components/admin/` | Formularios del panel (`FormularioCafe`, `FormularioAjustes`, `useFormulario`, `Campos`) |
 | `src/data/tienda.js` y `src/data/cafes.js` | Datos de RESPALDO (solo si Supabase no está configurado) |
-| `src/data/preguntas.js` | `armarPreguntas(tienda)`: preguntas frecuentes por tema |
 | `src/app/(tienda)/acciones.js` | `enviarResena` (acción pública, con campo trampa contra spam) |
 | `src/components/ficha/` | `Desplegable`, `Puntaje`, `Resenas`, `FormularioResena`, `Estrellas`, `EnlaceResenas` |
 | `src/lib/formato.js` | `formatoBs` y `enlaceWhatsApp` |
 | `src/lib/texto.js` | `normalizar` (quita tildes para buscar) |
 | `src/lib/carrito.js` | `ProveedorCarrito` y `useCarrito` (carrito en localStorage) |
 | `src/app/(tienda)/` | Páginas públicas con su layout (encabezado, pie, carrito, WhatsApp). Se regeneran al guardar en el panel (`revalidatePath`) y cada 5 minutos |
-| `src/app/(tienda)/preguntas-frecuentes/page.js` | Preguntas frecuentes (acordeón con `<details>`, sin JavaScript) |
 | `src/app/(tienda)/carrito/page.js` | Página del carrito (usa `components/VistaCarrito.js`) |
 | `src/app/globals.css` | Paleta de Kantu: crema, café, caramelo, canela y miel (tokens `fondo`, `superficie`, `borde`, `texto`, `texto-suave`, `acento`, `acento-suave`, `acento-fuerte`, `musgo`, `salvia`, `oliva`), y fuente |
 | `src/app/(tienda)/page.js` | Portada |
@@ -88,7 +86,7 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 ## Hoja de ruta
 1. **Catálogo básico** (hecho): catálogo, ficha con variantes, pedido por WhatsApp.
 2. **Catálogo profesional**: filtros, orden, búsqueda y menú (hecho); fotos reales, logo y paleta definitivos, dominio, publicar en Vercel (pendiente).
-3. **Carrito y pedidos**: carrito en el navegador, Supabase y panel para editar cafés y ajustes (hecho); formulario de entrega, pedidos guardados, stock por cantidad, preguntas frecuentes editables.
+3. **Carrito y pedidos**: carrito en el navegador, Supabase y panel para editar cafés y ajustes (hecho); formulario de entrega, pedidos guardados, stock por cantidad.
 4. **Pagos y envíos**: QR bancario (primero fijo con confirmación manual), contra entrega, zonas y tarifas en Cochabamba, avisos por correo.
 5. **Crecer**: cuentas, reseñas, cupones, suscripciones, blog, envíos a otras ciudades.
 
@@ -97,5 +95,5 @@ Diferencia buscada: aquí el filtro por **marca** es central, porque la tienda e
 - WhatsApp `59161612279` (se cambia en /admin/ajustes): celular personal de Fabian para pruebas (2026-12-06); cambiar por el oficial.
 - Los 8 cafés, sus marcas, precios y descripciones son ficticios.
 - Paleta y fuentes.
-- Plazo, horario, formas de pago y respuestas de preguntas frecuentes.
+- Plazo, horario, formas de pago.
 - Pagos y envíos en Bolivia: suposiciones a confirmar con el banco (QR, NIT, facturación SIN).

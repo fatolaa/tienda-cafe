@@ -9,7 +9,7 @@ export const tienda = {
   whatsapp: "59161612279",
   // Mensaje que aparece escrito al tocar el botón flotante de WhatsApp.
   mensajeWhatsApp: "Hola, tengo una consulta sobre sus cafés.",
-  // Condiciones de entrega que se muestran en la ficha y en las preguntas frecuentes.
+  // Condiciones de entrega que se muestran en la ficha.
   envio: {
     plazo: "24 a 48 horas hábiles",
     costo: "Según tu zona; te lo confirmamos por WhatsApp antes de cerrar el pedido",
