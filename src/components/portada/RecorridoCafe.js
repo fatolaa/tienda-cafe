@@ -9,7 +9,7 @@
 // con la cereza y los granos verdes.
 // Al entrar (una vez por pestaña) primero se ve una entrada corta: los granos caen desde arriba
 // y forman el montoncito con el que empieza el recorrido (video hecho con IA por Fabian, puesto
-// al revés; public/portada/caida/000-056.webp, 2026-12-22).
+// al revés; public/portada/caida/000-053.webp, 2026-12-22).
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
@@ -32,7 +32,7 @@ const marcas = [
   [2, 64],
 ];
 // Entrada: granos que caen y forman el montón. Su último cuadro coincide con el primero del video.
-const CUADROS_CAIDA = 57;
+const CUADROS_CAIDA = 54;
 const cuadroCaida = (i) => `/portada/caida/${String(i).padStart(3, "0")}.webp`;
 const CAIDA_FPS = 24;
 // Si la entrada no termina de cargar en este tiempo, se salta y se muestra el montón
@@ -41,7 +41,7 @@ const CLAVE_CAIDA = "kantu-caida-vista";
 // Alto (en pixeles del cuadro, de 629) de la franja de arriba que se desvanece a blanco
 const CAIDA_NEBLINA = 125;
 // Parte de la entrada en la que la imagen baja desde el borde de la pantalla hasta su lugar
-const CAIDA_BAJADA = 0.8;
+const CAIDA_BAJADA = 0.55;
 
 // Con movimiento reducido: un cuadro fijo por etapa
 const cuadrosFijos = [0, 64];
