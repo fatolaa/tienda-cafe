@@ -7,6 +7,9 @@
 // puro) y se dibuja en un <canvas>. Todo se mezcla con el color de fondo (mix-blend-multiply),
 // así no se ve el borde de la imagen. Se acortó a pedido de Fabian (2026-12-08): antes empezaba
 // con la cereza y los granos verdes.
+// Al entrar (una vez por pestaña) primero se ve una entrada corta: los granos caen desde arriba
+// y forman el montoncito con el que empieza el recorrido (video hecho con IA por Fabian, puesto
+// al revés; public/portada/caida/000-056.webp, 2026-12-22).
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
@@ -28,6 +31,14 @@ const marcas = [
   [1.75, 53],
   [2, 64],
 ];
+// Entrada: granos que caen y forman el montón. Su último cuadro coincide con el primero del video.
+const CUADROS_CAIDA = 57;
+const cuadroCaida = (i) => `/portada/caida/${String(i).padStart(3, "0")}.webp`;
+const CAIDA_FPS = 24;
+// Si la entrada no termina de cargar en este tiempo, se salta y se muestra el montón
+const CAIDA_ESPERA_MAX = 2500;
+const CLAVE_CAIDA = "kantu-caida-vista";
+
 // Con movimiento reducido: un cuadro fijo por etapa
 const cuadrosFijos = [0, 64];
 
@@ -67,6 +78,14 @@ export default function RecorridoCafe({ ciudad }) {
     let dibujado = -1;
     const imagenes = new Array(TOTAL_CUADROS);
     const quietoMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // ¿Se muestra la entrada de los granos cayendo? Solo arriba de todo, sin movimiento reducido
+    // y una vez por pestaña (al volver a la portada ya no se repite).
+    let vista = false;
+    try {
+      vista = sessionStorage.getItem(CLAVE_CAIDA) === "1";
+    } catch {}
+    let enCaida = !quietoMq.matches && window.scrollY < 10 && !vista;
+    let animacion = 0;
 
     function ajustarLienzo() {
       const c = lienzo.current;
@@ -81,10 +100,22 @@ export default function RecorridoCafe({ ciudad }) {
       }
     }
 
+    // Pinta una imagen entera y centrada (como object-contain) sobre blanco
+    function pintar(img) {
+      const c = lienzo.current;
+      const ctx = c.getContext("2d");
+      const esc = Math.min(c.width / img.naturalWidth, c.height / img.naturalHeight);
+      const w = img.naturalWidth * esc;
+      const h = img.naturalHeight * esc;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    }
+
     // Dibuja el cuadro pedido o, si aún no cargó, el cargado más cercano
     function dibujar() {
       const c = lienzo.current;
-      if (!c || !c.width) return;
+      if (!c || !c.width || enCaida) return;
       let i = deseado;
       for (let d = 0; d < TOTAL_CUADROS; d++) {
         const a = imagenes[deseado - d];
@@ -94,14 +125,7 @@ export default function RecorridoCafe({ ciudad }) {
       }
       const img = imagenes[i];
       if (!img?.complete || !img.naturalWidth || i === dibujado) return;
-      const ctx = c.getContext("2d");
-      // Como object-contain: la imagen entera, centrada
-      const esc = Math.min(c.width / img.naturalWidth, c.height / img.naturalHeight);
-      const w = img.naturalWidth * esc;
-      const h = img.naturalHeight * esc;
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+      pintar(img);
       dibujado = i;
     }
 
@@ -118,6 +142,8 @@ export default function RecorridoCafe({ ciudad }) {
         recorrido > 0
           ? Math.min(1, Math.max(0, (arriba - el.getBoundingClientRect().top) / recorrido))
           : 0;
+      // Si se empieza a bajar durante la entrada, se corta y sigue el recorrido normal
+      if (enCaida && p > 0.005) terminarCaida();
       const n = etapas.length;
       const t = p * n;
       const actual = Math.min(n - 1, Math.floor(t));
@@ -193,6 +219,48 @@ export default function RecorridoCafe({ ciudad }) {
     // Varias descargas en paralelo
     for (let k = 0; k < 4; k++) cargarMas();
 
+    // Entrada de los granos cayendo: se cargan todos sus cuadros y recién entonces se reproduce
+    function terminarCaida() {
+      if (!enCaida) return;
+      enCaida = false;
+      cancelAnimationFrame(animacion);
+      clearTimeout(esperaCaida);
+      try {
+        sessionStorage.setItem(CLAVE_CAIDA, "1");
+      } catch {}
+      dibujado = -1;
+      dibujar();
+    }
+    let esperaCaida = 0;
+    if (enCaida) {
+      const caida = [];
+      let listos = 0;
+      esperaCaida = setTimeout(terminarCaida, CAIDA_ESPERA_MAX);
+      const reproducir = () => {
+        if (!enCaida) return;
+        clearTimeout(esperaCaida);
+        const inicio = performance.now();
+        const paso = (ahora) => {
+          if (!enCaida) return;
+          const i = Math.floor(((ahora - inicio) / 1000) * CAIDA_FPS);
+          if (i >= CUADROS_CAIDA) return terminarCaida();
+          if (lienzo.current?.width) pintar(caida[i]);
+          animacion = requestAnimationFrame(paso);
+        };
+        animacion = requestAnimationFrame(paso);
+      };
+      for (let i = 0; i < CUADROS_CAIDA; i++) {
+        const img = new window.Image();
+        img.decoding = "async";
+        img.onload = () => {
+          if (++listos === CUADROS_CAIDA) reproducir();
+        };
+        img.onerror = terminarCaida;
+        img.src = cuadroCaida(i);
+        caida.push(img);
+      }
+    }
+
     ajustarLienzo();
     medir();
     window.addEventListener("scroll", alMover, { passive: true });
@@ -200,6 +268,9 @@ export default function RecorridoCafe({ ciudad }) {
     quietoMq.addEventListener("change", alMover);
     return () => {
       cancelado = true;
+      enCaida = false;
+      cancelAnimationFrame(animacion);
+      clearTimeout(esperaCaida);
       window.removeEventListener("scroll", alMover);
       window.removeEventListener("resize", alCambiarTamano);
       quietoMq.removeEventListener("change", alMover);
