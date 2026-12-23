@@ -71,7 +71,6 @@ export default function Encabezado({ nombre, marcas, tienda }) {
               ))}
             </ul>
           </div>
-          <Link href="/preguntas-frecuentes" className="hover:text-acento-fuerte">Preguntas</Link>
           <Link href="/tienda-3d" className="hidden hover:text-acento-fuerte lg:inline">Tienda 3D</Link>
         </nav>
 
@@ -110,7 +109,6 @@ export default function Encabezado({ nombre, marcas, tienda }) {
                 {marca}
               </Link>
             ))}
-            <Link href="/preguntas-frecuentes" onClick={cerrar} className="py-2">Preguntas frecuentes</Link>
             <Link href="/tienda-3d" onClick={cerrar} className="py-2">Tienda 3D</Link>
           </nav>
           <RedesSociales tienda={tienda} className="mt-5" claseBoton="ring-1 ring-borde hover:bg-superficie" />

@@ -58,7 +58,7 @@ export default function FormularioAjustes({ ajustes }) {
       </Seccion>
 
       <Seccion titulo="Entregas y pagos">
-        <p className="text-sm text-texto-suave">Se muestran en la ficha de cada café y en las preguntas frecuentes.</p>
+        <p className="text-sm text-texto-suave">Se muestran en la ficha de cada café.</p>
         <Campo etiqueta="Tiempo de entrega" ayuda="Ej.: 24 a 48 horas hábiles">
           <Entrada name="envio_plazo" defaultValue={ajustes.envio.plazo} />
         </Campo>

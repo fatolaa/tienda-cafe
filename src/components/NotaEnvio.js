@@ -1,5 +1,4 @@
 // Resumen de entrega, molienda y pago que aparece al final de la ficha de cada café.
-import Link from "next/link";
 import { IconoCamion, IconoMolino, IconoPago } from "@/components/Iconos";
 
 // `angosta`: en un panel estrecho (tienda 3D) va una debajo de otra, sin columnas.
@@ -23,9 +22,6 @@ export default function NotaEnvio({ tienda, angosta = false }) {
           </li>
         ))}
       </ul>
-      <Link href="/preguntas-frecuentes" className="mt-6 inline-block font-medium text-acento-fuerte underline decoration-1 underline-offset-4">
-        Ver preguntas frecuentes
-      </Link>
     </div>
   );
 }
