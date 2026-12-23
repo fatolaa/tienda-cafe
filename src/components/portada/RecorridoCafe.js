@@ -7,9 +7,10 @@
 // puro) y se dibuja en un <canvas>. Todo se mezcla con el color de fondo (mix-blend-multiply),
 // así no se ve el borde de la imagen. Se acortó a pedido de Fabian (2026-12-08): antes empezaba
 // con la cereza y los granos verdes.
-// Al entrar (una vez por pestaña) primero se ve una entrada corta: los granos caen desde arriba
-// y forman el montoncito con el que empieza el recorrido (video hecho con IA por Fabian, puesto
-// al revés; public/portada/caida/000-053.webp, 2026-12-22).
+// Al entrar (una vez por pestaña) primero se ve una entrada corta: el montón ya está y unos pocos
+// granos reales (recortados de un video, public/portada/granos/granos.webp) caen desde el borde de
+// arriba de la pantalla, rebotan y se posan encima (2026-12-22, idea de Fabian). Se programó en vez
+// de usar un video de IA porque en esos el montón crecía de forma poco natural.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
@@ -31,17 +32,33 @@ const marcas = [
   [1.75, 53],
   [2, 64],
 ];
-// Entrada: granos que caen y forman el montón. Su último cuadro coincide con el primero del video.
-const CUADROS_CAIDA = 54;
-const cuadroCaida = (i) => `/portada/caida/${String(i).padStart(3, "0")}.webp`;
-const CAIDA_FPS = 24;
+// Entrada: granos que caen sobre el montón. Recortes de granos en la hoja granos.webp: [x, y, ancho, alto]
+const RECORTES = [
+  [0, 0, 116, 102],
+  [120, 0, 106, 107],
+  [230, 0, 113, 103],
+  [347, 0, 105, 100],
+];
+// Dónde se posa cada grano, en pixeles del cuadro 000 (900x629): sobre la parte de arriba del
+// montón. [x, y, cuándo empieza a caer (s), giro inicial (grados), recorte]
+const GRANOS = [
+  [470, 200, 0.0, -30, 0],
+  [385, 212, 0.2, 40, 1],
+  [560, 206, 0.38, 10, 2],
+  [310, 238, 0.55, -60, 3],
+  [630, 244, 0.7, 75, 1],
+  [430, 196, 0.85, 120, 2],
+  [515, 194, 1.0, -95, 3],
+];
+// Tamaño de los granos que caen respecto del recorte (para que coincidan con los del montón)
+const GRANO_ESCALA = 1.0;
+const CAIDA_DURACION = 0.62; // segundos que tarda un grano desde el borde de arriba
+const REBOTE_ALTO = 0.07; // alto del rebote, respecto de la caída
+const REBOTE_DURACION = 0.2;
+const CAIDA_FUNDIDO = 0.35; // al final, los granos sueltos se funden con el montón
 // Si la entrada no termina de cargar en este tiempo, se salta y se muestra el montón
 const CAIDA_ESPERA_MAX = 2500;
 const CLAVE_CAIDA = "kantu-caida-vista";
-// Alto (en pixeles del cuadro, de 629) de la franja de arriba que se desvanece a blanco
-const CAIDA_NEBLINA = 125;
-// Parte de la entrada en la que la imagen baja desde el borde de la pantalla hasta su lugar
-const CAIDA_BAJADA = 0.55;
 
 // Con movimiento reducido: un cuadro fijo por etapa
 const cuadrosFijos = [0, 64];
@@ -224,23 +241,28 @@ export default function RecorridoCafe({ ciudad }) {
     // Varias descargas en paralelo
     for (let k = 0; k < 4; k++) cargarMas();
 
-    // Entrada de los granos cayendo: se cargan todos sus cuadros y recién entonces se reproduce
+    // Entrada: se cargan el montón y la hoja de granos, y recién entonces se reproduce
     function terminarCaida() {
       if (!enCaida) return;
       enCaida = false;
       cancelAnimationFrame(animacion);
       clearTimeout(esperaCaida);
-      if (lienzoCaida.current) lienzoCaida.current.style.display = "none";
       try {
         sessionStorage.setItem(CLAVE_CAIDA, "1");
       } catch {}
       dibujado = -1;
       dibujar();
+      // El lienzo de la entrada se desvanece encima del montón (que ya está dibujado debajo)
+      const c = lienzoCaida.current;
+      if (c) {
+        c.style.transition = `opacity ${CAIDA_FUNDIDO}s ease`;
+        c.style.opacity = "0";
+        setTimeout(() => (c.style.display = "none"), CAIDA_FUNDIDO * 1000 + 50);
+      }
     }
-    // La entrada se dibuja en un lienzo que cubre todo el panel: al principio la imagen está
-    // subida hasta el borde de arriba de la pantalla (así los granos entran desde el borde, no
-    // aparecen de la nada) y baja suavemente hasta quedar justo donde está el video.
-    function pintarCaida(img, u) {
+    // Dibuja el montón quieto (en el mismo lugar que el video) y los granos que caen desde el
+    // borde de arriba del panel, en línea recta, con un pequeño rebote al posarse.
+    function pintarCaida(monton, hoja, s) {
       const c = lienzoCaida.current;
       const base = lienzo.current;
       const fijo = panel.current;
@@ -254,22 +276,48 @@ export default function RecorridoCafe({ ciudad }) {
       }
       const p = fijo.getBoundingClientRect();
       const r = base.getBoundingClientRect();
-      const esc = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
-      const w = img.naturalWidth * esc;
-      const h = img.naturalHeight * esc;
-      const x = r.left - p.left + (r.width - w) / 2;
-      const y = r.top - p.top + (r.height - h) / 2;
-      // Cuánto hay que subir la imagen para que su parte visible empiece en el borde de arriba
-      const subida = y + (CAIDA_NEBLINA / img.naturalHeight) * h;
-      const dy = -subida * (1 - suave(u / CAIDA_BAJADA));
+      const esc = Math.min(r.width / monton.naturalWidth, r.height / monton.naturalHeight);
+      const w = monton.naturalWidth * esc;
+      const h = monton.naturalHeight * esc;
+      const x0 = r.left - p.left + (r.width - w) / 2;
+      const y0 = r.top - p.top + (r.height - h) / 2;
       const ctx = c.getContext("2d");
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, W, H);
-      ctx.drawImage(img, x * dpr, (y + dy) * dpr, w * dpr, h * dpr);
+      ctx.drawImage(monton, x0 * dpr, y0 * dpr, w * dpr, h * dpr);
+      for (const [gx, gy, inicio, giro, k] of GRANOS) {
+        const t = s - inicio;
+        if (t < 0) continue;
+        const [rx, ry, rw, rh] = RECORTES[k];
+        const dw = rw * GRANO_ESCALA * esc;
+        const dh = rh * GRANO_ESCALA * esc;
+        const fx = x0 + gx * esc;
+        const fy = y0 + gy * esc;
+        const desde = -dh; // justo arriba del borde del panel
+        const caida = fy - desde;
+        let y;
+        let angulo;
+        if (t < CAIDA_DURACION) {
+          const u = t / CAIDA_DURACION;
+          y = desde + caida * u * u; // cae acelerando, como con gravedad
+          angulo = giro + 220 * u;
+        } else {
+          const u = Math.min(1, (t - CAIDA_DURACION) / REBOTE_DURACION);
+          y = fy - caida * REBOTE_ALTO * 4 * u * (1 - u);
+          angulo = giro + 220 + 25 * suave(u);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, fx * dpr, y * dpr);
+        ctx.rotate((angulo * Math.PI) / 180);
+        ctx.drawImage(hoja, rx, ry, rw, rh, -dw / 2, -dh / 2, dw, dh);
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
     let esperaCaida = 0;
     if (enCaida) {
-      const caida = [];
+      const fin = Math.max(...GRANOS.map((g) => g[2])) + CAIDA_DURACION + REBOTE_DURACION + 0.25;
+      const monton = new window.Image();
+      const hoja = new window.Image();
       let listos = 0;
       esperaCaida = setTimeout(terminarCaida, CAIDA_ESPERA_MAX);
       const reproducir = () => {
@@ -279,22 +327,22 @@ export default function RecorridoCafe({ ciudad }) {
         const paso = (ahora) => {
           if (!enCaida) return;
           // (el reloj de requestAnimationFrame puede ir un poco detrás de performance.now)
-          const i = Math.max(0, Math.floor(((ahora - inicio) / 1000) * CAIDA_FPS));
-          if (i >= CUADROS_CAIDA) return terminarCaida();
-          pintarCaida(caida[i], i / (CUADROS_CAIDA - 1));
+          const s = Math.max(0, (ahora - inicio) / 1000);
+          if (s >= fin) return terminarCaida();
+          pintarCaida(monton, hoja, s);
           animacion = requestAnimationFrame(paso);
         };
         animacion = requestAnimationFrame(paso);
       };
-      for (let i = 0; i < CUADROS_CAIDA; i++) {
-        const img = new window.Image();
-        img.decoding = "async";
+      for (const [img, src] of [
+        [monton, cuadro(0)],
+        [hoja, "/portada/granos/granos.webp"],
+      ]) {
         img.onload = () => {
-          if (++listos === CUADROS_CAIDA) reproducir();
+          if (++listos === 2) reproducir();
         };
         img.onerror = terminarCaida;
-        img.src = cuadroCaida(i);
-        caida.push(img);
+        img.src = src;
       }
     }
 
@@ -349,7 +397,7 @@ export default function RecorridoCafe({ ciudad }) {
           </div>
         </div>
 
-        {/* Entrada: granos que caen desde el borde de arriba (se oculta al terminar) */}
+        {/* Entrada: granos que caen sobre el montón desde el borde de arriba (se oculta al terminar) */}
         <canvas
           ref={lienzoCaida}
           aria-hidden="true"
