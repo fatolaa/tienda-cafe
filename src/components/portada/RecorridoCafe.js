@@ -35,7 +35,7 @@ const marcas = [
 // Entrada: la bolsa vierte los granos y forman el montón. Su último cuadro coincide con el primero del video.
 const CUADROS_CAIDA = 51;
 const cuadroCaida = (i) => `/portada/caida/${String(i).padStart(3, "0")}.webp`;
-const CAIDA_FPS = 20;
+const CAIDA_FPS = 30;
 // Si la entrada no termina de cargar en este tiempo, se salta y se muestra el montón
 const CAIDA_ESPERA_MAX = 2500;
 const CLAVE_CAIDA = "kantu-caida-vista";
