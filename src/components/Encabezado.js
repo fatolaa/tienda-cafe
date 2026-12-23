@@ -32,7 +32,7 @@ function Busqueda({ className = "" }) {
         name="q"
         type="search"
         placeholder="Buscar café, marca o sabor"
-        className="w-full rounded-full border border-borde bg-fondo px-4 py-2 text-[15px] outline-none placeholder:text-texto-suave focus:border-texto"
+        className="w-full rounded-full border-2 border-oliva bg-fondo px-4 py-2 text-[15px] outline-none placeholder:text-texto-suave focus:border-texto"
       />
     </form>
   );

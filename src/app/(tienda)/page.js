@@ -25,7 +25,7 @@ export default async function Inicio() {
               <li key={marca} className="shrink-0">
                 <Link
                   href={`/cafes?marca=${encodeURIComponent(marca)}`}
-                  className="block whitespace-nowrap rounded-full border border-borde px-4 py-2 transition-colors hover:border-texto"
+                  className="block whitespace-nowrap rounded-full border-2 border-oliva px-4 py-2 font-medium transition-colors hover:border-texto hover:bg-superficie"
                 >
                   {marca}
                 </Link>
