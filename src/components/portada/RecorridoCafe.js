@@ -7,9 +7,9 @@
 // puro) y se dibuja en un <canvas>. Todo se mezcla con el color de fondo (mix-blend-multiply),
 // así no se ve el borde de la imagen. Se acortó a pedido de Fabian (2026-12-08): antes empezaba
 // con la cereza y los granos verdes.
-// Al entrar (una vez por pestaña) primero se ve una entrada corta: los granos caen desde arriba y
-// forman el montoncito con el que empieza el recorrido (video hecho con IA por Fabian, con el montón
-// que sale volando, puesto al revés; public/portada/caida/, 2026-12-23).
+// Al entrar (una vez por pestaña) primero se ve una entrada corta: un chorro de granos cae desde
+// arriba y forma el montoncito con el que empieza el recorrido (video hecho con IA por Fabian, puesto
+// al revés; public/portada/caida/, 2026-12-23).
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
