@@ -7,10 +7,9 @@
 // puro) y se dibuja en un <canvas>. Todo se mezcla con el color de fondo (mix-blend-multiply),
 // así no se ve el borde de la imagen. Se acortó a pedido de Fabian (2026-12-08): antes empezaba
 // con la cereza y los granos verdes.
-// Al entrar (una vez por pestaña) primero se ve una entrada corta: una bolsa de café (ya parada en
-// su lugar) se inclina, vierte los granos en un chorro y estos forman el montoncito con el que empieza el
-// recorrido (video hecho con IA en Canva por Fabian, puesto al revés; public/portada/caida/,
-// 2026-12-23). La bolsa es genérica a propósito: Kantu es la tienda, no una marca de café.
+// Al entrar (una vez por pestaña) primero se ve una entrada corta: los granos caen desde arriba y
+// forman el montoncito con el que empieza el recorrido (video hecho con IA por Fabian, con el montón
+// que sale volando, puesto al revés; public/portada/caida/, 2026-12-23).
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
@@ -33,7 +32,7 @@ const marcas = [
   [2, 64],
 ];
 // Entrada: la bolsa vierte los granos y forman el montón. Su último cuadro coincide con el primero del video.
-const CUADROS_CAIDA = 51;
+const CUADROS_CAIDA = 53;
 const cuadroCaida = (i) => `/portada/caida/${String(i).padStart(3, "0")}.webp`;
 const CAIDA_FPS = 30;
 // Si la entrada no termina de cargar en este tiempo, se salta y se muestra el montón
