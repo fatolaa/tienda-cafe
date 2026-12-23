@@ -52,8 +52,8 @@ function PuntosTueste({ nivel }) {
 function Selector({ etiqueta, valor, cambiar, activo, children }) {
   return (
     <label
-      className={`relative inline-flex max-w-full shrink-0 items-center rounded-full border text-[15px] transition-colors focus-within:border-texto ${
-        activo ? "border-texto bg-texto text-fondo" : "border-borde bg-fondo text-texto hover:border-texto"
+      className={`relative inline-flex max-w-full shrink-0 items-center rounded-full border-2 text-[15px] transition-colors focus-within:border-texto ${
+        activo ? "border-texto bg-texto text-fondo" : "border-oliva bg-fondo text-texto hover:border-texto"
       }`}
     >
       <span className={`pointer-events-none pl-4 ${activo ? "text-fondo/70" : "text-texto-suave"}`}>{etiqueta}:</span>
