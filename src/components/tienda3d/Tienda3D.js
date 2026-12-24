@@ -42,6 +42,49 @@ function IconoLista(props) {
 // Botón redondo y translúcido, para que no tape la escena.
 const vidrio = "bg-texto/70 text-fondo backdrop-blur-md ring-1 ring-fondo/15";
 
+// Pantalla de carga con el logo de Kantu, mientras se arma la tienda 3D (pedido de Fabian, 2026-12-24).
+// Se queda al menos un momento para que el logo se alcance a ver, y luego se desvanece.
+const CARGA_MINIMA = 1600; // ms
+function PantallaCarga({ listo, nombre }) {
+  const [avance, setAvance] = useState(0);
+  const [minimo, setMinimo] = useState(false);
+  const [fuera, setFuera] = useState(false); // ya terminó de desvanecerse
+  const lista = listo && minimo;
+  useEffect(() => {
+    // la barra avanza sola hasta casi el final y se completa cuando la tienda está lista
+    const a = requestAnimationFrame(() => setAvance(88));
+    const t = setTimeout(() => setMinimo(true), CARGA_MINIMA);
+    return () => {
+      cancelAnimationFrame(a);
+      clearTimeout(t);
+    };
+  }, []);
+  useEffect(() => {
+    if (!lista) return;
+    setAvance(100);
+    const t = setTimeout(() => setFuera(true), 1100);
+    return () => clearTimeout(t);
+  }, [lista]);
+  if (fuera) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`absolute inset-0 z-50 flex flex-col items-center justify-center bg-texto px-8 text-fondo transition-opacity delay-300 duration-700 ${lista ? "pointer-events-none opacity-0" : "opacity-100"}`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marca/kantu-horizontal-claro.svg" alt={nombre || "Kantu"} className="w-64 max-w-full sm:w-96" />
+      <div className="mt-10 h-1 w-48 overflow-hidden rounded-full bg-fondo/15 sm:w-64">
+        <div
+          className="h-full rounded-full bg-oliva"
+          style={{ width: `${avance}%`, transition: `width ${avance === 100 ? 0.4 : 7}s ${avance === 100 ? "ease-in" : "cubic-bezier(.1,.7,.3,1)"}` }}
+        />
+      </div>
+      <p className="mt-4 text-sm text-fondo/70">{lista ? "¡Listo! Pasa adelante" : "Preparando la tienda…"}</p>
+    </div>
+  );
+}
+
 function Bienvenida({ nombre, lema, listo, alEntrar }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-texto/85 via-texto/25 to-transparent">
@@ -496,6 +539,8 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
       </header>
 
       {!entrando && <Bienvenida nombre={tienda.nombre} lema={tienda.lema} listo={listo} alEntrar={entrar} />}
+
+      <PantallaCarga listo={listo} nombre={tienda.nombre} />
 
       {/* abajo: botones para recorrer la tienda */}
       {adentro && !seleccion && !caja && <Recorrido lugares={recorrido} actual={actual} irA={irA} paso={paso} movil={movil} ayuda={ayuda} desviada={desviada} alCentrar={() => setCentrar((c) => c + 1)} />}
