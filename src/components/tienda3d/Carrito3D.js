@@ -65,7 +65,7 @@ function Alambres({ m }) {
           <boxGeometry args={a.t} />
         </mesh>
       ))}
-      {/* manija con agarre verde, del lado de quien empuja */}
+      {/* manija con agarre café, del lado de quien empuja */}
       <mesh position={[0, H + 0.04, D / 2 + 0.07]} rotation={[0, 0, Math.PI / 2]} material={m.agarre}>
         <cylinderGeometry args={[0.017, 0.017, W + 0.04, 16]} />
       </mesh>
@@ -74,7 +74,7 @@ function Alambres({ m }) {
           <boxGeometry args={[0.012, 0.012, 0.11]} />
         </mesh>
       ))}
-      {/* plaquita lima en el frente */}
+      {/* plaquita roja en el frente */}
       <mesh position={[0, H * 0.72, -D / 2 - 0.006]} rotation={[0, Math.PI, 0]} material={m.placa}>
         <boxGeometry args={[0.16, 0.05, 0.004]} />
       </mesh>
