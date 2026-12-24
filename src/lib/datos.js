@@ -26,6 +26,18 @@ export function filaACafe(f) {
     // Fotos de la bolsa para la tienda 3D (frente y atrás); sin ellas se dibuja la etiqueta.
     fotoFrenteUrl: f.foto_frente_url ?? null,
     fotoAtrasUrl: f.foto_atras_url ?? null,
+    // Bolsa 3D fiel a la real: tipo y medidas en cm, fotos de costados y base, o un escaneo 3D (.glb).
+    bolsa: {
+      tipo: f.bolsa_tipo ?? null,
+      ancho: f.bolsa_ancho == null ? null : Number(f.bolsa_ancho),
+      alto: f.bolsa_alto == null ? null : Number(f.bolsa_alto),
+      fondo: f.bolsa_fondo == null ? null : Number(f.bolsa_fondo),
+      fotoIzquierdaUrl: f.foto_izquierda_url ?? null,
+      fotoDerechaUrl: f.foto_derecha_url ?? null,
+      fotoBaseUrl: f.foto_base_url ?? null,
+      modeloUrl: f.modelo_3d_url ?? null,
+      modeloGiro: f.modelo_3d_giro ?? 0,
+    },
     color: f.color,
     destacado: f.destacado,
     agotado: f.agotado,
@@ -34,7 +46,7 @@ export function filaACafe(f) {
 }
 
 const respaldo = () =>
-  cafesRespaldo.map((c) => ({ ...c, id: c.slug, descuento: 0, fotoUrl: null, fotoFrenteUrl: null, fotoAtrasUrl: null, agotado: false, publicado: true }));
+  cafesRespaldo.map((c) => ({ ...c, id: c.slug, descuento: 0, fotoUrl: null, fotoFrenteUrl: null, fotoAtrasUrl: null, bolsa: {}, agotado: false, publicado: true }));
 
 export const obtenerCafes = cache(async () => {
   const supabase = clientePublico();

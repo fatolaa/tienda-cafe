@@ -8,6 +8,7 @@ import { Aviso, Campo, Entrada, Interruptor, Seccion, estiloEntrada } from "@/co
 import BotonGuardar from "@/components/admin/BotonGuardar";
 import { useFormulario } from "@/components/admin/useFormulario";
 import BolsaCafe from "@/components/BolsaCafe";
+import CamposBolsa3D from "@/components/admin/CamposBolsa3D";
 import { tuestes } from "@/lib/cafes";
 
 const vacio = {
@@ -26,6 +27,7 @@ const vacio = {
   fotoUrl: null,
   fotoFrenteUrl: null,
   fotoAtrasUrl: null,
+  bolsa: {},
   color: "#6F4E37",
   destacado: false,
   agotado: false,
@@ -127,17 +129,7 @@ export default function FormularioCafe({ cafe = vacio, marcas = [] }) {
         </div>
       </Seccion>
 
-      <Seccion titulo="Bolsa en la tienda 3D">
-        <p className="text-sm text-texto-suave">
-          Fotos de la bolsa bien de frente y recta, con buena luz, recortadas justo al borde de la bolsa (sin fondo
-          alrededor: lo que quede en la foto se ve pegado en la bolsa). Si no subes nada, la bolsa 3D usa la etiqueta
-          dibujada.
-        </p>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FotoBolsa3D etiqueta="Frente de la bolsa" campo="foto_frente" actual={cafe.fotoFrenteUrl} />
-          <FotoBolsa3D etiqueta="Atrás de la bolsa" campo="foto_atras" actual={cafe.fotoAtrasUrl} />
-        </div>
-      </Seccion>
+      <CamposBolsa3D cafe={cafe} />
 
       <Seccion titulo="Características">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -182,46 +174,5 @@ export default function FormularioCafe({ cafe = vacio, marcas = [] }) {
         </Link>
       </div>
     </form>
-  );
-}
-
-// Una foto de la bolsa para la tienda 3D (frente o atrás), con vista previa y opción de quitarla.
-function FotoBolsa3D({ etiqueta, campo, actual }) {
-  const [vista, setVista] = useState(actual);
-  const [quitar, setQuitar] = useState(false);
-  return (
-    <div className="flex items-start gap-4">
-      <div className="grid aspect-[5/8] w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-superficie ring-1 ring-borde">
-        {vista && !quitar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={vista} alt={`Vista previa: ${etiqueta.toLowerCase()}`} className="size-full object-cover" />
-        ) : (
-          <span className="px-1 text-center text-xs text-texto-suave">Etiqueta dibujada</span>
-        )}
-      </div>
-      <div className="min-w-0 flex-1 space-y-2">
-        <Campo etiqueta={etiqueta} ayuda="JPG, PNG o WEBP, hasta 5 MB.">
-          <input
-            type="file"
-            name={campo}
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => {
-              const archivo = e.target.files?.[0];
-              if (archivo) {
-                setVista(URL.createObjectURL(archivo));
-                setQuitar(false);
-              }
-            }}
-            className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-texto file:px-4 file:py-2 file:font-semibold file:text-fondo"
-          />
-        </Campo>
-        {actual && (
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name={`quitar_${campo}`} checked={quitar} onChange={(e) => setQuitar(e.target.checked)} className="size-4 accent-texto" />
-            Quitar esta foto
-          </label>
-        )}
-      </div>
-    </div>
   );
 }

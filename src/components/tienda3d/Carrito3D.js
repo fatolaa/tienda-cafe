@@ -6,7 +6,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import Bolsa, { BOLSA } from "./Bolsa";
+import Bolsa from "./Bolsa";
 import { P } from "./texturas";
 
 // Dónde queda la bolsa "en la mano", en coordenadas de la cámara (la usa también la escena).
@@ -157,13 +157,13 @@ export default function Carrito3D({ bolsas, volando, alAterrizar, vertical, movi
           <Alambres m={m} />
           {bolsas.slice(0, MAXIMO).map((cafe, i) => (
             <group key={`${cafe.slug}-${i}`} position={lugar(i)} rotation={giroAdentro(i)} scale={ESCALA_ADENTRO}>
-              <Bolsa cafe={cafe} position={[0, -BOLSA.alto / 2, 0]} />
+              <Bolsa cafe={cafe} centrada />
             </group>
           ))}
         </group>
       </group>
       <group ref={voladora} visible={false}>
-        {volando && <Bolsa cafe={volando.cafe} position={[0, -BOLSA.alto / 2, 0]} />}
+        {volando && <Bolsa cafe={volando.cafe} centrada />}
       </group>
     </group>
   );

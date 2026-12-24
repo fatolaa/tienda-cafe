@@ -45,3 +45,6 @@ y créale el usuario en Authentication → Users.
 
 ## Fotos de la bolsa para la tienda 3D
 En **SQL Editor**, corre `migrations/20261215200000_fotos_bolsa_3d.sql` (una sola vez). Después, en el panel, cada café tiene "Frente de la bolsa" y "Atrás de la bolsa".
+
+## Bolsa 3D fiel a la real (forma, medidas, costados y escaneo)
+En **SQL Editor**, corre `migrations/20261224120000_bolsa_3d_medidas.sql` (una sola vez). Agrega el tipo de bolsa, sus medidas en centímetros, las fotos de los costados y la base, y el depósito `modelos` para los escaneos 3D (.glb). Después, en el panel, la sección "Bolsa en la tienda 3D" de cada café tiene todo eso. Hasta que lo corras, los cafés se siguen guardando como antes (solo la sección nueva avisa que falta).

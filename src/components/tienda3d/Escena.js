@@ -10,7 +10,7 @@ import Local from "./Local";
 import Repisas from "./Repisas";
 import Camara from "./Camara";
 import Carrito3D, { offsetMano } from "./Carrito3D";
-import Bolsa, { BOLSA } from "./Bolsa";
+import Bolsa, { medidasBolsa } from "./Bolsa";
 
 // Ajusta el ángulo de visión: en un celular parado se abre un poco más para ver las repisas.
 function Lente() {
@@ -33,6 +33,11 @@ function BolsaEnMano({ seleccion, giro, movil }) {
   const meta = useMemo(() => new THREE.Vector3(), []);
   const qMeta = useMemo(() => new THREE.Quaternion(), []);
   const qGiro = useMemo(() => new THREE.Quaternion(), []);
+
+  const tamanoEnMano = useMemo(() => {
+    const m = medidasBolsa(seleccion.cafe);
+    return Math.min(1, 0.27 / m.alto, 0.2 / m.ancho);
+  }, [seleccion]);
 
   useEffect(() => {
     t.current = 0;
@@ -58,7 +63,8 @@ function BolsaEnMano({ seleccion, giro, movil }) {
 
   return (
     <group ref={grupo}>
-      <Bolsa cafe={seleccion.cafe} position={[0, -BOLSA.alto / 2, 0]} />
+      {/* a tamaño real; solo las bolsas muy grandes se achican un poco para que entren en la vista */}
+      <Bolsa cafe={seleccion.cafe} centrada scale={tamanoEnMano} />
     </group>
   );
 }
