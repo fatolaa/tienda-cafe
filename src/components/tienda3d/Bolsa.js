@@ -103,9 +103,10 @@ function frenteEn(m, t) {
   return (m.prof / 2) * f.sz + f.dz * m.prof;
 }
 
-// Quita el fondo liso de la foto (blanco u otro color parejo): se pinta transparente todo lo que toca
-// el borde de la foto y se parece al color del fondo, y se recorta al contorno de la bolsa. Así una foto
-// normal con fondo blanco no deja esquinas blancas donde la bolsa es curva o tiene el sello dentado.
+// Quita el fondo liso de la foto (blanco u otro color parejo): se busca todo lo que toca el borde de la
+// foto y se parece al color del fondo, se recorta al contorno de la bolsa y los huecos que quedan (esquinas
+// curvas, sello dentado) se rellenan estirando el color de la bolsa que tienen al lado. Así la cara de la
+// bolsa queda entera, sin esquinas blancas ni vacías (pedido de Fabian, 2026-12-24).
 // Lo que es del mismo color pero está dentro de la bolsa (una etiqueta blanca) no se toca, porque no
 // está conectado con el borde. Si la foto ya trae fondo transparente, o el fondo no es parejo, queda igual.
 const MAX_LADO = 1024;
@@ -132,11 +133,16 @@ function quitarFondo(imagen) {
       g += d[i * 4 + 1];
       b += d[i * 4 + 2];
     }
-    if (transparentes > borde.length * 0.3) return c; // ya viene sin fondo
+    const fondo = new Uint8Array(w * h); // 1 = fondo (se rellena)
+    if (transparentes > borde.length * 0.3) {
+      // ya viene sin fondo (PNG recortado): lo transparente es el fondo
+      for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] < 128) fondo[i] = 1;
+      return rellenar(c, ctx, datos, fondo, w, h);
+    }
     r /= borde.length;
     g /= borde.length;
     b /= borde.length;
-    const TOL = 52 * 52; // cuánto puede variar el fondo (sombras suaves, luz despareja)
+    const TOL = 64 * 64; // cuánto puede variar el fondo (sombras suaves, luz despareja)
     const parecido = (i) => {
       const dr = d[i * 4] - r, dg = d[i * 4 + 1] - g, db = d[i * 4 + 2] - b;
       return dr * dr + dg * dg + db * db < TOL;
@@ -144,7 +150,7 @@ function quitarFondo(imagen) {
     const parecidos = borde.filter(parecido).length;
     if (parecidos < borde.length * 0.6) return c; // fondo no parejo: mejor no tocar nada
     // relleno desde el borde (como el balde de pintura)
-    const visto = new Uint8Array(w * h);
+    const visto = fondo;
     const pila = [];
     for (let x = 0; x < w; x++) pila.push(x, (h - 1) * w + x);
     for (let y = 0; y < h; y++) pila.push(y * w, y * w + w - 1);
@@ -152,14 +158,24 @@ function quitarFondo(imagen) {
       const i = pila.pop();
       if (visto[i] || !parecido(i)) continue;
       visto[i] = 1;
-      d[i * 4 + 3] = 0;
       const x = i % w;
       if (x > 0) pila.push(i - 1);
       if (x < w - 1) pila.push(i + 1);
       if (i >= w) pila.push(i - w);
       if (i < w * (h - 1)) pila.push(i + w);
     }
-    // recorte al contorno de la bolsa, para que la bolsa llene la cara
+    return rellenar(c, ctx, datos, fondo, w, h);
+  } catch {
+    return c; // foto de otro sitio sin permiso para leer sus pixeles
+  }
+}
+
+// Recorta al contorno de la bolsa (para que llene la cara) y pinta cada pixel de fondo con el color del
+// pixel de bolsa más cercano (se va extendiendo desde el borde de la bolsa hacia afuera).
+function rellenar(c, ctx, datos, fondo, w, h) {
+  const d = datos.data;
+  const visto = fondo;
+  {
     let x0 = w, x1 = -1, y0 = h, y1 = -1;
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++)
@@ -170,14 +186,81 @@ function quitarFondo(imagen) {
           if (y > y1) y1 = y;
         }
     if (x1 - x0 < w * 0.2 || y1 - y0 < h * 0.2) return c; // casi todo era "fondo": algo salió mal
+    // el borde de la bolsa en la foto suele tener un halo claro (fondo, sombra, reflejo): se come un poco
+    // antes de estirar el color, para no estirar ese halo
+    const comer = Math.max(2, Math.round(Math.min(x1 - x0, y1 - y0) * 0.012));
+    for (let paso = 0; paso < comer; paso++) {
+      const orilla = [];
+      for (let i = 0; i < w * h; i++) {
+        if (fondo[i]) continue;
+        const x = i % w;
+        if ((x > 0 && fondo[i - 1]) || (x < w - 1 && fondo[i + 1]) || (i >= w && fondo[i - w]) || (i < w * (h - 1) && fondo[i + w])) orilla.push(i);
+      }
+      for (const i of orilla) fondo[i] = 1;
+    }
+    const relleno = fondo.slice(); // qué pixeles se rellenan (para suavizarlos después)
+    // extender el color de la bolsa hacia los huecos, capa por capa
+    let frente = [];
+    for (let i = 0; i < w * h; i++) {
+      if (!fondo[i]) continue;
+      const x = i % w;
+      if ((x > 0 && !fondo[i - 1]) || (x < w - 1 && !fondo[i + 1]) || (i >= w && !fondo[i - w]) || (i < w * (h - 1) && !fondo[i + w])) frente.push(i);
+    }
+    while (frente.length) {
+      const pintados = [];
+      for (const i of frente) {
+        if (!fondo[i]) continue;
+        const x = i % w;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+          if (j < 0 || j >= w * h || fondo[j]) continue;
+          r += d[j * 4];
+          g += d[j * 4 + 1];
+          b += d[j * 4 + 2];
+          n++;
+        }
+        if (!n) continue;
+        d[i * 4] = r / n;
+        d[i * 4 + 1] = g / n;
+        d[i * 4 + 2] = b / n;
+        d[i * 4 + 3] = 255;
+        pintados.push(i);
+      }
+      for (const i of pintados) fondo[i] = 0;
+      const siguiente = [];
+      for (const i of pintados) {
+        const x = i % w;
+        for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w])
+          if (j >= 0 && j < w * h && fondo[j] === 1) {
+            fondo[j] = 2; // en la fila de espera
+            siguiente.push(j);
+          }
+      }
+      for (const j of siguiente) fondo[j] = 1;
+      if (!pintados.length) break;
+      frente = siguiente;
+    }
+    // suavizar lo rellenado para que no queden rayas: cada pixel toma el promedio de sus vecinos
+    const lista = [];
+    for (let i = 0; i < w * h; i++) if (relleno[i]) lista.push(i);
+    for (let vuelta = 0; vuelta < 12; vuelta++)
+      for (const i of lista) {
+        const x = i % w;
+        for (let k = 0; k < 3; k++) {
+          let suma = d[i * 4 + k] * 2, n = 2;
+          if (x > 0) (suma += d[(i - 1) * 4 + k]), n++;
+          if (x < w - 1) (suma += d[(i + 1) * 4 + k]), n++;
+          if (i >= w) (suma += d[(i - w) * 4 + k]), n++;
+          if (i < w * (h - 1)) (suma += d[(i + w) * 4 + k]), n++;
+          d[i * 4 + k] = suma / n;
+        }
+      }
     ctx.putImageData(datos, 0, 0);
     const recorte = document.createElement("canvas");
     recorte.width = x1 - x0 + 1;
     recorte.height = y1 - y0 + 1;
     recorte.getContext("2d").drawImage(c, -x0, -y0);
     return recorte;
-  } catch {
-    return c; // foto de otro sitio sin permiso para leer sus pixeles
   }
 }
 
@@ -201,8 +284,6 @@ function ponerFoto(material, url, proporcionCara, alCargar) {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 16;
     material.map = tex;
-    // lo transparente (el fondo quitado) no se dibuja: el borde de la bolsa sigue su silueta real
-    material.alphaTest = 0.5;
     material.color.set("#ffffff");
     material.needsUpdate = true;
     alCargar?.(imagen);
