@@ -103,13 +103,93 @@ function frenteEn(m, t) {
   return (m.prof / 2) * f.sz + f.dz * m.prof;
 }
 
-// Foto real (subida desde el panel) pegada sobre una cara: se recorta al centro para llenar la cara sin
-// estirarse. "proporcion" = ancho / alto de esa cara. Mientras carga se ve lo de antes.
-const cargador = new THREE.TextureLoader();
+// Quita el fondo liso de la foto (blanco u otro color parejo): se pinta transparente todo lo que toca
+// el borde de la foto y se parece al color del fondo, y se recorta al contorno de la bolsa. Así una foto
+// normal con fondo blanco no deja esquinas blancas donde la bolsa es curva o tiene el sello dentado.
+// Lo que es del mismo color pero está dentro de la bolsa (una etiqueta blanca) no se toca, porque no
+// está conectado con el borde. Si la foto ya trae fondo transparente, o el fondo no es parejo, queda igual.
+const MAX_LADO = 1024;
+function quitarFondo(imagen) {
+  const escala = Math.min(1, MAX_LADO / Math.max(imagen.width, imagen.height));
+  const w = Math.max(1, Math.round(imagen.width * escala));
+  const h = Math.max(1, Math.round(imagen.height * escala));
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(imagen, 0, 0, w, h);
+  try {
+    const datos = ctx.getImageData(0, 0, w, h);
+    const d = datos.data;
+    // color del fondo = promedio del borde de la foto; si el borde es muy disparejo, no hay fondo liso
+    const borde = [];
+    for (let x = 0; x < w; x += 4) borde.push(x, (h - 1) * w + x);
+    for (let y = 0; y < h; y += 4) borde.push(y * w, y * w + w - 1);
+    let r = 0, g = 0, b = 0, transparentes = 0;
+    for (const i of borde) {
+      if (d[i * 4 + 3] < 128) transparentes++;
+      r += d[i * 4];
+      g += d[i * 4 + 1];
+      b += d[i * 4 + 2];
+    }
+    if (transparentes > borde.length * 0.3) return c; // ya viene sin fondo
+    r /= borde.length;
+    g /= borde.length;
+    b /= borde.length;
+    const TOL = 52 * 52; // cuánto puede variar el fondo (sombras suaves, luz despareja)
+    const parecido = (i) => {
+      const dr = d[i * 4] - r, dg = d[i * 4 + 1] - g, db = d[i * 4 + 2] - b;
+      return dr * dr + dg * dg + db * db < TOL;
+    };
+    const parecidos = borde.filter(parecido).length;
+    if (parecidos < borde.length * 0.6) return c; // fondo no parejo: mejor no tocar nada
+    // relleno desde el borde (como el balde de pintura)
+    const visto = new Uint8Array(w * h);
+    const pila = [];
+    for (let x = 0; x < w; x++) pila.push(x, (h - 1) * w + x);
+    for (let y = 0; y < h; y++) pila.push(y * w, y * w + w - 1);
+    while (pila.length) {
+      const i = pila.pop();
+      if (visto[i] || !parecido(i)) continue;
+      visto[i] = 1;
+      d[i * 4 + 3] = 0;
+      const x = i % w;
+      if (x > 0) pila.push(i - 1);
+      if (x < w - 1) pila.push(i + 1);
+      if (i >= w) pila.push(i - w);
+      if (i < w * (h - 1)) pila.push(i + w);
+    }
+    // recorte al contorno de la bolsa, para que la bolsa llene la cara
+    let x0 = w, x1 = -1, y0 = h, y1 = -1;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        if (!visto[y * w + x]) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+    if (x1 - x0 < w * 0.2 || y1 - y0 < h * 0.2) return c; // casi todo era "fondo": algo salió mal
+    ctx.putImageData(datos, 0, 0);
+    const recorte = document.createElement("canvas");
+    recorte.width = x1 - x0 + 1;
+    recorte.height = y1 - y0 + 1;
+    recorte.getContext("2d").drawImage(c, -x0, -y0);
+    return recorte;
+  } catch {
+    return c; // foto de otro sitio sin permiso para leer sus pixeles
+  }
+}
+
+// Foto real (subida desde el panel) pegada sobre una cara: sin su fondo y recortada al centro para
+// llenar la cara sin estirarse. "proporcion" = ancho / alto de esa cara. Mientras carga se ve lo de antes.
+const cargador = new THREE.ImageLoader();
 cargador.setCrossOrigin("anonymous");
 function ponerFoto(material, url, proporcionCara, alCargar) {
-  cargador.load(url, (tex) => {
-    const { width, height } = tex.image;
+  cargador.load(url, (original) => {
+    const imagen = quitarFondo(original);
+    const tex = new THREE.CanvasTexture(imagen);
+    const { width, height } = imagen;
     const proporcion = width / height;
     if (proporcion > proporcionCara) {
       tex.repeat.set(proporcionCara / proporcion, 1);
@@ -121,12 +201,11 @@ function ponerFoto(material, url, proporcionCara, alCargar) {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 16;
     material.map = tex;
-    // Si la foto viene recortada con fondo transparente (PNG o WEBP), lo transparente no se dibuja:
-    // así el borde de la bolsa sigue la silueta real de la foto (esquinas curvas, sello dentado).
+    // lo transparente (el fondo quitado) no se dibuja: el borde de la bolsa sigue su silueta real
     material.alphaTest = 0.5;
     material.color.set("#ffffff");
     material.needsUpdate = true;
-    alCargar?.(tex.image);
+    alCargar?.(imagen);
   });
 }
 
