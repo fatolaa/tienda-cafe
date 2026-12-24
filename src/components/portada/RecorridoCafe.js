@@ -130,6 +130,9 @@ export default function RecorridoCafe({ ciudad }) {
       dibujado = i;
     }
 
+    let objetivo = 0;
+    let actualP = -1; // -1 = todavía sin medir (la primera vez se pone directo, sin animar)
+    let siguiendo = false;
     function medir() {
       pendiente = false;
       const el = seccion.current;
@@ -139,12 +142,32 @@ export default function RecorridoCafe({ ciudad }) {
       // menos alto del panel, contado desde que su borde llega a la altura del encabezado.
       const arriba = parseFloat(getComputedStyle(fijo).top) || 0;
       const recorrido = el.offsetHeight - fijo.offsetHeight;
-      const p =
+      objetivo =
         recorrido > 0
           ? Math.min(1, Math.max(0, (arriba - el.getBoundingClientRect().top) / recorrido))
           : 0;
       // Si se empieza a bajar durante la entrada, se corta y sigue el recorrido normal
-      if (enCaida && p > 0.005) terminarCaida();
+      if (enCaida && objetivo > 0.005) terminarCaida();
+      // La animación no salta al punto del scroll: lo alcanza en unos pocos cuadros. Así, aunque
+      // se pase de un solo scroll (un giro de rueda o un deslizón en el celular), se ve el video
+      // completo y fluido, no un salto de los granos a la taza (pedido de Fabian, 2026-12-24).
+      if (quietoMq.matches || actualP < 0) actualP = objetivo;
+      if (!siguiendo) {
+        siguiendo = true;
+        requestAnimationFrame(seguir);
+      }
+    }
+
+    function seguir() {
+      const falta = objetivo - actualP;
+      if (Math.abs(falta) < 0.0015) actualP = objetivo;
+      else actualP += falta * 0.1;
+      aplicar(actualP);
+      if (actualP !== objetivo) requestAnimationFrame(seguir);
+      else siguiendo = false;
+    }
+
+    function aplicar(p) {
       const n = etapas.length;
       const t = p * n;
       const actual = Math.min(n - 1, Math.floor(t));
@@ -308,7 +331,7 @@ export default function RecorridoCafe({ ciudad }) {
   return (
     <section
       ref={seccion}
-      className="relative h-[160svh]"
+      className="relative h-[125svh]"
       aria-label="Del grano a tu taza"
     >
       {/* Un solo color de fondo, suave, que cubre toda la pantalla. Mientras se baja no hay
