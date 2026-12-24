@@ -91,6 +91,8 @@ function leerFormularioCafe(datos) {
   }
   const tueste = texto(datos, "tueste");
   const color = texto(datos, "color");
+  const bolsa = leerBolsa3D(datos);
+  if (bolsa.error) return { error: bolsa.error };
 
   return {
     fila: {
@@ -113,9 +115,43 @@ function leerFormularioCafe(datos) {
       destacado: datos.get("destacado") === "on",
       agotado: datos.get("agotado") === "on",
       publicado: datos.get("publicado") === "on",
+      ...bolsa.fila,
     },
   };
 }
+
+// Bolsa 3D: tipo, medidas reales en centímetros y el escaneo 3D (subido antes desde el navegador).
+const tiposBolsa = ["doypack", "fuelle", "fondo-plano", "alambre"];
+const limitesBolsa = { bolsa_ancho: [3, 60, "ancho"], bolsa_alto: [3, 80, "alto"], bolsa_fondo: [1, 40, "fondo"] };
+// Columnas nuevas (2026-12-24): si la base todavía no las tiene, se avisa en vez de fallar.
+const columnasBolsa = ["bolsa_tipo", "bolsa_ancho", "bolsa_alto", "bolsa_fondo", "modelo_3d_url", "modelo_3d_giro", "foto_izquierda_url", "foto_derecha_url", "foto_base_url"];
+
+function leerBolsa3D(datos) {
+  if (datos.get("bolsa_3d") !== "1") return { fila: {} }; // el formulario no trae esta sección
+  const fila = {};
+  const tipo = texto(datos, "bolsa_tipo");
+  fila.bolsa_tipo = tiposBolsa.includes(tipo) ? tipo : null;
+  for (const [columna, [min, max, nombre]] of Object.entries(limitesBolsa)) {
+    const valor = texto(datos, columna).replace(",", ".");
+    if (!valor) {
+      fila[columna] = null;
+      continue;
+    }
+    const n = Number(valor);
+    if (!Number.isFinite(n) || n < min || n > max) return { error: `Revisa el ${nombre} de la bolsa: entre ${min} y ${max} cm.` };
+    fila[columna] = Math.round(n * 10) / 10;
+  }
+  // el escaneo se sube directo al depósito "modelos"; aquí solo se acepta una dirección de ese depósito
+  const modelo = texto(datos, "modelo_3d_url");
+  const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/modelos/`;
+  if (modelo && !modelo.startsWith(base)) return { error: "El escaneo 3D no se subió bien. Elige el archivo otra vez." };
+  fila.modelo_3d_url = modelo || null;
+  const giro = Number(texto(datos, "modelo_3d_giro") || 0);
+  fila.modelo_3d_giro = [0, 90, 180, 270].includes(giro) ? giro : 0;
+  return { fila };
+}
+
+const faltaColumna = (error) => error?.code === "PGRST204" || error?.code === "42703";
 
 const tiposFoto = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
@@ -125,6 +161,9 @@ const fotosCafe = [
   { campo: "foto", quitar: "quitar_foto", columna: "foto_url", sufijo: "" },
   { campo: "foto_frente", quitar: "quitar_foto_frente", columna: "foto_frente_url", sufijo: "-frente" },
   { campo: "foto_atras", quitar: "quitar_foto_atras", columna: "foto_atras_url", sufijo: "-atras" },
+  { campo: "foto_izquierda", quitar: "quitar_foto_izquierda", columna: "foto_izquierda_url", sufijo: "-izquierda" },
+  { campo: "foto_derecha", quitar: "quitar_foto_derecha", columna: "foto_derecha_url", sufijo: "-derecha" },
+  { campo: "foto_base", quitar: "quitar_foto_base", columna: "foto_base_url", sufijo: "-base" },
 ];
 
 // Sube la foto elegida y devuelve su dirección pública (o null si no se eligió ninguna).
@@ -139,8 +178,10 @@ async function subirFoto(supabase, archivo, slug) {
 }
 
 async function borrarFoto(supabase, url) {
-  const ruta = url?.split("/storage/v1/object/public/fotos/")[1];
-  if (ruta) await supabase.storage.from("fotos").remove([decodeURIComponent(ruta)]);
+  for (const deposito of ["fotos", "modelos"]) {
+    const ruta = url?.split(`/storage/v1/object/public/${deposito}/`)[1];
+    if (ruta) await supabase.storage.from(deposito).remove([decodeURIComponent(ruta)]);
+  }
 }
 
 export async function guardarCafe(_estado, datos) {
@@ -170,16 +211,25 @@ export async function guardarCafe(_estado, datos) {
     } else if (datos.get(f.quitar) === "on") fila[f.columna] = null;
   }
 
-  const consulta = id
-    ? supabase.from("cafes").update(fila).eq("id", id)
-    : supabase.from("cafes").insert({ ...fila, slug, orden: Date.now() % 1000000000 });
-  const { error: errorGuardar } = await consulta;
+  const escribir = (f) =>
+    id ? supabase.from("cafes").update(f).eq("id", id) : supabase.from("cafes").insert({ ...f, slug, orden: Date.now() % 1000000000 });
+  let { error: errorGuardar } = await escribir(fila);
+  if (faltaColumna(errorGuardar)) {
+    // La base todavía no tiene las columnas de la bolsa 3D (falta correr el SQL de 2026-12-24).
+    const usaBolsa = columnasBolsa.some((c) => fila[c] != null && !(c === "modelo_3d_giro" && fila[c] === 0));
+    if (usaBolsa) {
+      for (const url of subidas) await borrarFoto(supabase, url);
+      return { error: "Para guardar la bolsa 3D falta preparar la base de datos: corre agregar-bolsa-3d-medidas.sql en Supabase." };
+    }
+    for (const c of columnasBolsa) delete fila[c];
+    ({ error: errorGuardar } = await escribir(fila));
+  }
   if (errorGuardar) {
     for (const url of subidas) await borrarFoto(supabase, url);
     return { error: "No se pudo guardar. Revisa los datos e intenta de nuevo." };
   }
-  // Las fotos reemplazadas o quitadas se borran del depósito.
-  for (const { columna } of fotosCafe) {
+  // Las fotos (y el escaneo 3D) reemplazados o quitados se borran del depósito.
+  for (const { columna } of [...fotosCafe, { columna: "modelo_3d_url" }]) {
     if (anterior?.[columna] && columna in fila && fila[columna] !== anterior[columna]) {
       await borrarFoto(supabase, anterior[columna]);
     }
@@ -194,7 +244,7 @@ export async function borrarCafe(datos) {
   const id = texto(datos, "id");
   const { data } = await supabase.from("cafes").select("*").eq("id", id).maybeSingle();
   await supabase.from("cafes").delete().eq("id", id);
-  for (const { columna } of fotosCafe) if (data?.[columna]) await borrarFoto(supabase, data[columna]);
+  for (const { columna } of [...fotosCafe, { columna: "modelo_3d_url" }]) if (data?.[columna]) await borrarFoto(supabase, data[columna]);
   actualizarTienda();
   redirect("/admin?ok=borrado");
 }

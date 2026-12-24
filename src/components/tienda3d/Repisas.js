@@ -4,7 +4,7 @@
 // También la mesa de destacados. Al tocar una bolsa se avisa a la escena para "tomarla".
 import { Suspense, useMemo, useState } from "react";
 import * as THREE from "three";
-import Bolsa, { BOLSA } from "./Bolsa";
+import Bolsa, { medidasBolsa } from "./Bolsa";
 import { ESTANTE, MESA, aMundo } from "./plano";
 import { P, materialMadera } from "./texturas";
 import Texto, { FUENTE_NEGRITA, FUENTE_SEMI } from "./Texto";
@@ -12,8 +12,13 @@ import { formatoBs } from "@/lib/formato";
 import { precioDesde } from "@/lib/cafes";
 import { Frasco, Gotero, Planta, Saco, SombraSuelo, Taza } from "./Local";
 
-const BOLSAS_POR_CAFE = 4;
-const SEPARACION = 0.21;
+// Cada café tiene medio estante (1 m): entran hasta 4 bolsas iguales, menos si la bolsa es ancha.
+const ESPACIO_CAFE = 0.92;
+function filaDeBolsas(cafe) {
+  const m = medidasBolsa(cafe);
+  const cantidad = Math.max(1, Math.min(4, Math.floor(ESPACIO_CAFE / (m.ancho + 0.03))));
+  return { m, cantidad, separacion: Math.max(0.21, m.ancho + 0.03) };
+}
 
 function useMateriales() {
   return useMemo(
@@ -107,10 +112,11 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
       </group>
 
       {/* cafés: varias bolsas iguales, una al lado de otra, y su precio al borde */}
-      {seccion.ubicados.map((u, j) =>
-        Array.from({ length: BOLSAS_POR_CAFE }, (_, k) => {
+      {seccion.ubicados.map((u, j) => {
+        const { m, cantidad, separacion } = filaDeBolsas(u.cafe);
+        return Array.from({ length: cantidad }, (_, k) => {
           const id = `${seccion.marca}-${j}-${k}`;
-          const lx = u.x + (k - (BOLSAS_POR_CAFE - 1) / 2) * SEPARACION;
+          const lx = u.x + (k - (cantidad - 1) / 2) * separacion;
           const y = niveles[u.nivel];
           if (seleccion?.id === id) return null;
           return (
@@ -132,12 +138,12 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
               onClick={(e) => {
                 e.stopPropagation();
                 if (e.delta > 8) return;
-                alTocar({ cafe: u.cafe, id, origen: aMundo(seccion, lx, y + BOLSA.alto / 2, 0.03), rotY: seccion.rot, estacion: `marca-${seccion.marca}` });
+                alTocar({ cafe: u.cafe, id, origen: aMundo(seccion, lx, y + m.alto / 2, 0.03), rotY: seccion.rot, estacion: `marca-${seccion.marca}` });
               }}
             />
           );
-        })
-      )}
+        });
+      })}
       {seccion.ubicados.map((u) => (
         <Precio key={`p${u.cafe.slug}`} cafe={u.cafe} position={[u.x, niveles[u.nivel] - 0.052, prof / 2 + 0.002]} />
       ))}
@@ -156,11 +162,13 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
 function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado }) {
   const lista = cafes.slice(0, 4);
   const y = MESA.alto;
+  // separación según la bolsa más ancha, para que no se toquen
+  const paso = Math.max(0.36, ...lista.map((c) => medidasBolsa(c).ancho * 1.15 + 0.05));
   return (
     <group position={[MESA.x, 0, MESA.z]}>
       {lista.map((cafe, i) => {
         const id = `destacado-${i}`;
-        const lx = (i - (lista.length - 1) / 2) * 0.36;
+        const lx = (i - (lista.length - 1) / 2) * paso;
         const rot = (i - (lista.length - 1) / 2) * -0.12;
         if (seleccion?.id === id) return null;
         return (
@@ -183,7 +191,7 @@ function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado 
             onClick={(e) => {
               e.stopPropagation();
               if (e.delta > 8) return;
-              alTocar({ cafe, id, origen: [MESA.x + lx, y + 0.14, MESA.z + 0.12], rotY: 0, estacion: "mesa" });
+              alTocar({ cafe, id, origen: [MESA.x + lx, y + medidasBolsa(cafe).alto * 0.575, MESA.z + 0.12], rotY: 0, estacion: "mesa" });
             }}
           />
         );
