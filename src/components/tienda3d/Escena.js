@@ -111,8 +111,8 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
           setSombrasRincones(false);
         }}
       />
-      <color attach="background" args={["#dfe7e5"]} />
-      <fog attach="fog" args={["#dfe7e5", 18, 45]} />
+      <color attach="background" args={["#e8e2d8"]} />
+      <fog attach="fog" args={["#e8e2d8", 18, 45]} />
       <Lente />
       <Iluminacion />
       <Local nombre={nombre} abierta={abierta} movil={movil} />

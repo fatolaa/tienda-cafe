@@ -89,7 +89,7 @@ function IconoCentrar() {
 }
 
 // Controles de abajo: anterior / siguiente y un botón por cada lugar de la tienda.
-// El lugar donde está la cámara se marca en lima.
+// El lugar donde está la cámara se marca con el color de resalte.
 function Recorrido({ lugares, actual, irA, paso, movil, ayuda, desviada, alCentrar }) {
   const fila = useRef(null);
   useEffect(() => {

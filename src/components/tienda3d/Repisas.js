@@ -10,7 +10,7 @@ import { P, materialMadera } from "./texturas";
 import Texto, { FUENTE_NEGRITA, FUENTE_SEMI } from "./Texto";
 import { formatoBs } from "@/lib/formato";
 import { precioDesde } from "@/lib/cafes";
-import { Frasco, Gotero, Planta, Saco, Taza } from "./Local";
+import { Frasco, Gotero, Planta, Saco, SombraSuelo, Taza } from "./Local";
 
 const BOLSAS_POR_CAFE = 4;
 const SEPARACION = 0.21;
@@ -23,8 +23,6 @@ function useMateriales() {
       vidrio: new THREE.MeshStandardMaterial({ color: "#e6efec", roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.18, depthWrite: false }),
       maderaClara: materialMadera({ base: "#b0916f", tablas: 3, semilla: 5, brillo: 0.5 }),
       ceramica: new THREE.MeshStandardMaterial({ color: "#fbfaf5", roughness: 0.3 }),
-      hoja: new THREE.MeshStandardMaterial({ color: "#46623a", roughness: 0.75 }),
-      maceta: new THREE.MeshStandardMaterial({ color: "#b9a58a", roughness: 0.9 }),
       led: new THREE.MeshStandardMaterial({ color: "#fff4dc", emissive: "#ffe2b0", emissiveIntensity: 2.2, toneMapped: false }),
     }),
     []
@@ -34,7 +32,9 @@ function useMateriales() {
 // Etiqueta de precio al borde de la repisa. Las letras son vectoriales (no una imagen):
 // se ven nítidas a cualquier distancia y en cualquier pantalla.
 function Precio({ cafe, ...props }) {
-  const fondo = cafe.agotado ? P.borde : cafe.descuento > 0 ? P.acento : "#fbfaf5";
+  const oferta = cafe.descuento > 0 && !cafe.agotado;
+  const fondo = cafe.agotado ? P.borde : oferta ? P.acento : "#fbfaf5";
+  const letra = oferta ? P.fondo : P.texto;
   const nombre = cafe.nombre.length > 24 ? `${cafe.nombre.slice(0, 23).trim()}…` : cafe.nombre;
   return (
     <group {...props}>
@@ -43,14 +43,14 @@ function Precio({ cafe, ...props }) {
         <meshStandardMaterial color={fondo} roughness={0.7} />
       </mesh>
       <Suspense fallback={null}>
-        <Texto fuente={FUENTE_SEMI} tam={0.0175} position={[-0.108, 0.022, 0.001]} anchorX="left" color={P.textoSuave}>
+        <Texto fuente={FUENTE_SEMI} tam={0.0175} position={[-0.108, 0.022, 0.001]} anchorX="left" color={oferta ? P.fondo : P.textoSuave}>
           {nombre}
         </Texto>
-        <Texto fuente={FUENTE_NEGRITA} tam={0.036} position={[-0.108, -0.016, 0.001]} anchorX="left">
+        <Texto fuente={FUENTE_NEGRITA} tam={0.036} position={[-0.108, -0.016, 0.001]} anchorX="left" color={letra}>
           {cafe.agotado ? "Agotado" : formatoBs(precioDesde(cafe))}
         </Texto>
         {cafe.descuento > 0 && !cafe.agotado && (
-          <Texto fuente={FUENTE_NEGRITA} tam={0.022} position={[0.108, -0.016, 0.001]} anchorX="right">
+          <Texto fuente={FUENTE_NEGRITA} tam={0.022} position={[0.108, -0.016, 0.001]} anchorX="right" color={letra}>
             {`-${cafe.descuento}%`}
           </Texto>
         )}
@@ -148,6 +148,7 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
       <Saco pos={[-0.55, 0.32, 0]} escala={0.62} />
       <Saco pos={[0, 0.32, 0.02]} rot={0.9} escala={0.6} />
       <Saco pos={[0.55, 0.32, 0]} rot={2} escala={0.62} />
+      <SombraSuelo pos={[0, 0, 0.05]} tam={[2.5, 1.0]} fuerza={0.55} />
     </group>
   );
 }
@@ -197,7 +198,7 @@ function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado 
           <meshStandardMaterial color={P.acento} roughness={0.6} />
         </mesh>
         <Suspense fallback={null}>
-          <Texto fuente={FUENTE_NEGRITA} tam={0.05} position={[0, 0.13, 0.008]}>
+          <Texto fuente={FUENTE_NEGRITA} tam={0.05} position={[0, 0.13, 0.008]} color={P.fondo}>
             Destacados
           </Texto>
         </Suspense>
