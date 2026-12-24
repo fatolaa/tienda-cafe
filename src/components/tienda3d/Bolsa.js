@@ -46,11 +46,13 @@ function redondear(X, Z, p) {
 // correr hacia adelante (dz, en fracciones del fondo). Las medidas cargadas son las MÁXIMAS de la bolsa.
 function forma(tipo, X, Z, t) {
   if (tipo === "doypack") {
-    // panza al centro, base algo más ancha, costados como costura (casi sin grosor) y arriba sellada plana
-    const panza = (1 + 0.18 * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - X * X * 0.7)) / 1.18;
-    const costura = 0.15 + 0.85 * Math.sqrt(Math.max(0, 1 - Math.pow(X, 4)));
-    const cierre = 1 - 0.93 * suave(0.7, 0.93, t);
-    return { sx: (1 + 0.04 * (1 - suave(0, 0.2, t))) / 1.04, sz: panza * costura * cierre, dz: 0 };
+    // Como las bolsas reales (fotos de Fabian, 2026-12-24): más gruesa abajo, donde se abre la base
+    // ovalada, y cada vez más delgada hasta el sello de arriba. Los costados son costura (casi sin grosor),
+    // así que vista desde arriba la bolsa tiene forma de ojo.
+    const grosor = 1 - 0.78 * Math.pow(t, 1.15);
+    const costura = 0.12 + 0.88 * Math.sqrt(Math.max(0, 1 - Math.pow(X, 4)));
+    const cierre = 1 - 0.93 * suave(0.8, 0.95, t);
+    return { sx: 1, sz: grosor * costura * cierre, dz: 0 };
   }
   const r = redondear(X, Z, tipo === "fondo-plano" ? 10 : 7);
   if (tipo === "fuelle") {
@@ -83,8 +85,11 @@ function geometriaBolsa({ tipo, ancho, alto, prof }) {
     const y = pos.getY(i);
     const z = pos.getZ(i);
     const t = (y + alto / 2) / alto;
-    const f = forma(tipo, (2 * x) / ancho, (2 * z) / prof, t);
-    pos.setXYZ(i, x * f.sx, y, z * f.sz + f.dz * prof);
+    const X = (2 * x) / ancho;
+    const f = forma(tipo, X, (2 * z) / prof, t);
+    // en el doypack la base ovalada levanta un poco las esquinas de abajo (el borde de abajo se curva)
+    const sube = tipo === "doypack" ? alto * 0.05 * Math.pow(X, 4) * (1 - suave(0, 0.12, t)) : 0;
+    pos.setXYZ(i, x * f.sx, y + sube, z * f.sz + f.dz * prof);
   }
   g.computeVertexNormals();
   // Caras (en el orden de la caja): 0 costado derecho, 1 costado izquierdo, 2 arriba, 3 base, 4 frente, 5 atrás.
@@ -116,31 +121,36 @@ function ponerFoto(material, url, proporcionCara, alCargar) {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 16;
     material.map = tex;
+    // Si la foto viene recortada con fondo transparente (PNG o WEBP), lo transparente no se dibuja:
+    // así el borde de la bolsa sigue la silueta real de la foto (esquinas curvas, sello dentado).
+    material.alphaTest = 0.5;
     material.color.set("#ffffff");
     material.needsUpdate = true;
     alCargar?.(tex.image);
   });
 }
 
-// Color de los bordes izquierdo y derecho de la foto del frente: así las caras sin foto toman el color
-// real de la bolsa en vez del color del dibujo.
+// Color cerca de los bordes izquierdo y derecho de la foto del frente: así las caras sin foto toman el
+// color real de la bolsa en vez del color del dibujo. Se salta lo transparente (fondo recortado).
 function colorDeBordes(imagen) {
   try {
     const c = document.createElement("canvas");
-    c.width = 16;
+    c.width = 32;
     c.height = 32;
     const ctx = c.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(imagen, 0, 0, 16, 32);
+    ctx.drawImage(imagen, 0, 0, 32, 32);
     let r = 0, g = 0, b = 0, n = 0;
-    for (const x of [0, 1, 14, 15]) {
-      const d = ctx.getImageData(x, 8, 1, 20).data; // sin la parte de arriba (cierre) ni la base
+    for (const x of [2, 3, 28, 29]) {
+      const d = ctx.getImageData(x, 8, 1, 18).data; // sin la parte de arriba (cierre) ni la base
       for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 200) continue;
         r += d[i];
         g += d[i + 1];
         b += d[i + 2];
         n++;
       }
     }
+    if (!n) return null;
     return new THREE.Color().setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace);
   } catch {
     return null;
@@ -156,16 +166,17 @@ export function materialesBolsa(cafe) {
   if (cacheMateriales.has(clave)) return cacheMateriales.get(clave);
   const color = new THREE.Color(cafe.color || "#6b3312");
   // Papel mate con un leve brillo (como una bolsa de café real), no plástico.
-  const nuevo = () => new THREE.MeshStandardMaterial({ color, roughness: 0.68, metalness: 0 });
+  // Bolsa de lámina satinada (como la mayoría de las bolsas de café): mate con un brillo suave.
+  const nuevo = () => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05 });
   const lado = nuevo();
   const costura = new THREE.MeshStandardMaterial({ color: color.clone().offsetHSL(0, 0, -0.12), roughness: 0.5 });
-  const frente = new THREE.MeshStandardMaterial({ map: texturaBolsa(cafe), roughness: 0.66, metalness: 0 });
+  const frente = new THREE.MeshStandardMaterial({ map: texturaBolsa(cafe), roughness: 0.55, metalness: 0.05 });
   if (cafe.fotoFrenteUrl)
     ponerFoto(frente, cafe.fotoFrenteUrl, m.ancho / m.alto, (imagen) => {
       const borde = colorDeBordes(imagen);
       if (!borde) return;
       lado.color.copy(borde);
-      costura.color.copy(borde).offsetHSL(0, 0, -0.12);
+      costura.color.copy(borde).offsetHSL(0, 0, -0.05);
     });
   const conFoto = (url, proporcion) => {
     if (!url) return lado;
@@ -199,8 +210,8 @@ function Molde({ cafe, m }) {
           <boxGeometry args={[m.ancho * 1.16, 0.009, 0.004]} />
           <meshStandardMaterial color="#c9b98f" metalness={0.7} roughness={0.35} />
         </mesh>
-      ) : (
-        // costura del cierre (franja sellada con calor)
+      ) : cafe.fotoFrenteUrl ? null : (
+        // costura del cierre (franja sellada con calor); con foto real, el sello ya se ve en la foto
         <mesh position={[0, m.alto - m.alto * 0.06, 0]}>
           <boxGeometry args={[m.ancho * 1.002, m.alto * 0.05, Math.max(0.006, frenteEn(m, 0.94) * 2 + 0.002)]} />
           <primitive object={mats.costura} attach="material" />
