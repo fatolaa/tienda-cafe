@@ -2,7 +2,7 @@
 
 // Catálogo con búsqueda, filtros y orden. Los filtros se guardan en la dirección
 // (por ejemplo /cafes?marca=Valle+Alto&orden=precio-asc), así se pueden compartir.
-import { useEffect, useRef } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import TarjetaCafe from "@/components/TarjetaCafe";
 import { IconoLupa } from "@/components/Iconos";
@@ -82,7 +82,7 @@ export default function Catalogo({ cafes }) {
   const ruta = usePathname();
   const params = useSearchParams();
 
-  const q = params.get("q") ?? "";
+  const qUrl = params.get("q") ?? "";
   const marca = params.get("marca") ?? "";
   const tueste = params.get("tueste") ?? "";
   const region = params.get("region") ?? "";
@@ -96,7 +96,36 @@ export default function Catalogo({ cafes }) {
   useEffect(() => {
     pendiente.current = null;
   }, [params]);
+  // El buscador guarda lo escrito en el propio navegador al instante y recién lo pasa a la
+  // dirección cuando se deja de escribir un momento. Antes cada letra cambiaba la dirección y la
+  // caja esperaba esa respuesta: al escribir rápido se perdían letras o el cursor saltaba
+  // (lo notó Fabian, 2026-12-24).
+  const [q, setQ] = useState(qUrl);
+  const espera = useRef(null);
+  const escribiendo = useRef(false);
+  useEffect(() => {
+    // si la búsqueda cambia desde afuera (la "x" de la etiqueta, el buscador del encabezado), se copia
+    if (!escribiendo.current) setQ(qUrl);
+  }, [qUrl]);
+  useEffect(() => () => clearTimeout(espera.current), []);
+  function escribir(valor) {
+    setQ(valor);
+    escribiendo.current = true;
+    clearTimeout(espera.current);
+    espera.current = setTimeout(() => {
+      escribiendo.current = false;
+      cambiar("q", valor.trim() ? valor : "");
+    }, 350);
+  }
+  // La lista se vuelve a filtrar sin frenar la escritura (React la deja para después de cada tecla).
+  const qFiltro = useDeferredValue(q);
+
   function cambiar(nombre, valor) {
+    if (nombre === "q") {
+      clearTimeout(espera.current);
+      escribiendo.current = false;
+      setQ(valor);
+    }
     const nuevos = new URLSearchParams(pendiente.current ?? params.toString());
     if (valor) nuevos.set(nombre, valor);
     else nuevos.delete(nombre);
@@ -112,7 +141,7 @@ export default function Catalogo({ cafes }) {
   const visibles = cafes
     .filter(
       (c) =>
-        coincideBusqueda(c, q) &&
+        coincideBusqueda(c, qFiltro) &&
         (!marca || c.marca === marca) &&
         (!tueste || c.tueste === tueste) &&
         (!region || departamento(c) === region) &&
@@ -122,7 +151,7 @@ export default function Catalogo({ cafes }) {
 
   // Filtros elegidos, para mostrarlos como etiquetas que se quitan con una "x".
   const activos = [
-    q && { nombre: "q", texto: `“${q}”` },
+    qUrl && { nombre: "q", texto: `“${qUrl}”` },
     marca && { nombre: "marca", texto: marca },
     tueste && { nombre: "tueste", texto: `Tueste ${tueste.toLowerCase()}` },
     region && { nombre: "region", texto: region },
@@ -138,7 +167,7 @@ export default function Catalogo({ cafes }) {
           <input
             type="search"
             value={q}
-            onChange={(e) => cambiar("q", e.target.value)}
+            onChange={(e) => escribir(e.target.value)}
             placeholder="Busca un café"
             className="w-full rounded-full bg-fondo py-3.5 pl-13 pr-5 text-base text-texto outline-none placeholder:text-texto-suave focus-visible:ring-4 focus-visible:ring-acento sm:text-lg"
           />
