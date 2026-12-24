@@ -234,7 +234,9 @@ function abrirResenas(e) {
 }
 
 function Caja({ alCerrar }) {
-  const { detalle, total, unidades } = useCarrito();
+  const { detalle, total, unidades, vaciar } = useCarrito();
+  // Vaciar pide una confirmación en el mismo lugar, para no borrar todo con un toque sin querer.
+  const [confirmar, setConfirmar] = useState(false);
   return (
     <section className="pointer-events-auto absolute inset-x-4 bottom-4 mx-auto max-w-md rounded-3xl bg-fondo p-6 text-texto shadow-2xl">
       <div className="flex items-center justify-between">
@@ -244,7 +246,7 @@ function Caja({ alCerrar }) {
         </button>
       </div>
       {unidades === 0 ? (
-        <p className="mt-3 text-texto-suave">Tu bolsa está vacía. Toma un café de las repisas para empezar.</p>
+        <p className="mt-3 text-texto-suave">Tu carrito está vacío. Toma un café de las repisas para empezar.</p>
       ) : (
         <>
           <ul className="mt-4 space-y-2 text-sm">
@@ -264,6 +266,28 @@ function Caja({ alCerrar }) {
           <Link href="/carrito" className="mt-4 block rounded-full bg-acento px-5 py-4 text-center font-semibold text-fondo hover:bg-acento-suave">
             Pagar y enviar pedido
           </Link>
+          {confirmar ? (
+            <div className="mt-3 flex items-center justify-center gap-2 text-sm">
+              <span>¿Vaciar el carrito?</span>
+              <button
+                type="button"
+                onClick={() => {
+                  vaciar();
+                  setConfirmar(false);
+                }}
+                className="rounded-full bg-texto px-4 py-2 font-semibold text-fondo hover:bg-salvia"
+              >
+                Sí, vaciar
+              </button>
+              <button type="button" onClick={() => setConfirmar(false)} className="rounded-full border border-borde px-4 py-2 hover:border-texto">
+                No
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmar(true)} className="mt-3 w-full rounded-full border border-borde px-5 py-3 text-sm font-medium text-texto-suave hover:border-texto hover:text-texto">
+              Vaciar carrito
+            </button>
+          )}
         </>
       )}
     </section>
