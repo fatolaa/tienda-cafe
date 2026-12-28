@@ -148,7 +148,7 @@ function Recorrido({ lugares, actual, irA, paso, movil, ayuda, desviada, alCentr
         </button>
       ) : (
         <p className={`mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full px-4 py-2 text-center text-sm transition-opacity duration-700 ${vidrio} ${ayuda ? "" : "opacity-0"}`}>
-          {movil ? "Desliza para mirar · toca un café para tomarlo" : "Arrastra para mirar alrededor · haz clic en un café para tomarlo"}
+          {movil ? "Desliza para mirar · toca una repisa para acercarte" : "Arrastra para mirar alrededor · haz clic en una repisa para acercarte"}
         </p>
       )}
       <div className="pointer-events-auto mx-auto flex max-w-5xl items-center gap-2 px-3">
@@ -456,12 +456,15 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
     irA(siguiente.id);
   }
 
-  // Tocar un café: si la cámara no está frente a su repisa, primero va hasta ahí y después lo toma.
+  // Tocar una repisa (o un café de una repisa lejana) solo acerca la cámara a esa repisa. Ya frente a
+  // ella, tocar un café lo toma para verlo (pedido de Fabian, 2026-12-28: desde lejos costaba atinarle
+  // justo a una bolsa).
   function tocarBolsa(datos) {
     if (!adentro) return;
     setCaja(false);
-    if (actual === datos.estacion && !alLlegar.current) setSeleccion(datos);
-    else irA(datos.estacion, () => setSeleccion(datos));
+    const aqui = actual === datos.estacion && !enCamino.current;
+    if (aqui && datos.cafe && !alLlegar.current) setSeleccion(datos);
+    else if (!aqui) irA(datos.estacion);
   }
 
   // Flechas del teclado: lugar anterior o siguiente.
@@ -499,6 +502,7 @@ export default function Tienda3D({ cafes, tienda, resenas = {}, resenasActivas =
         alLlegar={llegar}
         giro={giro}
         alTocarBolsa={tocarBolsa}
+        aqui={actual}
         alTocarCaja={() => adentro && !seleccion && irA("caja")}
         movil={movil}
         vertical={vertical}

@@ -71,10 +71,57 @@ function Adorno({ tipo, m, x, y }) {
   return <Planta pos={[x, y, 0]} escala={0.55} m={m} />;
 }
 
-function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
+// Toques sobre un mueble entero (repisa de una marca o mesa de destacados): si la cámara está lejos,
+// tocar cualquier parte del mueble la lleva hasta ahí. Ya enfrente, el mueble no hace nada y se toca
+// cada café. "cerca" dice si la cámara ya está frente a ese mueble.
+function tocarMueble(estacion, cerca, alTocar) {
+  return {
+    onPointerOver: (e) => {
+      if (cerca) return;
+      e.stopPropagation();
+      document.body.style.cursor = "pointer";
+    },
+    onPointerOut: () => {
+      if (!cerca) document.body.style.cursor = "";
+    },
+    onClick: (e) => {
+      if (cerca || e.delta > 8) return;
+      e.stopPropagation();
+      document.body.style.cursor = "";
+      alTocar({ estacion });
+    },
+  };
+}
+
+// Toques sobre una bolsa: de cerca se resalta y se toma; de lejos deja pasar el toque al mueble.
+function tocarBolsaEn(cerca, clave, setResaltado, tomar) {
+  return {
+    onPointerOver: (e) => {
+      if (!cerca) return;
+      e.stopPropagation();
+      setResaltado(clave);
+      document.body.style.cursor = "pointer";
+    },
+    onPointerOut: () => {
+      if (!cerca) return;
+      setResaltado(null);
+      document.body.style.cursor = "";
+    },
+    onClick: (e) => {
+      if (!cerca) return;
+      e.stopPropagation();
+      if (e.delta > 8) return;
+      tomar();
+    },
+  };
+}
+
+function Seccion({ seccion, m, seleccion, alTocar, aqui, resaltado, setResaltado }) {
   const { ancho, alto, prof, niveles } = ESTANTE;
+  const estacion = `marca-${seccion.marca}`;
+  const cerca = aqui === estacion;
   return (
-    <group position={[seccion.x, 0, seccion.z]} rotation={[0, seccion.rot, 0]}>
+    <group position={[seccion.x, 0, seccion.z]} rotation={[0, seccion.rot, 0]} {...tocarMueble(estacion, cerca, alTocar)}>
       {/* mueble */}
       <mesh position={[0, alto / 2, -prof / 2 + 0.01]} material={m.fondo} receiveShadow>
         <boxGeometry args={[ancho, alto, 0.02]} />
@@ -125,21 +172,10 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
               cafe={u.cafe}
               position={[lx, y, 0.03 - (k % 2) * 0.012]}
               rotation={[0, (k - 1.5) * 0.025, 0]}
-              resaltada={resaltado === u.cafe.slug}
-              onPointerOver={(e) => {
-                e.stopPropagation();
-                setResaltado(u.cafe.slug);
-                document.body.style.cursor = "pointer";
-              }}
-              onPointerOut={() => {
-                setResaltado(null);
-                document.body.style.cursor = "";
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (e.delta > 8) return;
-                alTocar({ cafe: u.cafe, id, origen: aMundo(seccion, lx, y + m.alto / 2, 0.03), rotY: seccion.rot, estacion: `marca-${seccion.marca}` });
-              }}
+              resaltada={cerca && resaltado === u.cafe.slug}
+              {...tocarBolsaEn(cerca, u.cafe.slug, setResaltado, () =>
+                alTocar({ cafe: u.cafe, id, origen: aMundo(seccion, lx, y + m.alto / 2, 0.03), rotY: seccion.rot, estacion })
+              )}
             />
           );
         });
@@ -159,13 +195,14 @@ function Seccion({ seccion, m, seleccion, alTocar, resaltado, setResaltado }) {
   );
 }
 
-function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado }) {
+function MesaDestacados({ cafes, m, seleccion, alTocar, aqui, resaltado, setResaltado }) {
+  const cerca = aqui === "mesa";
   const lista = cafes.slice(0, 4);
   const y = MESA.alto;
   // separación según la bolsa más ancha, para que no se toquen
   const paso = Math.max(0.36, ...lista.map((c) => medidasBolsa(c).ancho * 1.15 + 0.05));
   return (
-    <group position={[MESA.x, 0, MESA.z]}>
+    <group position={[MESA.x, 0, MESA.z]} {...tocarMueble("mesa", cerca, alTocar)}>
       {lista.map((cafe, i) => {
         const id = `destacado-${i}`;
         const lx = (i - (lista.length - 1) / 2) * paso;
@@ -178,21 +215,10 @@ function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado 
             position={[lx, y, 0.12]}
             rotation={[0, rot, 0]}
             scale={1.15}
-            resaltada={resaltado === `d-${cafe.slug}`}
-            onPointerOver={(e) => {
-              e.stopPropagation();
-              setResaltado(`d-${cafe.slug}`);
-              document.body.style.cursor = "pointer";
-            }}
-            onPointerOut={() => {
-              setResaltado(null);
-              document.body.style.cursor = "";
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (e.delta > 8) return;
-              alTocar({ cafe, id, origen: [MESA.x + lx, y + medidasBolsa(cafe).alto * 0.575, MESA.z + 0.12], rotY: 0, estacion: "mesa" });
-            }}
+            resaltada={cerca && resaltado === `d-${cafe.slug}`}
+            {...tocarBolsaEn(cerca, `d-${cafe.slug}`, setResaltado, () =>
+              alTocar({ cafe, id, origen: [MESA.x + lx, y + medidasBolsa(cafe).alto * 0.575, MESA.z + 0.12], rotY: 0, estacion: "mesa" })
+            )}
           />
         );
       })}
@@ -220,10 +246,10 @@ function MesaDestacados({ cafes, m, seleccion, alTocar, resaltado, setResaltado 
   );
 }
 
-export default function Repisas({ secciones, destacados, seleccion, alTocar }) {
+export default function Repisas({ secciones, destacados, seleccion, alTocar, aqui }) {
   const m = useMateriales();
   const [resaltado, setResaltado] = useState(null);
-  const comun = { m, seleccion, alTocar, resaltado, setResaltado };
+  const comun = { m, seleccion, alTocar, aqui, resaltado, setResaltado };
   return (
     <group>
       {secciones.map((s) => (
