@@ -80,7 +80,7 @@ function Iluminacion() {
   );
 }
 
-export default function Escena({ nombre, secciones, destacados, abierta, seleccion, destino, alLlegar, giro, alTocarBolsa, alTocarCaja, movil, vertical, bolsas, volando, alAterrizar, alListo, mirarLibre, centrar, alDesviar }) {
+export default function Escena({ nombre, secciones, destacados, abierta, seleccion, destino, alLlegar, giro, alTocarBolsa, aqui, alTocarCaja, movil, vertical, bolsas, volando, alAterrizar, alListo, mirarLibre, centrar, alDesviar }) {
   // Calidad automática: 2 alta, 1 media, 0 baja. Si la computadora no llega a dibujar fluido, baja sola.
   const maxima = movil ? 1 : 2;
   const [calidad, setCalidad] = useState(1);
@@ -127,6 +127,7 @@ export default function Escena({ nombre, secciones, destacados, abierta, selecci
         destacados={destacados}
         seleccion={seleccion}
         alTocar={(datos) => !seleccion && alTocarBolsa(datos)}
+        aqui={aqui}
       />
       {/* zona de la caja: tocarla abre el resumen del carrito */}
       <mesh
